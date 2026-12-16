@@ -57,9 +57,7 @@ Verbindliche Regeln für Architektur, Tests, Sicherheit und Zusammenarbeit. Sie 
 
 ## UI und Accessibility
 
-- Mobile-first ab 360 px, WCAG 2.1 AA.
-- Native Elemente vor nachgebauten (`button` statt klickbarem `div`). Formularfelder haben ein Label.
-- Loading-, Empty- und Error-State gehören zur ersten Version einer Ansicht.
+Die Regeln stehen in [ui-guidelines.md](ui-guidelines.md).
 
 ## Dependencies
 

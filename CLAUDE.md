@@ -72,6 +72,7 @@ Nichts wird ohne Rücksprache gebaut. Das gilt für alles: Features, Refactoring
 
 ## UI
 
+- [docs/ui-guidelines.md](docs/ui-guidelines.md) ist für jede UI-Arbeit verpflichtend. Screens und Design Tokens stehen in [docs/design.md](docs/design.md).
 - Mobile-first, benutzbar ab 360 px Breite.
 - Semantisches HTML, per Tastatur bedienbar, sichtbarer Fokus, ausreichender Kontrast (WCAG 2.1 AA).
 - Wiederkehrende UI wird zu gemeinsamen Komponenten, Styling über zentrale Design Tokens.
