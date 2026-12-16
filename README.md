@@ -8,8 +8,6 @@ foot-noted ist ein NotebookLM light Clone: PDFs hochladen, Fragen dazu stellen u
 
 ## Setup
 
-Neues Projekt aus dem Template: siehe [SETUP.md](SETUP.md).
-
 ## Start
 
 ## Tests ausführen
