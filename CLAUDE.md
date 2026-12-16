@@ -30,7 +30,7 @@ Nichts wird ohne Rücksprache gebaut. Das gilt für alles: Features, Refactoring
 
 ## Code
 
-- Sprache: Code, Bezeichner, Kommentare und Commits auf Englisch. UI-Texte auf Deutsch.
+- Sprache: Code, Bezeichner, Kommentare und Commits auf Englisch. UI-Texte und Dokumentation (inkl. ADRs, Issues und PRs) auf Deutsch. Technische Fachbegriffe werden nicht übersetzt.
 - Strikte Typisierung. Kein `any` bzw. Äquivalent, keine unbegründeten Casts oder Lint-Suppressions.
 - Aussagekräftige Namen, kleine Funktionen mit einer Verantwortung, frühe Returns.
 - Richtwerte: Funktionen ≤ 40 Zeilen, Dateien ≤ 300 Zeilen. Bei Überschreitung Aufteilung prüfen.
