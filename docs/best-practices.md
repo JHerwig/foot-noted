@@ -27,7 +27,7 @@ Verbindliche Regeln für Architektur, Tests, Sicherheit und Zusammenarbeit. Sie 
 ## Sicherheit
 
 - **Autorisierung:** Default Deny. Ownership wird serverseitig bei jedem Zugriff geprüft und mit einem Test für fremden Zugriff belegt.
-- **Passwörter:** Argon2id. bcrypt nur, falls der Stack nichts anderes erlaubt.
+- **Passwörter:** Hashing mit bcrypt durch Supabase Auth, siehe [ADR 0005](adr/0005-supabase-auth.md). bcrypt nutzt nur die ersten 72 Bytes, die Passwortvalidierung berücksichtigt das.
 - **Sessions:** `HttpOnly`, `Secure`, `SameSite`. Neue Session-ID nach dem Login, Invalidierung beim Logout, begrenzte Laufzeit.
 - **Uploads:** Typ per Magic Bytes, Limits für Größe und Seitenzahl, generierter Dateiname, Ablage außerhalb des Web-Roots. Der Client-Dateiname wird nie Teil eines Pfads.
 - **Eingaben:** Schema-Validierung an der Systemgrenze, parametrisierte Queries.

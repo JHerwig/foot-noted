@@ -63,7 +63,7 @@ Nichts wird ohne Rücksprache gebaut. Das gilt für alles: Features, Refactoring
 ## Sicherheit
 
 - Autorisierung wird serverseitig bei **jedem** Zugriff auf Notebooks, Quellen, Dateien und Chats geprüft (Ownership). IDs vom Client sind nicht vertrauenswürdig.
-- Passwörter mit Argon2id, bcrypt nur falls der Stack nichts anderes erlaubt. Sessions in `HttpOnly`-, `Secure`-, `SameSite`-Cookies. CSRF-Schutz und Rate Limiting auf Login.
+- Authentifizierung und Passwort-Hashing (bcrypt) über Supabase Auth, siehe [ADR 0005](docs/adr/0005-supabase-auth.md). Sessions in `HttpOnly`-, `Secure`-, `SameSite`-Cookies. CSRF-Schutz und Rate Limiting auf Login.
 - Uploads: Typ per Magic Bytes prüfen, Größe und Seitenzahl begrenzen, serverseitig generierte Dateinamen, Ablage außerhalb des Web-Roots.
 - Alle Eingaben an der Systemgrenze per Schema validieren. Nur parametrisierte Queries.
 - PDF-Inhalte und LLM-Antworten sind untrusted: Prompt Injection berücksichtigen, Ausgaben vor dem Rendern sanitizen, Zitate serverseitig gegen die Quelle validieren.
