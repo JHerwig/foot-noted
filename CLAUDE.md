@@ -8,7 +8,7 @@ Nichts wird ohne Rücksprache gebaut. Das gilt für alles: Features, Refactoring
 
 ## Arbeitsweise
 
-**Setup-Phase:** Bis zum Beginn von #6 (Projektgerüst) brauchen Regeln, Doku, ADRs und Planung weder Issue noch Refinement. Ab #6 gelten alle Regeln ohne Ausnahme.
+**Setup-Phase:** Bis zum Beginn von M0 brauchen Regeln, Doku, ADRs und Planung weder Issue noch Refinement. Ab M0 gelten alle Regeln ohne Ausnahme.
 
 1. **Issue.** Nichts geschieht ohne GitHub Issue. Existiert keines, wird es zuerst angelegt. Das gilt auch für Bugfixes, Refactorings, Doku und triviale Änderungen.
 2. **Refinement.** Jedes Issue durchläuft vor Bearbeitung den Skill `issue-refine`. Umgesetzt wird nur, was danach `ready` ist.
