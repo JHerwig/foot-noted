@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Projektweite Entwicklungsregeln für den NotebookLM-Klon.
+Projektweite Entwicklungsregeln für foot-noted, einen NotebookLM-Klon.
 
 ## Scope
 

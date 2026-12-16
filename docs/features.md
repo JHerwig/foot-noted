@@ -2,7 +2,7 @@
 
 ## Ziel
 
-Ein NotebookLM-Klon als deployte Web-App: PDFs hochladen, Fragen dazu stellen, eine Antwort mit belegenden Zitaten erhalten und von jedem Zitat zur Stelle im PDF springen.
+foot-noted ist ein NotebookLM-Klon als deployte Web-App: PDFs hochladen, Fragen dazu stellen, eine Antwort mit belegenden Zitaten erhalten und von jedem Zitat zur Stelle im PDF springen.
 
 Hauptpfad: Login → Notebook → Upload → Frage → Antwort mit Zitaten → Sprung zur Quelle.
 
