@@ -1,0 +1,95 @@
+# Roadmap
+
+## Setup-Phase
+
+Keine Issue-Pflicht für Regeln, Doku, ADRs und Planung. Direkte Commits auf `main`.
+
+### 1. Repo
+
+Kopiert ein GitHub-Template nicht mit.
+
+- [x] Repo anlegen, Default-Branch `main`
+- [x] Issue-Labels anlegen (Skill `gh-init`)
+- [x] Prüfen, ob der Skill `issue-refine` lokal verfügbar ist (von CLAUDE.md vorausgesetzt, liegt nicht im Repo, Bezug über [JHerwig/AI-Skills](https://github.com/JHerwig/AI-Skills))
+
+### 2. Projekt definieren
+
+- [ ] Ziel, Scope und Nicht-Ziele festlegen
+- [ ] Featureset dokumentieren (`docs/features.md`)
+- [ ] Riskante Annahmen mit einem Wegwerf-Prototyp prüfen, falls vorhanden
+- [ ] Techstack besprechen und als ADRs festhalten
+- [ ] Claude-Regeln (`CLAUDE.md`) anpassen und erweitern
+- [ ] Coding-Richtlinien (`docs/`) anpassen und erweitern
+
+### 3. Übergang zu M0
+
+- [ ] Milestones anlegen, Features als Issues erfassen
+- [ ] Issues für M0 und M1 refinen
+- [ ] Alles committen und pushen
+- [ ] Zuletzt `scripts/github-setup.sh` ausführen: Merge nur per Rebase, Label `test-change-approved`, Branch Protection. Danach sind keine direkten Pushes auf `main` mehr möglich.
+
+## M0: Fundament
+
+Ab hier gelten alle Regeln: Issue, Refinement, Branch, PR.
+
+- [ ] Projektgerüst, inkl. stackspezifischer Einträge in `.gitignore`
+- [ ] Lint, Format und Typecheck
+- [ ] Test-Infrastruktur mit Coverage-Schwellen
+- [ ] CI-Pipeline
+- [ ] CI-Checks und Test-Guard in der Branch Protection als Pflicht setzen
+- [ ] Typisierte Konfiguration mit `.env.example`
+- [ ] Befehle in CLAUDE.md eintragen
+- [ ] Erstes Deployment, inkl. Actions-Secrets und -Variablen
+
+## M1: Walking Skeleton
+
+Ein durchgängiger, deployter Durchstich, noch ohne Politur.
+
+- [ ] Den wichtigsten User Flow festlegen
+- [ ] Diesen Flow minimal durch alle Schichten umsetzen (UI bis Datenbank)
+- [ ] E2E-Test für den Flow, Desktop und Mobile
+
+## Feature-Meilensteine
+
+Details stehen in [features.md](features.md). Persistenz, Fehlerfälle und Mobile haben keinen eigenen Meilenstein, sie gehören in jeden davon.
+
+- [ ] M2: Authentifizierung (F1)
+- [ ] M3: Notebooks (F2)
+- [ ] M4: Quellen (F3)
+- [ ] M5: Fragen und Antworten (F4)
+- [ ] M6: Zitatnavigation (F5)
+
+Ein Meilenstein ist fertig, wenn:
+
+- ein User etwas kann, das vorher nicht ging
+- er in vertikale Slices als Issues geschnitten wurde
+- Tests, Persistenz (F6), Fehlerfälle (F7) und Mobile (F8) enthalten sind
+- er deployt und dort einmal durchgespielt wurde
+
+## Release
+
+- [ ] Security- und Lizenz-Audit
+- [ ] Accessibility prüfen (WCAG 2.1 AA)
+- [ ] README fertigstellen und mit einem frischen Clone testen
+
+## Abgabe
+
+- [ ] Evals für die Antwortqualität: Test-PDFs, Fragen mit erwarteter Fundstelle, Trefferquote
+- [ ] Kostenschutz: mindestens ein hartes Ausgabenlimit beim KI-Provider
+- [ ] Repository öffentlich schalten
+- [ ] Testzugang mit Benutzername und Passwort auf dem Deployment anlegen
+- [ ] Alle Links in einem Inkognito-Fenster prüfen
+- [ ] Über den persönlichen Link abgeben
+
+## Optional
+
+Alles, was den Release nicht blockieren darf.
+
+- [ ] Texterkennung für gescannte Seiten
+- [ ] Projects-Board anlegen (Skill `gh-init`)
+- [ ] Backup und Fehler-Monitoring für Produktion
+
+## Laufend
+
+- Entscheidungen als ADR festhalten
+- Verbesserungen an Regeln und Tooling ins Template zurückspielen
