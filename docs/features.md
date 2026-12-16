@@ -31,7 +31,7 @@ F1 bis F10.
 
 Registrierung, Login und Trennung der Nutzerdaten.
 
-- Registrierung mit Benutzername und Passwort, Hashing mit Argon2id (bcrypt nur, falls der Stack nichts anderes erlaubt)
+- Registrierung mit Benutzername und Passwort über Supabase Auth, Hashing mit bcrypt. Abgeschaltet ist nur der öffentliche Signup-Endpunkt von Supabase. Die Registrierung auf der Webseite bleibt offen, unser Server legt die Accounts über die Admin-API an. Siehe [ADR 0005](adr/0005-supabase-auth.md).
 - Maximal 10 Accounts insgesamt, inkl. Admin und Testuser. Die Grenze ist per `.env` einstellbar. Ist sie erreicht, zeigt die Registrierung „Aktuell sind keine weiteren Registrierungen möglich.“, der Login funktioniert weiter. Siehe [ADR 0003](adr/0003-accept-registration-slot-exhaustion.md).
 - Login und Logout, Session in `HttpOnly`-, `Secure`-, `SameSite`-Cookie
 - CSRF-Schutz für alle zustandsändernden Requests
@@ -41,7 +41,7 @@ Registrierung, Login und Trennung der Nutzerdaten.
 - Der Admin-Account wird beim Seeding angelegt, mit den Credentials aus `.env`. Eine nachträgliche Änderung der Credentials in `.env` wird erst mit einem DB-Reset wirksam. Dieser Hinweis steht auch in README und `.env.example`.
 - User-Profil mit „Passwort ändern“, abgesichert durch Eingabe des aktuellen Passworts
 - User-Profil mit „Konto löschen“, nur für Nicht-Admins und mit Bestätigung. Löscht auch Notebooks, Quellen, Dateien, Index, Verlauf und hinterlegte API-Keys. Das Verbot für Admins wird serverseitig durchgesetzt.
-- Die E-Mail-Adresse ist optional und wird für den späteren Passwort-Reset benötigt. Registrierung und Login laufen über den Benutzernamen.
+- Die E-Mail-Adresse ist optional und wird für den späteren Passwort-Reset benötigt. Registrierung und Login laufen über den Benutzernamen, intern als synthetische Adresse `<username>@users.invalid`. Die echte E-Mail-Adresse liegt in der Profiltabelle.
 - User-Profil mit „E-Mail-Adresse eintragen oder ändern“, nur für User, die nicht protected sind. Aktuell ohne E-Mail-Verifikation.
 - Ein Admin kann User als „protected“ markieren. Protected User können weder ihr Passwort oder ihre E-Mail-Adresse ändern noch gelöscht werden. Serverseitig durchgesetzt, in der UI deaktiviert mit Tooltip. Der Testuser für die Abgabe wird protected.
 
