@@ -1,12 +1,12 @@
-# ADR NNNN: <Title>
+# ADR NNNN: <Titel>
 
 - **Status:** Proposed | Accepted | Superseded by NNNN
-- **Date:** YYYY-MM-DD
+- **Datum:** YYYY-MM-DD
 
-## Context
+## Kontext
 
-## Alternatives considered
+## Alternativen
 
-## Decision
+## Entscheidung
 
-## Consequences
+## Konsequenzen

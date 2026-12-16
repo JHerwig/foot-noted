@@ -1,36 +1,36 @@
-# ADR 0001: PDF processing and citation highlighting
+# ADR 0001: PDF-Verarbeitung und Hervorhebung von Zitaten
 
 - **Status:** Accepted
-- **Date:** 2026-12-16
+- **Datum:** 2026-12-16
 
-## Context
+## Kontext
 
-Users upload PDFs, ask questions about them and jump from a citation to the cited passage, which is visually highlighted.
+User laden PDFs hoch, stellen Fragen dazu und springen von einem Zitat zur zitierten Stelle, die visuell hervorgehoben wird.
 
-Digital PDFs contain a text layer, including the position of the text on the page. Scanned PDFs contain only images. Vision models can usually transcribe a scan well, but return no or unreliable positions for the recognized text.
+Digitale PDFs enthalten eine Textebene, inklusive der Position des Texts auf der Seite. Gescannte PDFs enthalten nur Bilder. Vision-Modelle können einen Scan meist gut transkribieren, liefern für den erkannten Text aber keine oder unzuverlässige Positionen.
 
-## Decision
+## Entscheidung
 
-Text extraction is decided per page:
+Die Textextraktion wird pro Seite entschieden:
 
-- **Pages with a text layer** are extracted directly. A citation jumps to the passage and highlights the exact text.
-- **Pages without a text layer** are transcribed by the configured AI provider, if it supports image or PDF input. A citation jumps to the page, marks the page and shows the cited text next to it.
+- **Seiten mit Textebene** werden direkt extrahiert. Ein Zitat springt zur Stelle und markiert den exakten Text.
+- **Seiten ohne Textebene** werden vom konfigurierten KI-Provider transkribiert, falls er Bild- oder PDF-Input unterstützt. Ein Zitat springt zur Seite, markiert die Seite und zeigt den zitierten Text daneben.
 
-If no provider with that capability is configured:
+Ist kein Provider mit dieser Fähigkeit konfiguriert:
 
-- A fully scanned PDF is rejected with a message stating that text recognition is not enabled in this installation.
-- A mixed PDF is accepted with its readable pages. The user is shown which pages are missing.
+- Ein vollständig gescanntes PDF wird abgelehnt, mit der Meldung, dass Texterkennung in dieser Installation nicht aktiviert ist.
+- Ein gemischtes PDF wird mit seinen lesbaren Seiten angenommen. Dem User wird angezeigt, welche Seiten fehlen.
 
-## Alternatives considered
+## Alternativen
 
-- **Reject all scanned PDFs.** Least effort, but scans are supposed to work.
-- **OCR with coordinates** (e.g. Tesseract, Azure Document Intelligence). Enables exact highlighting on scans, but adds another dependency or service and considerable complexity.
-- **Provider-dependent highlighting** (exact if the provider returns coordinates, page-level otherwise). Best possible result per provider, but two code paths to build and test.
+- **Alle gescannten PDFs ablehnen.** Geringster Aufwand, aber Scans sollen funktionieren.
+- **OCR mit Koordinaten** (z. B. Tesseract, Azure Document Intelligence). Ermöglicht exakte Hervorhebung auf Scans, bringt aber eine weitere Dependency oder einen weiteren Dienst und erhebliche Komplexität.
+- **Providerabhängige Hervorhebung** (exakt, falls der Provider Koordinaten liefert, sonst auf Seitenebene). Bestmögliches Ergebnis pro Provider, aber zwei Codepfade zu bauen und zu testen.
 
-## Consequences
+## Konsequenzen
 
-- Scan support works with any vision-capable model and needs no dedicated OCR service.
-- Highlighting precision differs between digital and scanned pages. No highlight is ever drawn at a guessed position.
-- The provider abstraction must expose whether image/PDF input is supported.
-- Extracted text must keep its page number and origin (text layer or transcription); text-layer content must also keep its position.
-- Transcribing scans causes provider costs and longer processing times, and transcription errors can end up in citations.
+- Scan-Support funktioniert mit jedem Vision-fähigen Modell und braucht keinen eigenen OCR-Dienst.
+- Die Genauigkeit der Hervorhebung unterscheidet sich zwischen digitalen und gescannten Seiten. Es wird nie eine Markierung an einer geratenen Position gezeichnet.
+- Die Provider-Abstraktion muss offenlegen, ob Bild- oder PDF-Input unterstützt wird.
+- Extrahierter Text muss Seitenzahl und Herkunft (Textebene oder Transkription) behalten. Text aus der Textebene muss zusätzlich seine Position behalten.
+- Das Transkribieren von Scans verursacht Providerkosten und längere Verarbeitungszeiten, und Transkriptionsfehler können in Zitaten landen.

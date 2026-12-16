@@ -1,27 +1,27 @@
-# ADR 0003: Accept that bots can exhaust the registration slots
+# ADR 0003: Akzeptieren, dass Bots die Registrierungsplätze belegen können
 
 - **Status:** Accepted
-- **Date:** 2026-12-16
+- **Datum:** 2026-12-16
 
-## Context
+## Kontext
 
-Registration on the deployment is public. To bound storage and abuse, the number of accounts is capped. A small cap can be used up by bots or strangers, which locks out people who legitimately want to try the registration.
+Die Registrierung auf dem Deployment ist öffentlich. Um Speicher und Missbrauch zu begrenzen, ist die Zahl der Accounts gedeckelt. Ein kleines Limit kann von Bots oder Fremden aufgebraucht werden, was Personen aussperrt, die die Registrierung legitim ausprobieren wollen.
 
-## Alternatives considered
+## Alternativen
 
-- **Count only self-registered accounts.** Admin and seeded users would not take up slots, but the cap could still be exhausted.
-- **Bot protection** such as a CAPTCHA or an invite code. Reduces the risk, but adds a dependency or friction for reviewers.
-- **No cap.** Nobody is locked out, but storage usage is unbounded.
+- **Nur selbst registrierte Accounts zählen.** Admin und geseedete User würden keine Plätze belegen, das Limit könnte aber trotzdem ausgeschöpft werden.
+- **Bot-Schutz** wie CAPTCHA oder Einladungscode. Reduziert das Risiko, bringt aber eine Dependency oder Reibung für Reviewer.
+- **Kein Limit.** Niemand wird ausgesperrt, aber der Speicherverbrauch ist unbegrenzt.
 
-## Decision
+## Entscheidung
 
-The total number of accounts, including the admin and the test user, is capped at 10. The cap is configurable via `.env`. No further bot protection is built beyond rate limiting on registration.
+Die Gesamtzahl der Accounts, inklusive Admin und Testuser, ist auf 10 begrenzt. Das Limit ist per `.env` konfigurierbar. Über Rate Limiting auf die Registrierung hinaus wird kein weiterer Bot-Schutz gebaut.
 
-## Consequences
+## Konsequenzen
 
-- Bots or strangers can occupy all free slots and block new registrations. This risk is tolerated because the deployment only serves as a presentation of the project.
-- Existing accounts, including the test user, keep working when the cap is reached.
-- The operator can raise the cap without a code change.
-- The admin can delete users in the user overview, which frees their slots. Admin accounts and protected users cannot be deleted.
-- A scheduled daily reset of accounts is a possible mitigation. It will be decided after the tech stack is chosen.
-- This decision has to be revisited before the application is used for anything beyond a presentation.
+- Bots oder Fremde können alle freien Plätze belegen und neue Registrierungen blockieren. Dieses Risiko wird toleriert, weil das Deployment nur der Präsentation des Projekts dient.
+- Bestehende Accounts, inklusive Testuser, funktionieren weiter, wenn das Limit erreicht ist.
+- Der Betreiber kann das Limit ohne Codeänderung erhöhen.
+- Der Admin kann User in der Userübersicht löschen, was deren Plätze freigibt. Admin-Accounts und protected User können nicht gelöscht werden.
+- Ein geplanter täglicher Reset der Accounts ist eine mögliche Gegenmaßnahme. Darüber wird nach der Wahl des Techstacks entschieden.
+- Diese Entscheidung muss neu bewertet werden, bevor die Anwendung für mehr als eine Präsentation genutzt wird.
