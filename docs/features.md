@@ -1,0 +1,187 @@
+# Featureset
+
+## Ziel
+
+Ein NotebookLM-Klon als deployte Web-App: PDFs hochladen, Fragen dazu stellen, eine Antwort mit belegenden Zitaten erhalten und von jedem Zitat zur Stelle im PDF springen.
+
+Hauptpfad: Login → Notebook → Upload → Frage → Antwort mit Zitaten → Sprung zur Quelle.
+
+## Scope
+
+F1 bis F10.
+
+## Nicht-Ziele
+
+- Andere Quellen als PDFs (Word, Webseiten, YouTube). URLs gibt es nur als Feature Preview (F10).
+- Audio-Zusammenfassungen, Mindmaps und andere Studio-Features von NotebookLM
+- Teilen von Notebooks oder Zusammenarbeit
+- Fragen über mehrere Notebooks hinweg
+- E-Mail-Versand (damit auch kein funktionierender Passwort-Reset und keine E-Mail-Verifizierung, in der UI nur als deaktivierte Platzhalter)
+- Social Login
+- Weitere Rollen außer User und Admin
+- Mehrsprachige UI
+- Texterkennung für Scans ist optional und kommt erst nach der Pflicht
+
+## Layout
+
+- **Desktop:** drei feste Spalten: Quellen, Verlauf, PDF-Viewer. Die rechte Spalte ist leer, solange nichts angeklickt wurde, damit es keine Layoutsprünge gibt.
+- **Mobil:** Quellen über den Header `#Quellen (4)`, während einer Suche mit Fortschritt `#Quellen ○ (2/4)`. Das PDF öffnet im Vollbild, mit Zurück-Button zum Verlauf.
+
+## F1: Authentifizierung
+
+Registrierung, Login und Trennung der Nutzerdaten.
+
+- Registrierung mit Benutzername und Passwort, Hashing mit Argon2id (bcrypt nur, falls der Stack nichts anderes erlaubt)
+- Maximal 10 Accounts insgesamt, inkl. Admin und Testuser. Die Grenze ist per `.env` einstellbar. Ist sie erreicht, zeigt die Registrierung „Aktuell sind keine weiteren Registrierungen möglich.“, der Login funktioniert weiter. Siehe [ADR 0003](adr/0003-accept-registration-slot-exhaustion.md).
+- Login und Logout, Session in `HttpOnly`-, `Secure`-, `SameSite`-Cookie
+- CSRF-Schutz für alle zustandsändernden Requests
+- Rate Limiting auf Login und Registrierung, gegen Brute Force und Massenregistrierung
+- Geschützte Routen und serverseitige Ownership-Prüfung, getestet gegen Zugriff auf fremde Ressourcen. Keine Ausnahme für Admins.
+- Platzhalter für „E-Mail verifizieren“ und „Passwort zurücksetzen“: sichtbar, aber deaktiviert, mit Tooltip, dass die Funktion noch nicht verfügbar ist. Der Tooltip ist auch per Tastatur und per Tap auf dem Handy erreichbar. Kein Backend dahinter.
+- Der Admin-Account wird beim Seeding angelegt, mit den Credentials aus `.env`. Eine nachträgliche Änderung der Credentials in `.env` wird erst mit einem DB-Reset wirksam. Dieser Hinweis steht auch in README und `.env.example`.
+- User-Profil mit „Passwort ändern“, abgesichert durch Eingabe des aktuellen Passworts
+- User-Profil mit „Konto löschen“, nur für Nicht-Admins und mit Bestätigung. Löscht auch Notebooks, Quellen, Dateien, Index, Verlauf und hinterlegte API-Keys. Das Verbot für Admins wird serverseitig durchgesetzt.
+- Die E-Mail-Adresse ist optional und wird für den späteren Passwort-Reset benötigt. Registrierung und Login laufen über den Benutzernamen.
+- User-Profil mit „E-Mail-Adresse eintragen oder ändern“, nur für User, die nicht protected sind. Aktuell ohne E-Mail-Verifikation.
+- Ein Admin kann User als „protected“ markieren. Protected User können weder ihr Passwort oder ihre E-Mail-Adresse ändern noch gelöscht werden. Serverseitig durchgesetzt, in der UI deaktiviert mit Tooltip. Der Testuser für die Abgabe wird protected.
+
+## F2: Notebooks
+
+Verwaltung der eigenen Notebooks.
+
+- Auflisten (nur eigene, inkl. Empty State) und anlegen
+- Umbenennen, inkl. Validierung des Namens
+- Löschen mit Bestätigung. Entfernt auch Quellen, Dateien, Index und Verlauf.
+- Existieren keine Notebooks, erscheint der Button „Demo Notebook anlegen“. Das Demo-Notebook enthält drei PDFs, von denen eines den anderen beiden widerspricht, und einen fertigen Verlauf mit Antwort, Zitaten, markiertem Widerspruch und einer Folgefrage. Es funktioniert ohne API-Key. Die PDFs sind selbst geschrieben.
+
+## F3: Quellen
+
+PDFs hochladen, verarbeiten und löschen. Siehe [ADR 0001](adr/0001-pdf-processing-and-citation-highlighting.md).
+
+- Upload mit Prüfung per Magic Bytes und serverseitig generierten Dateinamen
+- Limits per `.env`, Defaults: 20 MB pro Datei, 300 Seiten pro PDF, 20 Quellen pro Notebook
+- Textextraktion für digitale Seiten: Text pro Seite inkl. Seitenzahl, Herkunft und Position
+- PDF-Parsing hat ein Zeit- und Speicherlimit, gegen Decompression Bombs
+- Chunking und Indexierung, der Bezug zur Fundstelle bleibt erhalten
+- Sichtbarer Verarbeitungsstatus: in Verarbeitung, bereit, fehlgeschlagen
+- Pro Quelle wird das Originaldatum aus den Metadaten des PDFs ausgelesen und in der Quellenliste sowie bei jedem Zitat angezeigt. Ein Tooltip auf dem Datum (Desktop: Hover und Fokus, Mobil: Longpress) erklärt, woher es stammt:
+  1. `xmp:CreateDate` (XMP-Metadaten): „Erstellungsdatum der PDF-Datei laut XMP-Metadaten. Es kann vom Datum des Dokuments abweichen, z. B. nach einem Scan oder erneuten Export.“
+  2. Fallback `CreationDate` (Document Information Dictionary): „Erstellungsdatum aus den älteren PDF-Dateiinformationen, da keine XMP-Metadaten vorhanden sind. Es wird von manchen Programmen nicht oder falsch gesetzt und kann vom Datum des Dokuments abweichen.“
+  3. Ist beides nicht vorhanden oder nicht lesbar, wird kein Datum angezeigt.
+- Quellen auflisten und löschen. Löschen entfernt Datei, extrahierten Text und Index. Im Verlauf erscheint eine gelöschte Quelle weiterhin, aber durchgestrichen.
+
+## F4: Fragen und Antworten
+
+Chat über die Quellen eines Notebooks. Siehe [ADR 0002](adr/0002-generated-answers-with-citations.md).
+
+- LLM-Provider hinter einem Interface, mit erster Implementierung und Test-Fake
+- Zu jeder Eingabe werden alle Quellen des Notebooks durchsucht, jede mit eigenem Ladeindikator. Retrieval ist auf die Quellen des Notebooks beschränkt, Prompt Injection wird berücksichtigt.
+- Das Ergebnis ist eine generierte Antwort. Darunter stehen alle Quellen, die sie belegen, jeweils mit Seite und Zitat.
+- Zitate werden serverseitig gegen die Quelle validiert. Angezeigt werden nur bestätigte Zitate, eine Antwort ohne bestätigtes Zitat wird nicht angezeigt.
+- Kein Streaming: Bis das Ergebnis fertig und validiert ist, läuft ein Ladeindikator.
+- Widersprechen sich die Quellen, steht unter der Antwort mit einer Warnung die widersprüchliche Antwort, darunter wiederum alle ihre Quellen mit Zitaten. Keine Mehrheitslogik, keine Antwort gilt automatisch als richtig.
+- Externe Bilder aus Modellausgaben werden nicht gerendert, gegen Exfiltration über Markdown
+- Ein Verlauf pro Notebook, persistiert, mit Clear-Funktion
+- Folgefragen nutzen den Verlauf als Kontext. Die verstandene Frage wird angezeigt, z. B. „Gesucht nach: Kündigungsfrist für den Vermieter“.
+
+## F5: Zitatnavigation
+
+Vom Zitat zur Stelle in der Quelle. Siehe [ADR 0001](adr/0001-pdf-processing-and-citation-highlighting.md).
+
+- PDF-Viewer in der App, Seiten sind gezielt ansteuerbar
+- Klick auf ein Zitat öffnet die Quelle und markiert den Text exakt (digitale Seiten)
+
+## F6: Persistenz
+
+Nach dem Neuladen ist alles noch da.
+
+- Session, Notebooks, Quellen, Verlauf und klickbare Zitate überstehen einen Reload, abgesichert durch einen E2E-Test
+
+## F7: Fehlerfälle
+
+Verständliche Meldungen mit Handlungsoption.
+
+- Kaputte oder nicht lesbare PDFs, inkl. passwortgeschützter Dateien
+- Keine bestätigten Zitate: „Keine passende Stelle gefunden“
+- Suche scheitert bei einem Teil der Quellen (Timeout, Rate Limit, noch in Verarbeitung): Antwort und Zitate aus den übrigen Quellen werden angezeigt, die fehlenden Quellen mit Grund benannt, mit „Erneut versuchen“ pro Quelle. Nach dem Retry wird erneut auf Widersprüche geprüft.
+- Gescannte PDFs ohne verfügbare Texterkennung: reine Scans mit verständlicher Meldung ablehnen, gemischte PDFs annehmen und fehlende Seiten anzeigen (siehe [ADR 0001](adr/0001-pdf-processing-and-citation-highlighting.md))
+- Ausfälle des KI-Providers (Timeout, Rate Limit, nicht erreichbar), mit Möglichkeit zum erneuten Versuch
+
+## F8: Mobile
+
+Alle Funktionen sind auf dem Handy benutzbar, ab 360 px.
+
+- Responsives Layout mit Navigation zwischen Quellen, Verlauf und Viewer, siehe „Layout“
+- E2E-Test des Hauptpfads auf Desktop und Mobile
+
+## F9: API-Keys und Token-Limits
+
+Regelt, wer mit wessen API-Key das LLM nutzt.
+
+### Key-Reihenfolge
+
+1. Persönlicher API-Key des Users
+2. Key des Betreibers, nur für den Admin und für User, denen der Admin ihn freigegeben hat. Er kommt aus den Umgebungsvariablen, sonst aus der `.env`.
+
+Ist ein Key ungültig, wird der nächste versucht, für den der User berechtigt ist. Ein User ohne eigenen Key und ohne Freigabe kann nicht suchen und bekommt den Hinweis, einen eigenen Key zu hinterlegen. Es gibt keine Erkennung von Self-Hosting.
+
+Hinterlegte API-Keys werden verschlüsselt gespeichert, nie an den Client zurückgegeben und nie geloggt.
+
+### Token-Limits
+
+- Alle, die den Key des Betreibers nutzen (inkl. Admin), teilen sich einen Topf. Der Admin stellt Limit und Zeitfenster ein. Nach Ablauf des Zeitfensters ist das Kontingent wieder frei.
+- Ist der Topf leer, steht im Verlauf „Möglicherweise unvollständig, Token-Limit erreicht“ und das Eingabefeld ist readonly. Die Agentenauswahl bleibt bedienbar.
+- Für eigene Keys gelten diese Grenzen nicht. Limits des Providers werden an der API-Antwort erkannt und getrennt angezeigt: Rate Limit (mit Zeitpunkt, ab dem es weitergeht) und aufgebrauchtes Guthaben.
+- Ist der eigene Key am Limit und der User zusätzlich freigegeben, wird nicht automatisch gewechselt. Der User sieht den Hinweis und einen Button „Freigegebenen Key verwenden“.
+
+### Admin-Oberfläche
+
+- Pro User sichtbar: Nickname, Anzahl der Notebooks, Anzahl der Quellen pro Notebook, belegter Speicherplatz, letzter Login, Key freigegeben
+- Aktionen: Key freigeben und Freigabe entziehen, „protected“ setzen, User löschen, Limit und Zeitfenster des Topfs einstellen
+- „User löschen“ mit Bestätigung. Löscht alle Daten des Users wie bei „Konto löschen“ (F1) und macht seinen Registrierungsplatz frei. Admins und protected User können nicht gelöscht werden, serverseitig durchgesetzt.
+- Kein Zugriff auf Inhalte anderer User (Notebooks, Dateien, Verläufe), auch nicht per API
+- Admin-Funktionen werden serverseitig autorisiert, getestet gegen Zugriff durch normale User
+
+### Agentenauswahl
+
+Vorbild ist die Modellauswahl im Chat von VS Code.
+
+- Am Eingabefeld zeigt ein Button den aktiven Agenten. Ein Klick öffnet die Liste der Agenten, der aktive ist mit einem Häkchen markiert.
+- Funktional ist nur Claude. OpenAI, OpenRouter und Local LLM werden als Platzhalter angezeigt, ohne Backend.
+- Agenten ohne gültigen Key sind ausgegraut und nicht auswählbar
+- Rechts neben jedem Agenten steht ein Gear-Icon. Bei Claude öffnet es einen Dialog mit den Konfigurationsoptionen, auch wenn Claude mangels Key ausgegraut ist.
+- Bei den Platzhaltern sind Agent und Gear-Icon ausgegraut, mit Tooltip „In Entwicklung...“ (auch per Tastatur und Tap erreichbar)
+- Im Dialog kann der User seinen eigenen Key hinterlegen, ersetzen und löschen
+
+## F10: Feature Previews
+
+Sichtbare Platzhalter für mögliche Erweiterungen. Als Vorschau gekennzeichnet, deaktiviert mit Tooltip wie die Platzhalter in F1, ohne Backend.
+
+### Mehrere KI-Provider
+
+- Jeder User kann mehrere KI-Provider einrichten
+- Er bestimmt ihre Reihenfolge
+- Jeder Provider hat ein einstellbares Token-Kontingent
+- Ist das Kontingent erreicht, wird zum nächsten Provider in der Reihenfolge gewechselt
+
+### URLs als Datenquelle
+
+- Neben PDFs können URLs als Quelle zu einem Notebook hinzugefügt werden
+
+## Release
+
+- Deployment, Zielplattform noch zu entscheiden
+- Testuser für die Abgabe: reproduzierbar anlegbar, protected, mit Freigabe für den Key des Betreibers, keine Zugangsdaten im Repo
+- README: Setup, Start, Tests, Env-Variablen, Architekturüberblick, bekannte Grenzen
+
+## Optional: Scans
+
+- Texterkennung für Seiten ohne Textebene. Nur verfügbar bei Providern, bei denen das Flag „KI-Bilderkennung (Visual Recognition)“ gesetzt ist.
+- Das Flag kann aktuell nur ein Admin ändern. User sehen es nicht.
+- Klick auf ein Zitat öffnet die Seite, markiert sie und zeigt den zitierten Text daneben
+
+## Offene Entscheidungen
+
+- **Im Refinement von M4:** Werte für Token-Limit und Zeitfenster, und was zum Verbrauch zählt
+- **Nach dem Techstack:** Suchverfahren
+- **Nach dem Techstack:** ob es einen Daily Reset der Accounts per Cron gibt
