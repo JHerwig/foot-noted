@@ -1,0 +1,101 @@
+# UI-Design
+
+Vorlage für die Oberfläche von foot-noted. Der App-Name wird überall so geschrieben: `foot-noted`. Fachliches Verhalten steht in [features.md](features.md), bei Widerspruch gilt features.md. Die allgemeinen Regeln (Responsive, Theme, Icons, destruktive Aktionen, Tabellen) stehen in [ui-guidelines.md](ui-guidelines.md) und werden hier nicht wiederholt.
+
+Klickbares Mockup: https://claude.ai/artifact/A9rREWJ88GRsRNaheFV4Zt (privat). Der Code des Mockups wird nicht übernommen. Wo das Mockup von diesem Dokument abweicht, gilt dieses Dokument.
+
+## Grundsätze
+
+- Ruhig und sachlich, an NotebookLM angelehnt, ohne Google-Branding
+- Akzentfarbe Grün
+- Geplante, noch nicht verfügbare Funktionen bleiben sichtbar und deaktiviert
+
+## Navigation
+
+- **Desktop:** Header mit App-Name, Notebooks, User (nur Admin) und Profil, rechts Abmelden, jeweils Icon mit ausgeschriebenem Label
+- **Mobil:** Header nur mit App-Name. Navigation am unteren Rand, mit dem Daumen erreichbar:
+  - links `⋮` mit fester Breite, daneben Profil und Notebooks als Icon-Buttons, die sich den restlichen Platz teilen
+  - `⋮` öffnet ein Bottom Sheet: Dark/Light-Switch, `User` (nur Admin), `Abmelden`
+
+## Card-Größen
+
+Startwerte, werden beim Bauen am Inhalt justiert.
+
+| Card | min | max | Flex |
+| --- | --- | --- | --- |
+| Login | 17.5rem | 24rem | feste Spalte, zentriert |
+| Notebook in der Übersicht | 16rem | 22.5rem | wächst, bricht in die nächste Zeile um |
+| Quelle | 12rem | 100 % der Spalte | füllt die Spalte |
+| Antwort im Verlauf | 16rem | 48rem | füllt die Spalte bis max |
+| Token-Kontingent, Profil | 17.5rem | 32.5rem | füllt bis max |
+| Dialog | 17.5rem | 25rem | füllt bis max, zentriert |
+
+Ist der Viewport schmaler als `min`, gilt die verfügbare Breite.
+
+## Screens
+
+### Login
+
+Zentrierte Karte mit App-Name, Anmeldefeldern, `Anmelden`, `Passwort zurücksetzen` (deaktiviert) und `Registrieren`. Das Rollen-Dropdown im Mockup existiert nur für den Prototyp, in der App meldet man sich mit Benutzername und Passwort an.
+
+### Notebooks
+
+- Karten mit Name, Anzahl Quellen und Fragen. Aktionen als Icon-Buttons: Öffnen (Pfeil), Umbenennen (Stift), Löschen (Mülleimer, rot)
+- Primäraktion `+ Notebook anlegen`
+- Empty State: kurze Erklärung und `Demo Notebook anlegen`
+
+### Notebook
+
+Desktop: drei feste Spalten, ohne Layoutsprünge.
+
+| Quellen (260 px) | Verlauf | PDF-Viewer |
+| --- | --- | --- |
+| Karte pro Quelle: Name, Seitenzahl, Datum mit Tooltip, Status. Darunter `+ PDF hochladen` und `+ URL hinzufügen` (Preview) | Kopfzeile mit Zurück, Name und Verlauf leeren (Mülleimer, rot). Verlauf. Unten Eingabefeld, darunter Agentenauswahl und `Fragen` | Leer bis zum ersten Klick auf Zitat oder Quelle, danach Seite mit markierter Stelle |
+
+Mobil: Der Verlauf füllt den Screen. Quellen öffnen über `#Quellen (3)` (beim Suchen `#Quellen ○ (2/3)`), das PDF öffnet im Vollbild mit `Zurück`.
+
+### Verlauf
+
+- Frage rechtsbündig als Blase. Bei Folgefragen darunter `Gesucht nach: …`
+- Antwort als Karte, darunter ein Zitat-Button pro Beleg: Dateiname, Seite, Datum, Zitat
+- Widerspruch als eigene Karte in Warnfarbe mit Icon und `Widersprüchliche Quellen`
+- Fehler und Limits als Hinweisbox in Warnfarbe, mit Aktion falls vorhanden (`Erneut versuchen`, `Freigegebenen Key verwenden`)
+
+### Agentenauswahl
+
+Popover über dem Eingabefeld. Pro Agent eine Zeile mit Gear-Button rechts, aktiver Agent mit Häkchen. Das Gear öffnet einen Dialog: API-Key, Modell, Key löschen (Mülleimer, rot).
+
+### User (Admin)
+
+- Tabelle: Nickname, Notebooks, Speicher, Letzter Login, Aktionen
+- Hinter dem Nickname: Schloss offen oder geschlossen (protected), Teilen-Icon bei freigegebenem Key
+- Aktionen Desktop: Icon-Buttons für Key freigeben (Teilen) bzw. Freigabe entziehen (X, rot), Protected (Schloss) und User löschen (Mülleimer, rot)
+- Sortierbar nach allen Datenspalten, filterbar nach Nickname, Freigabe und Protected. Anzahl und Pagination zählen User, aufgeklappte Notebook-Zeilen zählen nicht mit.
+- Aktionen Mobil: `⋮` öffnet die Aktionen als Bottom Sheet
+- User sind aufklappbar. Pro Notebook eine Zeile: Quellen, Speicher, letzte Frage, Löschen (Mülleimer, rot). Sortierbar nach Quellen, Speicher und letzter Frage, Default ist die neueste Frage zuerst, Notebooks ohne Frage zuletzt.
+- Darunter die Karte „Gemeinsames Token-Kontingent“: Verbrauchsbalken, Zeit bis zum Reset, Limit, Zeitfenster, `Speichern`
+
+### Profil
+
+Drei Karten: E-Mail-Adresse (mit deaktiviertem `E-Mail verifizieren`), Passwort ändern, Konto löschen. Sie stehen nebeneinander, soweit der Platz reicht (`auto-fit`), und auf Mobil untereinander.
+
+## Design Tokens
+
+| Token | Verwendung | Light | Dark |
+| --- | --- | --- | --- |
+| `bg` | Seitenhintergrund, PDF-Fläche | `#e6e9ee` | `#080a0e` |
+| `app` | App-Hintergrund | `#f4f6f9` | `#11151c` |
+| `card` | Karten, Header, Eingaben | `#ffffff` | `#1b212c` |
+| `text` | Text | `#17202e` | `#eef1f6` |
+| `muted` | Sekundärtext | `#4d596b` | `#aeb9c9` |
+| `line` | Rahmen, Trennlinien | `#d8dee7` | `#313a49` |
+| `accent` | Primäraktion, aktiver Zustand | `#1b6e3c` | `#6fdc9c` |
+| `on-accent` | Text auf `accent` | `#ffffff` | `#06210f` |
+| `soft` | Frage-Blase | `#e3f1e8` | `#173525` |
+| `warn` | Warntext, Rahmen bei Widerspruch | `#7a4200` | `#ffc46b` |
+| `warn-bg` | Warnflächen | `#fff1d6` | `#3b2d10` |
+| `danger` | Destruktive Aktionen | `#a32020` | `#ff9a9a` |
+| `highlight` | Markierte Stelle im PDF | `#ffe27a` | `#ffe27a` |
+
+- Schrift: Inter für Text, Space Grotesk (600) für Überschriften
+- Radien: Buttons und Eingaben 10 px, Zitate 11 px, Karten 14 px, Bottom Sheet 20 px
