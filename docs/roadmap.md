@@ -14,8 +14,9 @@ Kopiert ein GitHub-Template nicht mit.
 
 ### 2. Projekt definieren
 
-- [ ] Ziel, Scope und Nicht-Ziele festlegen
-- [ ] Featureset dokumentieren (`docs/features.md`)
+- [x] Ziel, Scope und Nicht-Ziele festlegen
+- [x] Featureset dokumentieren (`docs/features.md`)
+- [x] UI-Design mit klickbarem Mockup festlegen und in `docs/design.md` festhalten
 - [ ] Riskante Annahmen mit einem Wegwerf-Prototyp prüfen, falls vorhanden
 - [ ] Techstack besprechen und als ADRs festhalten
 - [ ] Claude-Regeln (`CLAUDE.md`) anpassen und erweitern
@@ -47,6 +48,7 @@ Ein durchgängiger, deployter Durchstich, noch ohne Politur.
 
 - [ ] Den wichtigsten User Flow festlegen
 - [ ] Diesen Flow minimal durch alle Schichten umsetzen (UI bis Datenbank)
+- [ ] Erste echte API-Verbindung: ein Provider, Key aus `.env`. Deployment bis M4 nicht öffentlich nutzbar, vorher gibt es keinen Tokenschutz.
 - [ ] E2E-Test für den Flow, Desktop und Mobile
 
 ## Feature-Meilensteine
@@ -55,9 +57,11 @@ Details stehen in [features.md](features.md). Persistenz, Fehlerfälle und Mobil
 
 - [ ] M2: Authentifizierung (F1)
 - [ ] M3: Notebooks (F2)
-- [ ] M4: Quellen (F3)
-- [ ] M5: Fragen und Antworten (F4)
-- [ ] M6: Zitatnavigation (F5)
+- [ ] M4: API-Keys und Token-Limits (F9)
+- [ ] M5: Quellen (F3)
+- [ ] M6: Fragen und Antworten (F4)
+- [ ] M7: Zitatnavigation (F5)
+- [ ] M8: Feature Previews (F10)
 
 Ein Meilenstein ist fertig, wenn:
 
