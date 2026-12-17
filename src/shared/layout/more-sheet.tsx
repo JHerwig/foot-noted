@@ -3,20 +3,11 @@
 import Link from "next/link";
 import { EllipsisVertical } from "lucide-react";
 import { ThemeSwitch } from "@/shared/theme/theme-switch";
-import {
-  Sheet,
-  SheetClose,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/shared/ui/sheet";
-import { LOGOUT_ITEM, USERS_ITEM } from "./nav-items";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/shared/ui/sheet";
+import { navItemClass } from "./nav-styles";
+import { USERS_ITEM } from "./nav-items";
 
-const sheetLinkClass =
-  "hover:bg-accent focus-visible:ring-ring flex min-h-11 items-center gap-3 rounded-lg px-2 outline-none focus-visible:ring-2";
-
-export function MoreSheet() {
+export function MoreSheet({ logout }: Readonly<{ logout: React.ReactNode }>) {
   return (
     <Sheet>
       <SheetTrigger
@@ -33,12 +24,11 @@ export function MoreSheet() {
           <div className="px-2">
             <ThemeSwitch />
           </div>
-          {[USERS_ITEM, LOGOUT_ITEM].map(({ href, label, icon }) => (
-            <SheetClose key={href} render={<Link href={href} className={sheetLinkClass} />}>
-              {icon}
-              {label}
-            </SheetClose>
-          ))}
+          <Link href={USERS_ITEM.href} className={navItemClass("sheet")}>
+            {USERS_ITEM.icon}
+            {USERS_ITEM.label}
+          </Link>
+          {logout}
         </div>
       </SheetContent>
     </Sheet>
