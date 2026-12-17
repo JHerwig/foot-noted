@@ -1,6 +1,7 @@
 import "server-only";
 import {
   parseGroqEnv,
+  parseKeysEnv,
   parseLlmEnv,
   parseLlmSelectionEnv,
   parsePlaceholderUserEnv,
@@ -9,6 +10,7 @@ import {
   parseServerEnv,
   parseUploadLimitsEnv,
   type GroqEnv,
+  type KeysEnv,
   type LlmEnv,
   type LlmSelectionEnv,
   type PlaceholderUserEnv,
@@ -42,6 +44,10 @@ export function getUploadLimits(): UploadLimitsEnv {
 
 export function getLlmEnv(): LlmEnv {
   return parseLlmEnv(process.env);
+}
+
+export function getKeysEnv(): KeysEnv {
+  return parseKeysEnv(process.env);
 }
 
 export function getGroqEnv(): GroqEnv {
