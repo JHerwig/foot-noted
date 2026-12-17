@@ -110,6 +110,15 @@ describe("parsePoolSettings", () => {
     expect(result.fieldErrors.windowHours).toBeUndefined();
   });
 
+  it("names only the window when the limit is fine", () => {
+    const result = parsePoolSettings({ tokenLimit: "100", windowHours: "0" });
+
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.fieldErrors.tokenLimit).toBeUndefined();
+    expect(result.fieldErrors.windowHours).toBeDefined();
+  });
+
   it("refuses text, decimals and a window that is too long", () => {
     const result = parsePoolSettings({ tokenLimit: "viel", windowHours: "1000" });
 
