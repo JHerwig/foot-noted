@@ -46,6 +46,22 @@ const uploadLimitsEnvSchema = z.object({
   MAX_USER_STORAGE_MB: positiveInt(DEFAULT_MAX_USER_STORAGE_MB),
 });
 
+const DEFAULT_LLM_MODEL = "@cf/openai/gpt-oss-120b";
+
+// The operator's key for the free-tier provider (ADR 0011). Both values or neither: without them
+// the app runs, and asking questions says that no provider is set up.
+const llmEnvSchema = z
+  .object({
+    CLOUDFLARE_ACCOUNT_ID: requiredString.optional(),
+    CLOUDFLARE_API_TOKEN: requiredString.optional(),
+    LLM_MODEL: requiredString.default(DEFAULT_LLM_MODEL),
+  })
+  .superRefine((env, context) => {
+    if (Boolean(env.CLOUDFLARE_ACCOUNT_ID) === Boolean(env.CLOUDFLARE_API_TOKEN)) return;
+    const missing = env.CLOUDFLARE_ACCOUNT_ID ? "CLOUDFLARE_API_TOKEN" : "CLOUDFLARE_ACCOUNT_ID";
+    context.addIssue({ code: "custom", path: [missing], message: "Set both or neither" });
+  });
+
 // Only NEXT_PUBLIC_* variables belong here. None are needed so far.
 const clientEnvSchema = z.object({});
 
@@ -54,6 +70,7 @@ export type ClientEnv = z.infer<typeof clientEnvSchema>;
 export type RegistrationEnv = z.infer<typeof registrationEnvSchema>;
 export type RateLimitEnv = z.infer<typeof rateLimitEnvSchema>;
 export type UploadLimitsEnv = z.infer<typeof uploadLimitsEnvSchema>;
+export type LlmEnv = z.infer<typeof llmEnvSchema>;
 export type PlaceholderUserEnv = z.infer<typeof placeholderUserEnvSchema>;
 
 type RawEnv = Readonly<Record<string, string | undefined>>;
@@ -106,6 +123,15 @@ export function parseUploadLimitsEnv(raw: RawEnv): UploadLimitsEnv {
   });
 }
 
+export function parseLlmEnv(raw: RawEnv): LlmEnv {
+  // Empty values (`CLOUDFLARE_ACCOUNT_ID=` in .env) mean "not set".
+  return parse(llmEnvSchema, {
+    CLOUDFLARE_ACCOUNT_ID: raw.CLOUDFLARE_ACCOUNT_ID || undefined,
+    CLOUDFLARE_API_TOKEN: raw.CLOUDFLARE_API_TOKEN || undefined,
+    LLM_MODEL: raw.LLM_MODEL || undefined,
+  });
+}
+
 export function validateProcessEnv(): void {
   parseServerEnv(process.env);
   parseClientEnv(process.env);
@@ -113,4 +139,5 @@ export function validateProcessEnv(): void {
   parseRegistrationEnv(process.env);
   parseRateLimitEnv(process.env);
   parseUploadLimitsEnv(process.env);
+  parseLlmEnv(process.env);
 }
