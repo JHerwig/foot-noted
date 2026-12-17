@@ -31,3 +31,8 @@ export { PasswordForm } from "./ui/password-form";
 export type { ProfileFormState } from "./ui/profile-form-state";
 export { deleteAccount } from "./application/delete-account";
 export { createSupabaseAccountRemovalGateway } from "./infrastructure/supabase-account-removal";
+export {
+  ADMIN_DELETE_REASON,
+  DeleteAccountDialog,
+  PROTECTED_DELETE_REASON,
+} from "./ui/delete-account-dialog";

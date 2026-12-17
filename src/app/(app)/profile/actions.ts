@@ -1,9 +1,13 @@
 "use server";
 
-import { changePassword, updateEmail, type ProfileFormState } from "@/features/auth";
+import { redirect } from "next/navigation";
+import { changePassword, deleteAccount, updateEmail, type ProfileFormState } from "@/features/auth";
+import { ROUTES } from "@/shared/config/routes";
+import { getAccountRemovalGateway } from "../../_lib/accounts";
 import {
   getCredentialGateway,
   getPasswordAuthenticator,
+  getSessionGateway,
   getProfileGateway,
   getUserGateway,
   protectPrivateArea,
@@ -60,6 +64,25 @@ export async function changePasswordAction(
       return { fieldErrors: result.fieldErrors };
     case "protected":
       return { formError: PROTECTED_MESSAGE };
+    case "unavailable":
+      return { formError: UNAVAILABLE_MESSAGE };
+  }
+}
+
+export async function deleteAccountAction(): Promise<{ formError?: string }> {
+  await protectPrivateArea();
+  const result = await deleteAccount({
+    users: await getUserGateway(),
+    profile: await getProfileGateway(),
+    accounts: getAccountRemovalGateway(),
+    session: await getSessionGateway(),
+  });
+
+  switch (result.status) {
+    case "deleted":
+      redirect(ROUTES.login);
+    case "not-allowed":
+      return { formError: "Dieses Konto kann nicht gelöscht werden." };
     case "unavailable":
       return { formError: UNAVAILABLE_MESSAGE };
   }
