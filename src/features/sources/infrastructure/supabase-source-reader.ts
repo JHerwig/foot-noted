@@ -10,6 +10,7 @@ const rowSchema = z.object({
   failure_reason: z.string().nullable(),
   original_date: z.string().nullable(),
   original_date_origin: z.enum(["xmp", "info"]).nullable(),
+  unreadable_pages: z.array(z.number()),
 });
 
 function toSummary(row: unknown): SourceSummary {
@@ -22,6 +23,7 @@ function toSummary(row: unknown): SourceSummary {
     failureReason: parsed.failure_reason,
     originalDate: parsed.original_date ? new Date(parsed.original_date) : null,
     originalDateOrigin: parsed.original_date_origin,
+    unreadablePages: parsed.unreadable_pages,
   };
 }
 
@@ -33,7 +35,9 @@ export function createSupabaseSourceReader(config: SupabaseSessionConfig): Sourc
     async listByNotebook(notebookId) {
       const { data, error } = await supabase
         .from("sources")
-        .select("id, name, status, page_count, failure_reason, original_date, original_date_origin")
+        .select(
+          "id, name, status, page_count, failure_reason, original_date, original_date_origin, unreadable_pages",
+        )
         .eq("notebook_id", notebookId)
         .order("created_at", { ascending: true });
       if (error) throw new Error(`Listing sources failed: ${error.message}`);
