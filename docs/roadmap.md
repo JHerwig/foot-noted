@@ -24,10 +24,10 @@ Kopiert ein GitHub-Template nicht mit.
 
 ### 3. Übergang zu M0
 
-- [ ] Milestones anlegen, Features als Issues erfassen
-- [ ] Issues für M0 und M1 refinen
-- [ ] Alles committen und pushen
-- [ ] Zuletzt `scripts/github-setup.sh` ausführen: Merge nur per Rebase, Label `test-change-approved`, Branch Protection. Danach sind keine direkten Pushes auf `main` mehr möglich.
+- [x] Milestones anlegen, Features als Issues erfassen
+- [x] Issues für M0 und M1 refinen
+- [x] Alles committen und pushen
+- [x] Zuletzt `scripts/github-setup.sh` ausführen: Merge nur per Rebase, Label `test-change-approved`, Branch Protection. Danach sind keine direkten Pushes auf `main` mehr möglich.
 
 ## M0: Fundament
 
