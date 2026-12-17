@@ -1,5 +1,6 @@
 import { Loader2 } from "lucide-react";
 import { Accordion } from "@/shared/ui/accordion";
+import { Button } from "@/shared/ui/button";
 import { FormMessage } from "@/shared/ui/form-parts";
 import { RetryIconButton } from "@/shared/ui/retry-icon-button";
 import type { Answer, AnswerQuestionResult } from "../application/answer-question";
@@ -17,8 +18,6 @@ import {
 
 type SourceRef = { id: string; name: string };
 
-const noRetryYet = () => undefined;
-
 export function Progress({ sources }: Readonly<{ sources: SourceRef[] }>) {
   return (
     <ul className="flex flex-col gap-2" aria-label="Quellen werden durchsucht">
@@ -35,11 +34,19 @@ export function Progress({ sources }: Readonly<{ sources: SourceRef[] }>) {
 
 type OutcomeProps = {
   result: AnswerQuestionResult;
+  // Asks the question again. Without it, nothing offers a retry (e.g. for a one-time message).
+  onRetry?: () => void;
+  retrying?: boolean;
   // Sources that are gone: their citations stay, struck through.
   deletedSourceIds: ReadonlySet<string>;
 };
 
-export function Outcome({ result, deletedSourceIds }: Readonly<OutcomeProps>) {
+export function Outcome({
+  result,
+  deletedSourceIds,
+  onRetry,
+  retrying = false,
+}: Readonly<OutcomeProps>) {
   if (
     result.status !== "answered" &&
     result.status !== "no-answer" &&
@@ -64,10 +71,15 @@ export function Outcome({ result, deletedSourceIds }: Readonly<OutcomeProps>) {
       {result.status === "provider-error" ? (
         <FormMessage>{providerErrorMessage(result.reason)}</FormMessage>
       ) : null}
+      {result.status === "provider-error" && onRetry ? (
+        <RetryButton onRetry={onRetry} retrying={retrying} />
+      ) : null}
       <Groups
         groups={groups}
         open={result.status !== "answered"}
         deletedSourceIds={deletedSourceIds}
+        onRetry={onRetry}
+        retrying={retrying}
       />
     </div>
   );
@@ -77,9 +89,11 @@ type GroupsProps = {
   groups: ResultGroups;
   open: boolean;
   deletedSourceIds: ReadonlySet<string>;
+  onRetry?: () => void;
+  retrying: boolean;
 };
 
-function Groups({ groups, open, deletedSourceIds }: Readonly<GroupsProps>) {
+function Groups({ groups, open, deletedSourceIds, onRetry, retrying }: Readonly<GroupsProps>) {
   return (
     <>
       {groups.successful.length > 0 ? (
@@ -107,7 +121,7 @@ function Groups({ groups, open, deletedSourceIds }: Readonly<GroupsProps>) {
       ) : null}
       {groups.errors.length > 0 ? (
         <Accordion title="Fehler" count={groups.errors.length} tone="danger">
-          <SourceResults sources={groups.errors} withRetry />
+          <SourceResults sources={groups.errors} onRetry={onRetry} retrying={retrying} />
         </Accordion>
       ) : null}
     </>
@@ -127,10 +141,14 @@ function Answers({
   );
 }
 
-function SourceResults({
-  sources,
-  withRetry = false,
-}: Readonly<{ sources: SourceSearchResult[]; withRetry?: boolean }>) {
+type SourceResultsProps = {
+  sources: SourceSearchResult[];
+  // Without it the sources have no retry button.
+  onRetry?: () => void;
+  retrying?: boolean;
+};
+
+function SourceResults({ sources, onRetry, retrying = false }: Readonly<SourceResultsProps>) {
   return (
     <ul className="flex flex-col gap-2">
       {sources.map((source) => (
@@ -141,10 +159,31 @@ function SourceResults({
               {describeSourceResult(source)}
             </span>
           </span>
-          {/* Placeholder until the retry arrives with #89: the button is shown, but cannot be used yet. */}
-          {withRetry ? <RetryIconButton onClick={noRetryYet} disabled /> : null}
+          {onRetry ? (
+            <RetryIconButton
+              onClick={onRetry}
+              disabled={retrying}
+              label={`${source.sourceName} erneut versuchen`}
+            />
+          ) : null}
         </li>
       ))}
     </ul>
+  );
+}
+
+function RetryButton({ onRetry, retrying }: Readonly<{ onRetry: () => void; retrying: boolean }>) {
+  return (
+    <Button
+      type="button"
+      variant="outline"
+      size="sm"
+      className="min-h-11 self-start"
+      aria-label="Erneut versuchen"
+      disabled={retrying}
+      onClick={onRetry}
+    >
+      {retrying ? "Wird erneut versucht …" : "Erneut versuchen"}
+    </Button>
   );
 }

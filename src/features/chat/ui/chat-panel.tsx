@@ -5,30 +5,46 @@ import { Button } from "@/shared/ui/button";
 import { ConfirmDeleteDialog, type ConfirmDeleteState } from "@/shared/ui/confirm-delete-dialog";
 import { FormMessage } from "@/shared/ui/form-parts";
 import type { AnswerQuestionResult } from "../application/answer-question";
-import { isStorable, type Exchange } from "../application/history";
+import {
+  isStorable,
+  type AskOutcome,
+  type Exchange,
+  type RetryResult,
+} from "../application/history";
 import { Outcome, Progress } from "./chat-outcome";
 
 type ChatPanelProps = {
   // The sources get an indicator each while the question runs.
   sources: { id: string; name: string }[];
   initialExchanges: Exchange[];
-  ask: (question: string) => Promise<AnswerQuestionResult>;
+  ask: (question: string) => Promise<AskOutcome>;
   clear: () => Promise<ConfirmDeleteState>;
+  retry: (exchangeId: string) => Promise<RetryResult>;
 };
 
+const RETRY_FAILED =
+  "Der erneute Versuch hat nicht geklappt. Bitte versuche es in einem Moment noch einmal.";
 const ASK_FAILED =
   "Die Frage konnte gerade nicht gestellt werden. Bitte versuche es in einem Moment erneut.";
 
 // A refusal such as an empty question is shown once and not kept in the history.
 type Transient = { question: string; result: AnswerQuestionResult };
 
-export function ChatPanel({ sources, initialExchanges, ask, clear }: Readonly<ChatPanelProps>) {
+export function ChatPanel({
+  sources,
+  initialExchanges,
+  ask,
+  clear,
+  retry,
+}: Readonly<ChatPanelProps>) {
   const questionId = useId();
   const [question, setQuestion] = useState("");
   const [asking, setAsking] = useState<string | null>(null);
   const [exchanges, setExchanges] = useState(initialExchanges);
   const [transient, setTransient] = useState<Transient | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [retryingId, setRetryingId] = useState<string | null>(null);
+  const [retryError, setRetryError] = useState<string | null>(null);
   const hasNoSources = sources.length === 0;
   const existingSourceIds = new Set(sources.map((source) => source.id));
   const deletedSourceIds = new Set(
@@ -46,12 +62,9 @@ export function ChatPanel({ sources, initialExchanges, ask, clear }: Readonly<Ch
     setError(null);
     setTransient(null);
     try {
-      const result = await ask(asked);
-      if (isStorable(result)) {
-        setExchanges((current) => [
-          ...current,
-          { id: crypto.randomUUID(), question: asked, result },
-        ]);
+      const { result, exchangeId } = await ask(asked);
+      if (exchangeId !== null && isStorable(result)) {
+        setExchanges((current) => [...current, { id: exchangeId, question: asked, result }]);
         setQuestion("");
       } else {
         setTransient({ question: asked, result });
@@ -60,6 +73,28 @@ export function ChatPanel({ sources, initialExchanges, ask, clear }: Readonly<Ch
       setError(ASK_FAILED);
     } finally {
       setAsking(null);
+    }
+  }
+
+  async function retryExchange(exchangeId: string) {
+    setRetryingId(exchangeId);
+    setRetryError(null);
+    try {
+      const outcome = await retry(exchangeId);
+      if (outcome.status === "retried" && isStorable(outcome.result)) {
+        const { result } = outcome;
+        setExchanges((current) =>
+          current.map((exchange) =>
+            exchange.id === exchangeId ? { ...exchange, result } : exchange,
+          ),
+        );
+      } else {
+        setRetryError(RETRY_FAILED);
+      }
+    } catch {
+      setRetryError(RETRY_FAILED);
+    } finally {
+      setRetryingId(null);
     }
   }
 
@@ -92,7 +127,12 @@ export function ChatPanel({ sources, initialExchanges, ask, clear }: Readonly<Ch
           {exchanges.map((exchange) => (
             <li key={exchange.id} className="flex flex-col gap-3">
               <Question text={exchange.question} />
-              <Outcome result={exchange.result} deletedSourceIds={deletedSourceIds} />
+              <Outcome
+                result={exchange.result}
+                deletedSourceIds={deletedSourceIds}
+                onRetry={() => void retryExchange(exchange.id)}
+                retrying={retryingId === exchange.id}
+              />
             </li>
           ))}
           {transient ? (
@@ -109,6 +149,7 @@ export function ChatPanel({ sources, initialExchanges, ask, clear }: Readonly<Ch
           ) : null}
         </ol>
         {error ? <FormMessage>{error}</FormMessage> : null}
+        {retryError ? <FormMessage>{retryError}</FormMessage> : null}
         {exchanges.length === 0 && !transient && !asking && !error ? (
           <p className="text-muted-foreground text-sm">
             {hasNoSources

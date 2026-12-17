@@ -61,6 +61,7 @@ const panelProps = (sources: { id: string; name: string }[]) => ({
   sources,
   initialExchanges: [],
   clear: vi.fn(),
+  retry: vi.fn(),
 });
 
 // The notebook has the sources the search went through, so no cited source counts as deleted.
@@ -72,7 +73,10 @@ const notebookSourcesOf = (result: AnswerQuestionResult) =>
 async function askWith(result: AnswerQuestionResult, sources = notebookSourcesOf(result)) {
   const screen = await render(
     <div style={{ display: "flex", flexDirection: "column", height: 600 }}>
-      <ChatPanel {...panelProps(sources)} ask={vi.fn().mockResolvedValue(result)} />
+      <ChatPanel
+        {...panelProps(sources)}
+        ask={vi.fn().mockResolvedValue({ result, exchangeId: "e1" })}
+      />
     </div>,
   );
   await screen.getByLabelText("Frage", { exact: true }).fill("Kündigung");
@@ -98,7 +102,9 @@ describe("ChatPanel without sources", () => {
 
 describe("ChatPanel refusals", () => {
   it("explains that a question needs a word", async () => {
-    const ask = vi.fn().mockResolvedValue({ status: "invalid-question" });
+    const ask = vi
+      .fn()
+      .mockResolvedValue({ result: { status: "invalid-question" }, exchangeId: null });
     const screen = await render(
       <ChatPanel {...panelProps([{ id: "a", name: "A.pdf" }])} ask={ask} />,
     );
@@ -247,7 +253,7 @@ describe("ChatPanel confidence of the results", () => {
     expect(badge(/Fehler/)).toContain("text-danger");
   });
 
-  it("shows a retry button that cannot be used yet next to each source that was not searched", async () => {
+  it("shows a retry button next to each source that was not searched", async () => {
     const cited = found("Mietvertrag.pdf");
     const screen = await askWith({
       status: "answered",
@@ -257,6 +263,8 @@ describe("ChatPanel confidence of the results", () => {
 
     await screen.getByRole("button", { name: /Fehler 1/ }).click();
 
-    await expect.element(screen.getByRole("button", { name: "Erneut versuchen" })).toBeDisabled();
+    await expect
+      .element(screen.getByRole("button", { name: "Läuft.pdf erneut versuchen" }))
+      .toBeEnabled();
   });
 });
