@@ -2,8 +2,9 @@
 
 import { useActionState } from "react";
 import { Button } from "@/shared/ui/button";
+import { Field, FormMessage } from "@/shared/ui/form-parts";
 import { Tooltip } from "@/shared/ui/tooltip";
-import { AuthCard, Field, FormMessage } from "./auth-form-parts";
+import { AuthCard } from "./auth-card";
 import type { AuthFormState } from "./auth-form-state";
 
 type LoginFormProps = {

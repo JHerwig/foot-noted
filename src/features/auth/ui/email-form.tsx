@@ -3,8 +3,8 @@
 import { useActionState } from "react";
 import { Button } from "@/shared/ui/button";
 import { DisabledButton } from "@/shared/ui/disabled-button";
+import { Field, FormMessage, FormNotice } from "@/shared/ui/form-parts";
 import { EMAIL_REQUIREMENTS } from "./field-requirements";
-import { Field, FormMessage, FormNotice } from "./auth-form-parts";
 import type { ProfileFormState } from "./profile-form-state";
 
 export const PROTECTED_EMAIL_REASON =
