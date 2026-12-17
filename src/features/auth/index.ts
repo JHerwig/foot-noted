@@ -20,3 +20,12 @@ export { checkLoginAttempt, checkRegistrationAttempt } from "./application/rate-
 export { clientIpFrom } from "./domain/client-ip";
 export { createSupabaseRateLimitStore } from "./infrastructure/supabase-rate-limit-store";
 export { rateLimitMessage } from "./ui/rate-limit-message";
+export { changePassword, updateEmail } from "./application/profile";
+export type { ProfileDetails } from "./application/profile";
+export {
+  createSupabaseCredentialGateway,
+  createSupabaseProfileGateway,
+} from "./infrastructure/supabase-profile";
+export { EmailForm } from "./ui/email-form";
+export { PasswordForm } from "./ui/password-form";
+export type { ProfileFormState } from "./ui/profile-form-state";

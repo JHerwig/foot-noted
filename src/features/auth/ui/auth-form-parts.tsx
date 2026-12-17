@@ -23,6 +23,7 @@ type FieldProps = {
   error?: string;
   defaultValue?: string;
   hint?: string;
+  disabled?: boolean;
 };
 
 export function Field({
@@ -33,6 +34,7 @@ export function Field({
   error,
   defaultValue,
   hint,
+  disabled,
 }: Readonly<FieldProps>) {
   const errorId = `${name}-error`;
   const hintId = `${name}-hint`;
@@ -47,6 +49,7 @@ export function Field({
         type={type}
         autoComplete={autoComplete}
         defaultValue={defaultValue}
+        disabled={disabled}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
         className="h-11"
@@ -68,6 +71,14 @@ export function Field({
 export function FormMessage({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <p role="alert" className="bg-warn-bg text-warn rounded-lg p-3 text-sm">
+      {children}
+    </p>
+  );
+}
+
+export function FormNotice({ children }: Readonly<{ children: React.ReactNode }>) {
+  return (
+    <p role="status" className="bg-muted text-foreground rounded-lg p-3 text-sm">
       {children}
     </p>
   );
