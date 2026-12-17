@@ -17,6 +17,7 @@ import {
   createSupabasePageTextReader,
   createSupabaseSourceSearcher,
   type AnswerQuestionResult,
+  type LlmProvider,
   type AskOutcome,
 } from "@/features/chat";
 import { z } from "zod";
@@ -39,7 +40,7 @@ import {
   getRetryContext,
   getUploadContext,
 } from "../../../_lib/sources";
-import { getLlmProvider } from "../../../_lib/llm";
+import { getLlmProviderFor } from "../../../_lib/llm";
 import { ownerOfNotebook, ownerOfSource } from "../../../_lib/notebooks";
 import { getAdminClient } from "../../../_lib/supabase-admin";
 import { protectPrivateArea, sessionConfig } from "../../../_lib/session";
@@ -115,15 +116,16 @@ export async function deleteSourceAction(sourceId: unknown): Promise<ConfirmDele
 }
 
 const NOT_A_QUESTION: AnswerQuestionResult = { status: "invalid-question" };
+const NO_ACCESS: AnswerQuestionResult = { status: "no-access" };
 const CLEAR_FAILED =
   "Der Verlauf konnte nicht gelöscht werden. Bitte versuche es in einem Moment erneut.";
 
-async function answerDependencies() {
+async function answerDependencies(llm: LlmProvider) {
   const config = await sessionConfig();
   return {
     config,
     deps: {
-      llm: getLlmProvider(),
+      llm,
       sources: createSupabaseNotebookSources(config),
       searcher: createSupabaseSourceSearcher(config),
       pages: createSupabasePageTextReader(config),
@@ -138,7 +140,10 @@ export async function askAction(notebookId: unknown, question: unknown): Promise
   }
 
   const ownerId = await ownerOfNotebook(user, notebookId);
-  const { config, deps } = await answerDependencies();
+  const llm = await getLlmProviderFor(user);
+  if (!llm) return { result: NO_ACCESS, exchangeId: null };
+
+  const { config, deps } = await answerDependencies(llm);
   const history = await loadHistory(notebookId, { history: createSupabaseHistoryReader(config) });
   const result = await answerQuestion(
     {
@@ -171,7 +176,10 @@ export async function retryAction(notebookId: unknown, exchangeId: unknown): Pro
   }
 
   const ownerId = await ownerOfNotebook(user, notebookId);
-  const { config, deps } = await answerDependencies();
+  const llm = await getLlmProviderFor(user);
+  if (!llm) return { status: "unavailable" };
+
+  const { config, deps } = await answerDependencies(llm);
   const reader = createSupabaseHistoryReader(config);
   const writer = createSupabaseHistoryWriter(getAdminClient());
   const outcome = await retryExchange(

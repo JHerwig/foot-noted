@@ -60,7 +60,7 @@ export const storedResultSchema: z.ZodType<StoredResult> = z.discriminatedUnion(
   }),
   z.object({
     status: z.literal("provider-error"),
-    reason: z.enum(["rate-limited", "timeout", "unavailable", "invalid-output"]),
+    reason: z.enum(["rate-limited", "timeout", "unavailable", "invalid-output", "invalid-key"]),
     ...searchedShape,
   }),
 ]);
