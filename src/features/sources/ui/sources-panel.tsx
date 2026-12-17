@@ -1,10 +1,12 @@
-import { Button } from "@/shared/ui/button";
+import { DisabledButton } from "@/shared/ui/disabled-button";
 import type { ConfirmDeleteState } from "@/shared/ui/confirm-delete-dialog";
 import type { SourceSummary } from "../application/list-sources";
 import { hasOpenSources } from "./source-display";
 import { SourceCard } from "./source-card";
 import { SourcesRefresher } from "./sources-refresher";
 import { UploadSource, type UploadActionResult } from "./upload-source";
+
+const URL_PREVIEW_REASON = "Vorschau: URLs als Quelle sind noch nicht verfügbar.";
 
 type SourcesPanelProps = {
   notebookId: string;
@@ -34,9 +36,7 @@ export function SourcesPanel({
         </ul>
       )}
       <UploadSource notebookId={notebookId} start={start} complete={complete} />
-      <Button variant="outline" disabled>
-        + URL hinzufügen
-      </Button>
+      <DisabledButton reason={URL_PREVIEW_REASON}>+ URL hinzufügen</DisabledButton>
     </div>
   );
 }
