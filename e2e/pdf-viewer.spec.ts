@@ -1,0 +1,86 @@
+import { expect, test } from "@playwright/test";
+import { createTestUser, deleteCreatedUsers } from "../src/test-support/supabase";
+import { createNotebook, signIn } from "./support/sources";
+import { insertPdfSource } from "./support/pdf-files";
+
+test.afterAll(deleteCreatedUsers);
+
+const PAGES = [
+  "Erste Seite mit dem Einleitungstext des Vertrags.",
+  "Zweite Seite mit der Kündigungsfrist von drei Monaten.",
+  "Dritte Seite mit den Schlussbestimmungen.",
+];
+
+async function openNotebook(page: import("@playwright/test").Page) {
+  const user = await createTestUser();
+  const notebookId = await createNotebook(user);
+  const sourceId = await insertPdfSource(user, notebookId, "Mietvertrag.pdf", PAGES);
+  await signIn(page, user);
+  await page.goto(`/notebooks/${notebookId}`);
+  await page.waitForLoadState("networkidle");
+  return { user, notebookId, sourceId };
+}
+
+test("a source opens in the viewer and its pages can be reached", async ({ page }) => {
+  await openNotebook(page);
+  const viewer = page.getByRole("complementary", { name: "PDF-Viewer" });
+  if (test.info().project.name === "mobile") {
+    await page.getByRole("button", { name: /Quellen/ }).click();
+  }
+
+  await page.getByRole("button", { name: "Mietvertrag.pdf", exact: true }).click();
+
+  await expect(viewer.getByText("Erste Seite mit dem Einleitungstext")).toBeVisible();
+  await viewer.getByRole("button", { name: "Nächste Seite" }).click();
+  await expect(viewer.getByText("Zweite Seite mit der Kündigungsfrist")).toBeVisible();
+  await viewer.getByLabel("Seite", { exact: true }).fill("3");
+  await viewer.getByLabel("Seite", { exact: true }).press("Enter");
+  await expect(viewer.getByText("Dritte Seite mit den Schlussbestimmungen")).toBeVisible();
+  await expect(viewer.getByRole("button", { name: "Nächste Seite" })).toBeDisabled();
+  await viewer.getByLabel("Seite", { exact: true }).fill("99");
+  await viewer.getByLabel("Seite", { exact: true }).press("Enter");
+  await expect(viewer.getByLabel("Seite", { exact: true })).toHaveValue("3");
+});
+
+test("on a phone the viewer takes the whole screen and goes back to the history", async ({
+  page,
+}) => {
+  test.skip(test.info().project.name !== "mobile", "phone layout only");
+  await openNotebook(page);
+
+  await page.getByRole("button", { name: /Quellen/ }).click();
+  await page.getByRole("button", { name: "Mietvertrag.pdf", exact: true }).click();
+  const viewer = page.getByRole("complementary", { name: "PDF-Viewer" });
+  await expect(viewer.getByText("Erste Seite mit dem Einleitungstext")).toBeVisible();
+  const box = await viewer.boundingBox();
+  expect(box?.width).toBeGreaterThanOrEqual(page.viewportSize()?.width ?? 0);
+
+  await viewer.getByRole("button", { name: "Zurück zum Verlauf" }).click();
+
+  await expect(viewer).toBeHidden();
+  await expect(page.getByRole("region", { name: "Verlauf" })).toBeVisible();
+});
+
+test("the file of a source is only handed to its owner", async ({ page, request, browser }) => {
+  const { sourceId } = await openNotebook(page);
+
+  const own = await page.request.get(`/api/sources/${sourceId}/file`);
+  expect(own.status()).toBe(200);
+  expect(own.headers()["content-type"]).toBe("application/pdf");
+  expect(own.headers()["cache-control"]).toContain("no-store");
+  expect((await own.body()).subarray(0, 5).toString()).toBe("%PDF-");
+
+  const anonymous = await request.get(`/api/sources/${sourceId}/file`);
+  expect(anonymous.status()).toBe(401);
+
+  const stranger = await createTestUser();
+  const strangerContext = await browser.newContext({ baseURL: test.info().project.use.baseURL });
+  const strangerPage = await strangerContext.newPage();
+  await signIn(strangerPage, stranger);
+  const foreign = await strangerPage.request.get(`/api/sources/${sourceId}/file`);
+  expect(foreign.status()).toBe(404);
+  await strangerContext.close();
+
+  const notAnId = await page.request.get("/api/sources/nicht-eine-id/file");
+  expect(notAnId.status()).toBe(404);
+});
