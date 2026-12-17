@@ -4,7 +4,9 @@ import {
   parseRateLimitEnv,
   parseRegistrationEnv,
   parseServerEnv,
+  parseUploadLimitsEnv,
   type PlaceholderUserEnv,
+  type UploadLimitsEnv,
   type ServerEnv,
 } from "./env";
 
@@ -26,4 +28,8 @@ export function getMaxAccounts(): number {
 
 export function getRateLimitScale(): number {
   return parseRateLimitEnv(process.env).RATE_LIMIT_SCALE;
+}
+
+export function getUploadLimits(): UploadLimitsEnv {
+  return parseUploadLimitsEnv(process.env);
 }
