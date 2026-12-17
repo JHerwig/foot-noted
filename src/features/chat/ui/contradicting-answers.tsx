@@ -5,7 +5,15 @@ import { CONTRADICTION_WARNING } from "./search-messages";
 
 // The first answer is not a preferred one: the order is the model's, and the warning says that
 // no answer is marked as correct (ADR 0002).
-export function ContradictingAnswers({ answers }: Readonly<{ answers: Answer[] }>) {
+type ContradictingAnswersProps = {
+  answers: Answer[];
+  deletedSourceIds: ReadonlySet<string>;
+};
+
+export function ContradictingAnswers({
+  answers,
+  deletedSourceIds,
+}: Readonly<ContradictingAnswersProps>) {
   if (answers.length === 0) return null;
 
   return (
@@ -18,7 +26,7 @@ export function ContradictingAnswers({ answers }: Readonly<{ answers: Answer[] }
         <span>{CONTRADICTION_WARNING}</span>
       </p>
       {answers.map((answer) => (
-        <AnswerCard key={answer.text} answer={answer} />
+        <AnswerCard key={answer.text} answer={answer} deletedSourceIds={deletedSourceIds} />
       ))}
     </section>
   );
