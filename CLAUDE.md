@@ -145,4 +145,4 @@ Alle Befehle laufen mit pnpm. Eine laufende Docker-Runtime ist für `db:*`, `tes
 | Test (Unit und Integration) | `pnpm test`, einzeln `pnpm test:unit`, `pnpm test:integration` |
 | Coverage | `pnpm test:coverage` |
 | E2E | `pnpm test:e2e` |
-| Lokale Datenbank | `pnpm db:start`, `db:stop`, `db:reset`, `db:status`, `db:new <name>` |
+| Lokale Datenbank | `pnpm db:start`, `db:stop`, `db:reset`, `db:status`, `db:seed`, `db:new <name>` |
