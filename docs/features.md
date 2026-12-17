@@ -56,7 +56,7 @@ Verwaltung der eigenen Notebooks.
 
 ## F3: Quellen
 
-PDFs hochladen, verarbeiten und löschen. Siehe [ADR 0001](adr/0001-pdf-processing-and-citation-highlighting.md).
+PDFs hochladen, verarbeiten und löschen. Siehe [ADR 0001](adr/0001-pdf-processing-and-citation-highlighting.md) und [ADR 0009](adr/0009-pdf-processing-stack.md).
 
 - Upload mit Prüfung per Magic Bytes und serverseitig generierten Dateinamen
 - Limits per `.env`, Defaults: 20 MB pro Datei, 300 Seiten pro PDF, 20 Quellen pro Notebook
@@ -64,6 +64,7 @@ PDFs hochladen, verarbeiten und löschen. Siehe [ADR 0001](adr/0001-pdf-processi
 - PDF-Parsing hat ein Zeit- und Speicherlimit, gegen Decompression Bombs
 - Chunking und Indexierung, der Bezug zur Fundstelle bleibt erhalten
 - Sichtbarer Verarbeitungsstatus: in Verarbeitung, bereit, fehlgeschlagen
+- Verwendet der Free-Tier-Provider Inhalte zum Training, weist die UI vor dem Upload darauf hin
 - Pro Quelle wird das Originaldatum aus den Metadaten des PDFs ausgelesen und in der Quellenliste sowie bei jedem Zitat angezeigt. Ein Tooltip auf dem Datum (Desktop: Hover und Fokus, Mobil: Longpress) erklärt, woher es stammt:
   1. `xmp:CreateDate` (XMP-Metadaten): „Erstellungsdatum der PDF-Datei laut XMP-Metadaten. Es kann vom Datum des Dokuments abweichen, z. B. nach einem Scan oder erneuten Export.“
   2. Fallback `CreationDate` (Document Information Dictionary): „Erstellungsdatum aus den älteren PDF-Dateiinformationen, da keine XMP-Metadaten vorhanden sind. Es wird von manchen Programmen nicht oder falsch gesetzt und kann vom Datum des Dokuments abweichen.“
@@ -72,9 +73,9 @@ PDFs hochladen, verarbeiten und löschen. Siehe [ADR 0001](adr/0001-pdf-processi
 
 ## F4: Fragen und Antworten
 
-Chat über die Quellen eines Notebooks. Siehe [ADR 0002](adr/0002-generated-answers-with-citations.md).
+Chat über die Quellen eines Notebooks. Siehe [ADR 0002](adr/0002-generated-answers-with-citations.md), zur Suche [ADR 0010](adr/0010-full-text-search-with-query-rewriting.md).
 
-- LLM-Provider hinter einem Interface, mit erster Implementierung und Test-Fake
+- LLM-Provider hinter einem Interface, mit Implementierungen für Claude und einen Provider mit Free Tier sowie einem Test-Fake. Siehe [ADR 0007](adr/0007-no-subscription-usage-free-tier-provider.md).
 - Zu jeder Eingabe werden alle Quellen des Notebooks durchsucht, jede mit eigenem Ladeindikator. Retrieval ist auf die Quellen des Notebooks beschränkt, Prompt Injection wird berücksichtigt.
 - Das Ergebnis ist eine generierte Antwort. Darunter stehen alle Quellen, die sie belegen, jeweils mit Seite und Zitat.
 - Zitate werden serverseitig gegen die Quelle validiert. Angezeigt werden nur bestätigte Zitate, eine Antwort ohne bestätigtes Zitat wird nicht angezeigt.
@@ -86,7 +87,7 @@ Chat über die Quellen eines Notebooks. Siehe [ADR 0002](adr/0002-generated-answ
 
 ## F5: Zitatnavigation
 
-Vom Zitat zur Stelle in der Quelle. Siehe [ADR 0001](adr/0001-pdf-processing-and-citation-highlighting.md).
+Vom Zitat zur Stelle in der Quelle. Siehe [ADR 0001](adr/0001-pdf-processing-and-citation-highlighting.md) und [ADR 0009](adr/0009-pdf-processing-stack.md).
 
 - PDF-Viewer in der App, Seiten sind gezielt ansteuerbar
 - Klick auf ein Zitat öffnet die Quelle und markiert den Text exakt (digitale Seiten)
@@ -116,12 +117,12 @@ Alle Funktionen sind auf dem Handy benutzbar, ab 360 px.
 
 ## F9: API-Keys und Token-Limits
 
-Regelt, wer mit wessen API-Key das LLM nutzt.
+Regelt, wer mit wessen API-Key das LLM nutzt. Eine Claude Subscription wird nicht verwendet, weder die des Betreibers noch die der User, siehe [ADR 0007](adr/0007-no-subscription-usage-free-tier-provider.md).
 
 ### Key-Reihenfolge
 
 1. Persönlicher API-Key des Users
-2. Key des Betreibers, nur für den Admin und für User, denen der Admin ihn freigegeben hat. Er kommt aus den Umgebungsvariablen, sonst aus der `.env`.
+2. Key des Betreibers, nur für den Admin und für User, denen der Admin ihn freigegeben hat. Er kommt aus den Umgebungsvariablen, sonst aus der `.env`. Für Testuser ist das der Key des Providers mit Free Tier.
 
 Ist ein Key ungültig, wird der nächste versucht, für den der User berechtigt ist. Ein User ohne eigenen Key und ohne Freigabe kann nicht suchen und bekommt den Hinweis, einen eigenen Key zu hinterlegen. Es gibt keine Erkennung von Self-Hosting.
 
@@ -131,6 +132,7 @@ Hinterlegte API-Keys werden verschlüsselt gespeichert, nie an den Client zurüc
 
 - Alle, die den Key des Betreibers nutzen (inkl. Admin), teilen sich einen Topf. Der Admin stellt Limit und Zeitfenster ein. Nach Ablauf des Zeitfensters ist das Kontingent wieder frei.
 - Ist der Topf leer, steht im Verlauf „Möglicherweise unvollständig, Token-Limit erreicht“ und das Eingabefeld ist readonly. Die Agentenauswahl bleibt bedienbar.
+- Die Rate Limits des Free Tiers gelten für alle, die den Key des Betreibers nutzen, gemeinsam. Sie werden getrennt vom Topf erkannt, die Meldung nennt, dass das gemeinsame Kontingent erschöpft ist.
 - Für eigene Keys gelten diese Grenzen nicht. Limits des Providers werden an der API-Antwort erkannt und getrennt angezeigt: Rate Limit (mit Zeitpunkt, ab dem es weitergeht) und aufgebrauchtes Guthaben.
 - Ist der eigene Key am Limit und der User zusätzlich freigegeben, wird nicht automatisch gewechselt. Der User sieht den Hinweis und einen Button „Freigegebenen Key verwenden“.
 
@@ -149,9 +151,9 @@ Hinterlegte API-Keys werden verschlüsselt gespeichert, nie an den Client zurüc
 Vorbild ist die Modellauswahl im Chat von VS Code.
 
 - Am Eingabefeld zeigt ein Button den aktiven Agenten. Ein Klick öffnet die Liste der Agenten, der aktive ist mit einem Häkchen markiert.
-- Funktional ist nur Claude. OpenAI, OpenRouter und Local LLM werden als Platzhalter angezeigt, ohne Backend.
+- Funktional sind Claude und ein Provider mit Free Tier. Welcher Provider und welches Modell das werden, ist noch offen. Alle weiteren Agenten (z. B. OpenAI, OpenRouter, Local LLM, soweit sie nicht der Free-Tier-Provider sind) werden als Platzhalter angezeigt, ohne Backend.
 - Agenten ohne gültigen Key sind ausgegraut und nicht auswählbar
-- Rechts neben jedem Agenten steht ein Gear-Icon. Bei Claude öffnet es einen Dialog mit den Konfigurationsoptionen, auch wenn Claude mangels Key ausgegraut ist.
+- Rechts neben jedem Agenten steht ein Gear-Icon. Bei den funktionalen Agenten öffnet es einen Dialog mit den Konfigurationsoptionen, auch wenn der Agent mangels Key ausgegraut ist.
 - Bei den Platzhaltern sind Agent und Gear-Icon ausgegraut, mit Tooltip „In Entwicklung...“ (auch per Tastatur und Tap erreichbar)
 - Im Dialog kann der User seinen eigenen Key hinterlegen, ersetzen und löschen
 
@@ -161,7 +163,9 @@ Sichtbare Platzhalter für mögliche Erweiterungen. Als Vorschau gekennzeichnet,
 
 ### Mehrere KI-Provider
 
-- Jeder User kann mehrere KI-Provider einrichten
+Dass zwei Provider funktional sind (F9), ist nicht Teil dieser Vorschau. Vorschau ist die Verwaltung durch den User:
+
+- Jeder User kann beliebig viele KI-Provider einrichten
 - Er bestimmt ihre Reihenfolge
 - Jeder Provider hat ein einstellbares Token-Kontingent
 - Ist das Kontingent erreicht, wird zum nächsten Provider in der Reihenfolge gewechselt
@@ -172,7 +176,7 @@ Sichtbare Platzhalter für mögliche Erweiterungen. Als Vorschau gekennzeichnet,
 
 ## Release
 
-- Deployment, Zielplattform noch zu entscheiden
+- Deployment auf Vercel und Supabase Cloud, siehe [ADR 0008](adr/0008-hosting-vercel-and-supabase.md)
 - Testuser für die Abgabe: reproduzierbar anlegbar, protected, mit Freigabe für den Key des Betreibers, keine Zugangsdaten im Repo
 - README: Setup, Start, Tests, Env-Variablen, Architekturüberblick, bekannte Grenzen
 
@@ -185,5 +189,5 @@ Sichtbare Platzhalter für mögliche Erweiterungen. Als Vorschau gekennzeichnet,
 ## Offene Entscheidungen
 
 - **Im Refinement von M4:** Werte für Token-Limit und Zeitfenster, und was zum Verbrauch zählt
-- **Nach dem Techstack:** Suchverfahren
+- **Vor M4:** Provider und Modell für den Free Tier. Zu prüfen: strukturierter Output, Qualität des Query-Rewritings, Rate Limits, Nutzung der Inhalte zum Training, Nutzbarkeit für User in der EU.
 - **Nach dem Techstack:** ob es einen Daily Reset der Accounts per Cron gibt
