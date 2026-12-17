@@ -70,6 +70,14 @@ const llmEnvSchema = z
     context.addIssue({ code: "custom", path: [missing], message: "Set both or neither" });
   });
 
+// The operator's second key for the free tier (ADR 0011): where a request goes when Cloudflare is
+// at its limit or down. Optional, without it there is no fallback.
+const DEFAULT_GROQ_MODEL = "openai/gpt-oss-120b";
+const groqEnvSchema = z.object({
+  GROQ_API_KEY: requiredString.optional(),
+  GROQ_MODEL: requiredString.default(DEFAULT_GROQ_MODEL),
+});
+
 // "fake" makes the LLM answer deterministically without any provider. For the E2E tests only, so
 // it is refused on a production deployment.
 const llmSelectionEnvSchema = z
@@ -98,6 +106,7 @@ export type RateLimitEnv = z.infer<typeof rateLimitEnvSchema>;
 export type DevOriginsEnv = z.infer<typeof devOriginsEnvSchema>;
 export type UploadLimitsEnv = z.infer<typeof uploadLimitsEnvSchema>;
 export type LlmEnv = z.infer<typeof llmEnvSchema>;
+export type GroqEnv = z.infer<typeof groqEnvSchema>;
 export type LlmSelectionEnv = z.infer<typeof llmSelectionEnvSchema>;
 
 type RawEnv = Readonly<Record<string, string | undefined>>;
@@ -159,6 +168,13 @@ export function parseLlmEnv(raw: RawEnv): LlmEnv {
   });
 }
 
+export function parseGroqEnv(raw: RawEnv): GroqEnv {
+  return parse(groqEnvSchema, {
+    GROQ_API_KEY: raw.GROQ_API_KEY || undefined,
+    GROQ_MODEL: raw.GROQ_MODEL || undefined,
+  });
+}
+
 export function parseLlmSelectionEnv(raw: RawEnv): LlmSelectionEnv {
   return parse(llmSelectionEnvSchema, {
     LLM_PROVIDER: raw.LLM_PROVIDER || undefined,
@@ -175,5 +191,6 @@ export function validateProcessEnv(): void {
   parseDevOriginsEnv(process.env);
   parseUploadLimitsEnv(process.env);
   parseLlmEnv(process.env);
+  parseGroqEnv(process.env);
   parseLlmSelectionEnv(process.env);
 }
