@@ -36,3 +36,5 @@ export {
   DeleteAccountDialog,
   PROTECTED_DELETE_REASON,
 } from "./ui/delete-account-dialog";
+export { createSessionClient } from "./infrastructure/supabase-session-client";
+export type { CookieJar, SupabaseSessionConfig } from "./infrastructure/supabase-session-client";
