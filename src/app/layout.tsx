@@ -11,7 +11,7 @@ const spaceGrotesk = Space_Grotesk({
 });
 
 export const metadata: Metadata = {
-  title: "foot-noted",
+  title: { default: "foot-noted", template: "%s | foot-noted" },
   description: "Fragen an eigene PDFs, beantwortet mit belegten Zitaten.",
 };
 
