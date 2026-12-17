@@ -1,34 +1,15 @@
-import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import type { SessionGateway } from "../application/session";
-import { sessionCookieOptions } from "./session-cookies";
+import {
+  createSessionClient,
+  type CookieJar,
+  type SupabaseSessionConfig,
+} from "./supabase-session-client";
 
-export type CookieJar = {
-  getAll(): { name: string; value: string }[];
-  setAll(cookies: { name: string; value: string; options: CookieOptions }[]): void;
-};
-
-export type SupabaseSessionGatewayConfig = {
-  supabaseUrl: string;
-  publishableKey: string;
-  cookies: CookieJar;
-  secure: boolean;
-};
+export type { CookieJar };
+export type SupabaseSessionGatewayConfig = SupabaseSessionConfig;
 
 export function createSupabaseSessionGateway(config: SupabaseSessionGatewayConfig): SessionGateway {
-  const supabase = createServerClient(config.supabaseUrl, config.publishableKey, {
-    cookies: {
-      getAll: () => config.cookies.getAll(),
-      setAll: (cookiesToSet) =>
-        config.cookies.setAll(
-          cookiesToSet.map(({ name, value, options }) => ({
-            name,
-            value,
-            // Our flags win over whatever the library proposes.
-            options: { ...options, ...sessionCookieOptions({ secure: config.secure }) },
-          })),
-        ),
-    },
-  });
+  const supabase = createSessionClient(config);
 
   return {
     async signIn(credentials) {
