@@ -53,3 +53,6 @@ const PROVIDER_MESSAGES: Record<ProviderFailure, string> = {
 export function providerErrorMessage(reason: ProviderFailure): string {
   return PROVIDER_MESSAGES[reason];
 }
+
+export const CONTRADICTION_WARNING =
+  "Achtung: Die Quellen widersprechen sich. Die folgenden Antworten weichen von der ersten ab. Keine Antwort ist als richtig markiert, prüfe die Belege selbst.";

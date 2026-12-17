@@ -4,9 +4,10 @@ import { Loader2 } from "lucide-react";
 import { useId, useState } from "react";
 import { Button } from "@/shared/ui/button";
 import { FormMessage } from "@/shared/ui/form-parts";
-import type { AnswerQuestionResult } from "../application/answer-question";
+import type { Answer, AnswerQuestionResult } from "../application/answer-question";
 import type { SourceSearchResult } from "../application/search-notebook";
 import { AnswerCard } from "./answer-card";
+import { ContradictingAnswers } from "./contradicting-answers";
 import {
   NOT_REWRITTEN_NOTICE,
   NO_ANSWER_MESSAGE,
@@ -117,17 +118,23 @@ function Outcome({ result }: Readonly<{ result: AnswerQuestionResult }>) {
       {result.rewritten ? null : (
         <p className="text-muted-foreground text-xs">{NOT_REWRITTEN_NOTICE}</p>
       )}
-      {result.status === "answered" ? (
-        result.answers[0] ? (
-          <AnswerCard answer={result.answers[0]} />
-        ) : null
-      ) : null}
+      {result.status === "answered" ? <Answers answers={result.answers} /> : null}
       {result.status === "no-answer" ? <FormMessage>{NO_ANSWER_MESSAGE}</FormMessage> : null}
       {result.status === "provider-error" ? (
         <FormMessage>{providerErrorMessage(result.reason)}</FormMessage>
       ) : null}
       <SourceResults sources={result.sources} />
     </div>
+  );
+}
+
+function Answers({ answers }: Readonly<{ answers: Answer[] }>) {
+  const [first, ...others] = answers;
+  return (
+    <>
+      {first ? <AnswerCard answer={first} /> : null}
+      <ContradictingAnswers answers={others} />
+    </>
   );
 }
 
