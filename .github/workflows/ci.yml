@@ -83,6 +83,8 @@ jobs:
         run: pnpm exec supabase status -o json | node scripts/ci-supabase-env.mjs >> "$GITHUB_ENV"
       - name: Seed the placeholder user
         run: pnpm db:seed
+      - name: Seed the account the E2E suite signs in with
+        run: pnpm db:seed:e2e
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:e2e
       - uses: actions/upload-artifact@v4
