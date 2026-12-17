@@ -50,7 +50,7 @@ Die Oberfläche steht als klickbares, deploytes Gerüst analog zum Mockup (siehe
 
 - [ ] Login-Screen und Login, ohne echte Verifikation gegen die Datenbank
 - [ ] Logout
-- [ ] Seitennavigation zwischen den Screens aus dem Mockup, Desktop und Mobil
+- [x] Seitennavigation zwischen den Screens aus dem Mockup, Desktop und Mobil
 - [x] Dark und Light Theme, Default ist die Systemeinstellung
 - [ ] Responsive Design ab 360 px
 - [ ] Datenbankanbindung, lokal und im Preview
