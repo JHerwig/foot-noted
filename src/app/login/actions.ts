@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { login, type LoginFormState } from "@/features/auth";
+import { login, type AuthFormState } from "@/features/auth";
 import { ROUTES } from "@/shared/config/routes";
 import { getPlaceholderCredentials } from "@/shared/config/server-env";
 import { getSessionGateway } from "../_lib/session";
@@ -10,9 +10,9 @@ const UNAVAILABLE_MESSAGE =
   "Die Anmeldung ist gerade nicht möglich. Bitte versuche es in einem Moment erneut.";
 
 export async function loginAction(
-  _previous: LoginFormState,
+  _previous: AuthFormState,
   formData: FormData,
-): Promise<LoginFormState> {
+): Promise<AuthFormState> {
   const username = formData.get("username");
   const result = await login(
     { username, password: formData.get("password") },
