@@ -34,7 +34,7 @@ export type SourceDownloader = {
 
 export type ProcessSourceContext = {
   ownerId: string;
-  sources: SourceRepository;
+  sources: Pick<SourceRepository, "findOwned">;
   files: SourceDownloader;
   extractor: PdfExtractor;
   store: ProcessingStore;

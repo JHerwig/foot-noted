@@ -2,6 +2,7 @@ import "server-only";
 import { join } from "node:path";
 import {
   createPdfExtractor,
+  createSupabaseIndexStore,
   createSupabaseProcessingStore,
   createSupabaseSourceDownloader,
   createSupabaseSourceReader,
@@ -55,6 +56,7 @@ export function getProcessingContext(ownerId: string) {
     sources: createSupabaseSourceRepository(admin),
     files: createSupabaseSourceDownloader(admin),
     store: createSupabaseProcessingStore(admin),
+    index: createSupabaseIndexStore(admin),
     extractor: createPdfExtractor({
       workerPath: EXTRACT_WORKER_PATH,
       maxPages: getUploadLimits().MAX_PAGES,
