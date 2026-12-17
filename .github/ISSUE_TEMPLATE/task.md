@@ -1,6 +1,7 @@
 ---
 name: Aufgabe
-about: Feature, Bugfix, Refactoring oder Doku
+about: Feature, Refactoring oder Doku
+labels: draft
 ---
 
 ## Ziel
