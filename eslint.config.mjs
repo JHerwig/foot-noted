@@ -72,5 +72,19 @@ export default defineConfig([
       ],
     },
   },
+  {
+    files: ["src/**"],
+    ignores: ["src/shared/config/**", "src/**/*.test.ts"],
+    rules: {
+      "no-restricted-properties": [
+        "error",
+        {
+          object: "process",
+          property: "env",
+          message: "Read environment variables through @/shared/config.",
+        },
+      ],
+    },
+  },
   prettier,
 ]);
