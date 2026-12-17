@@ -6,6 +6,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 
 export const metadata: Metadata = { title: "Profil" };
 
+// Min and max width follow the "Token-Kontingent, Profil" row in docs/design.md.
+const PROFILE_CARD_CLASS = "min-w-[min(100%,17.5rem)] max-w-[32.5rem] flex-[1_1_17.5rem]";
+
 const PLANNED_CARDS = [
   { title: "E-Mail-Adresse", action: "E-Mail verifizieren" },
   { title: "Passwort ändern", action: "Passwort ändern" },
@@ -15,8 +18,8 @@ const PLANNED_CARDS = [
 export default function ProfilePage() {
   return (
     <Page title="Profil">
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,17.5rem),32.5rem))] gap-4">
-        <Card>
+      <div className="flex flex-wrap justify-center gap-4">
+        <Card className={PROFILE_CARD_CLASS}>
           <CardHeader>
             <CardTitle>Darstellung</CardTitle>
           </CardHeader>
@@ -25,7 +28,7 @@ export default function ProfilePage() {
           </CardContent>
         </Card>
         {PLANNED_CARDS.map(({ title, action }) => (
-          <Card key={title}>
+          <Card key={title} className={PROFILE_CARD_CLASS}>
             <CardHeader>
               <CardTitle>{title}</CardTitle>
             </CardHeader>
