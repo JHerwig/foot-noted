@@ -39,31 +39,20 @@ describe("account removal against a real Supabase", () => {
     expect(await profileExists(user.id)).toBe(true);
   });
 
-  it("frees the slot for a new registration", async () => {
+  it("frees the username for a new registration", async () => {
     const accounts = createSupabaseAccountGateway(adminClient());
-    const { count } = await adminClient()
-      .from("profiles")
-      .select("*", { count: "exact", head: true });
-    const limit = (count ?? 0) + 1;
     const user = await createTestUser();
+    const credentials = { username: user.username, password: "another-password" };
+    const generousLimit = 100_000;
 
-    const full = await accounts.createAccount(
-      { username: "slot-check-a", password: "slot-check-pw" },
-      limit,
-    );
-    expect(full).toBe("limit-reached");
-
+    expect(await accounts.createAccount(credentials, generousLimit)).toBe("username-taken");
     await gateway.deleteAccount(user.id);
 
-    const again = await accounts.createAccount(
-      { username: "slot-check-b", password: "slot-check-pw" },
-      limit,
-    );
-    expect(again).toBe("created");
+    expect(await accounts.createAccount(credentials, generousLimit)).toBe("created");
     const { data } = await adminClient()
       .from("profiles")
       .select("id")
-      .eq("username", "slot-check-b")
+      .eq("username", user.username)
       .single();
     if (data) await gateway.deleteAccount(data.id);
   });
