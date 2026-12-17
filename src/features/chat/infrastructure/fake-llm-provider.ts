@@ -2,9 +2,12 @@ import type { LlmProvider, LlmRequest, LlmResult } from "../application/llm-prov
 import { termsFromQuestion } from "../domain/search-query";
 
 const ZERO_USAGE = { inputTokens: 0, outputTokens: 0 };
-const PASSAGE = /<passage source="([^"]+)" name="([^"]*)" page="(\d+)">\n([\s\S]*?)\n<\/passage>/;
+const PASSAGE = /<passage source="([^"]+)" name="([^"]*)" page="(\d+)">\n([\s\S]*?)\n<\/passage>/g;
 const MIN_QUOTE_CHARS = 12;
 const QUOTE_MAX_CHARS = 120;
+// A question that asks for a contradiction makes the fake answer once per source, as if the
+// sources disagreed.
+const CONTRADICTION_HINT = /widerspruch/i;
 
 export type FakeLlmOptions = { delayMs: number };
 
@@ -12,31 +15,42 @@ function unescapeText(value: string): string {
   return value.replaceAll("&lt;", "<").replaceAll("&amp;", "&");
 }
 
-// The first sentence of the first passage, quoted as it stands.
-function answerFromPrompt(prompt: string): unknown {
-  const match = PASSAGE.exec(prompt);
-  if (!match) return { answers: [] };
+type FakeAnswer = {
+  text: string;
+  citations: { sourceId: string; page: number; quote: string }[];
+};
 
-  const [, sourceId, name, page, text] = match;
-  const passage = unescapeText(text ?? "");
+// The first sentence of a passage, quoted as it stands. Nothing for a passage that has none worth
+// quoting.
+function answerFor(match: RegExpMatchArray): FakeAnswer | null {
+  const [, sourceId = "", name = "", page = "0", text = ""] = match;
+  const passage = unescapeText(text);
   const sentence = passage.split(/(?<=[.!?])\s/)[0] ?? passage;
   const quote = sentence.slice(0, QUOTE_MAX_CHARS);
-  if (quote.length < MIN_QUOTE_CHARS) return { answers: [] };
+  if (quote.length < MIN_QUOTE_CHARS) return null;
 
   return {
-    answers: [
-      {
-        text: `Laut ${unescapeText(name ?? "")}, Seite ${page}: ${quote}`,
-        citations: [{ sourceId, page: Number(page), quote }],
-      },
-    ],
+    text: `Laut ${unescapeText(name)}, Seite ${page}: ${quote}`,
+    citations: [{ sourceId, page: Number(page), quote }],
   };
+}
+
+function answersFromPrompt(prompt: string): unknown {
+  const matches = [...prompt.matchAll(PASSAGE)];
+  const question = prompt.slice(prompt.lastIndexOf("Frage:"));
+  const chosen = CONTRADICTION_HINT.test(question)
+    ? matches.filter(
+        (match, index) => matches.findIndex((other) => other[1] === match[1]) === index,
+      )
+    : matches.slice(0, 1);
+
+  return { answers: chosen.flatMap((match) => answerFor(match) ?? []) };
 }
 
 // Candidate replies, tried in order. The first one that fits the schema of the request is the
 // answer, so every use case gets a reply of the shape it asked for.
 function candidates(prompt: string): unknown[] {
-  return [{ understood: prompt, terms: termsFromQuestion(prompt) }, answerFromPrompt(prompt)];
+  return [{ understood: prompt, terms: termsFromQuestion(prompt) }, answersFromPrompt(prompt)];
 }
 
 // A deterministic stand-in for the E2E tests: no network, no key, no randomness. It is never
