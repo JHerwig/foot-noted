@@ -1,41 +1,41 @@
 import type { Metadata } from "next";
-import { ArrowRight, Plus } from "lucide-react";
-import { ROUTES } from "@/shared/config/routes";
+import {
+  CreateNotebookDialog,
+  listNotebooks,
+  NotebookCard,
+  NotebookEmptyState,
+} from "@/features/notebooks";
 import { Page } from "@/shared/layout/page";
-import { Button } from "@/shared/ui/button";
-import { ButtonLink } from "@/shared/ui/button-link";
-import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
+import { LoadError } from "@/shared/ui/load-error";
+import { getNotebookRepository } from "../../_lib/notebooks";
+import { protectPrivateArea } from "../../_lib/session";
+import { createNotebookAction } from "./actions";
 
 export const metadata: Metadata = { title: "Notebooks" };
 
-export default function NotebooksPage() {
+export default async function NotebooksPage() {
+  await protectPrivateArea();
+  const result = await listNotebooks({ notebooks: await getNotebookRepository() });
+
+  if (result.status === "unavailable") {
+    return (
+      <Page title="Notebooks">
+        <LoadError>Die Notebooks konnten nicht geladen werden.</LoadError>
+      </Page>
+    );
+  }
+
   return (
-    <Page
-      title="Notebooks"
-      actions={
-        <Button disabled>
-          <Plus aria-hidden /> Notebook anlegen
-        </Button>
-      }
-    >
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,16rem),22.5rem))] gap-4">
-        <Card>
-          <CardHeader>
-            <CardTitle>Beispiel-Notebook</CardTitle>
-          </CardHeader>
-          <CardContent className="flex items-center justify-between gap-2">
-            <p className="text-muted-foreground text-sm">0 Quellen · 0 Fragen</p>
-            <ButtonLink
-              href={ROUTES.notebook("beispiel")}
-              variant="outline"
-              size="icon"
-              aria-label="Beispiel-Notebook öffnen"
-            >
-              <ArrowRight aria-hidden />
-            </ButtonLink>
-          </CardContent>
-        </Card>
-      </div>
+    <Page title="Notebooks" actions={<CreateNotebookDialog action={createNotebookAction} />}>
+      {result.notebooks.length === 0 ? (
+        <NotebookEmptyState />
+      ) : (
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,16rem),22.5rem))] gap-4">
+          {result.notebooks.map((notebook) => (
+            <NotebookCard key={notebook.id} notebook={notebook} />
+          ))}
+        </div>
+      )}
     </Page>
   );
 }

@@ -1,11 +1,27 @@
 import type { Metadata } from "next";
-import { NotebookWorkspace } from "@/features/notebooks";
+import { notFound } from "next/navigation";
+import { getNotebook, NotebookWorkspace } from "@/features/notebooks";
+import { Page } from "@/shared/layout/page";
+import { LoadError } from "@/shared/ui/load-error";
+import { getNotebookRepository } from "../../../_lib/notebooks";
+import { protectPrivateArea } from "../../../_lib/session";
 
 export const metadata: Metadata = { title: "Notebook" };
 
-// Placeholder: the name comes from the database once notebooks exist (M3).
-const PLACEHOLDER_NAME = "Beispiel-Notebook";
+export default async function NotebookPage({
+  params,
+}: Readonly<{ params: Promise<{ notebookId: string }> }>) {
+  await protectPrivateArea();
+  const { notebookId } = await params;
+  const result = await getNotebook(notebookId, { notebooks: await getNotebookRepository() });
 
-export default function NotebookPage() {
-  return <NotebookWorkspace name={PLACEHOLDER_NAME} />;
+  if (result.status === "not-found") notFound();
+  if (result.status === "unavailable") {
+    return (
+      <Page title="Notebook">
+        <LoadError>Das Notebook konnte nicht geladen werden.</LoadError>
+      </Page>
+    );
+  }
+  return <NotebookWorkspace name={result.notebook.name} />;
 }
