@@ -1,5 +1,4 @@
-import { z } from "zod";
-import { NOTEBOOK_NAME_MAX_LENGTH, parseNotebookName } from "../domain/notebook-name";
+import { isNotebookId, parseNameInput, type NotebookFieldErrors } from "./notebook-input";
 
 export type Notebook = {
   id: string;
@@ -22,19 +21,11 @@ export type ListNotebooksResult =
 
 export type CreateNotebookResult =
   | { status: "created"; notebook: Notebook }
-  | { status: "invalid-input"; fieldErrors: { name?: string } }
+  | { status: "invalid-input"; fieldErrors: NotebookFieldErrors }
   | { status: "unavailable" };
 
 export type GetNotebookResult =
   { status: "found"; notebook: Notebook } | { status: "not-found" } | { status: "unavailable" };
-
-const NAME_MESSAGES = {
-  empty: "Bitte gib einen Namen ein.",
-  "too-long": `Der Name darf höchstens ${NOTEBOOK_NAME_MAX_LENGTH} Zeichen lang sein.`,
-} as const;
-
-const createInput = z.object({ name: z.string().catch("") });
-const idSchema = z.uuid();
 
 export async function listNotebooks(deps: {
   notebooks: NotebookRepository;
@@ -50,10 +41,8 @@ export async function createNotebook(
   input: unknown,
   deps: { notebooks: NotebookRepository },
 ): Promise<CreateNotebookResult> {
-  const name = parseNotebookName(createInput.parse(input ?? {}).name);
-  if (!name.ok) {
-    return { status: "invalid-input", fieldErrors: { name: NAME_MESSAGES[name.reason] } };
-  }
+  const name = parseNameInput(input);
+  if (!name.ok) return { status: "invalid-input", fieldErrors: name.fieldErrors };
 
   try {
     return { status: "created", notebook: await deps.notebooks.create(name.name) };
@@ -66,8 +55,7 @@ export async function getNotebook(
   id: string,
   deps: { notebooks: NotebookRepository },
 ): Promise<GetNotebookResult> {
-  // Not an id means not a notebook. No need to bother the database.
-  if (!idSchema.safeParse(id).success) return { status: "not-found" };
+  if (!isNotebookId(id)) return { status: "not-found" };
 
   try {
     const notebook = await deps.notebooks.find(id);
