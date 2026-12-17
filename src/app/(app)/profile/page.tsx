@@ -6,12 +6,21 @@ import {
   PasswordForm,
   PROTECTED_DELETE_REASON,
 } from "@/features/auth";
+import { ApiKeyForm, readKeyStatus } from "@/features/keys";
 import { Page } from "@/shared/layout/page";
 import { ThemeSwitch } from "@/shared/theme/theme-switch";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 import { DisabledButton } from "@/shared/ui/disabled-button";
+import { LoadError } from "@/shared/ui/load-error";
 import { getProfileGateway, protectPrivateArea } from "../../_lib/session";
-import { changePasswordAction, deleteAccountAction, updateEmailAction } from "./actions";
+import { getKeyDeps } from "../../_lib/keys";
+import {
+  changePasswordAction,
+  deleteAccountAction,
+  removeClaudeKeyAction,
+  saveClaudeKeyAction,
+  updateEmailAction,
+} from "./actions";
 
 export const metadata: Metadata = { title: "Profil" };
 
@@ -26,6 +35,8 @@ export default async function ProfilePage() {
     email: null,
     isProtected: false,
   };
+
+  const keyStatus = await readKeyStatus(user.id, "claude", getKeyDeps());
 
   return (
     <Page title="Profil">
@@ -58,6 +69,23 @@ export default async function ProfilePage() {
           <CardContent className="flex flex-col gap-4">
             <PasswordForm action={changePasswordAction} isProtected={details.isProtected} />
             <DisabledButton reason={NOT_AVAILABLE_YET}>Passwort zurücksetzen</DisabledButton>
+          </CardContent>
+        </Card>
+        <Card className={PROFILE_CARD_CLASS}>
+          <CardHeader>
+            <CardTitle>Claude-API-Key</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {keyStatus.status === "unavailable" ? (
+              <LoadError>Der gespeicherte Key konnte nicht geladen werden.</LoadError>
+            ) : (
+              <ApiKeyForm
+                providerLabel="Claude"
+                hint={keyStatus.status === "set" ? keyStatus.hint : null}
+                save={saveClaudeKeyAction}
+                remove={removeClaudeKeyAction}
+              />
+            )}
           </CardContent>
         </Card>
       </div>
