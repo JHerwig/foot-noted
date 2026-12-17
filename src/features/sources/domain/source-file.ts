@@ -6,7 +6,7 @@ const BYTES_PER_MB = 1024 * 1024;
 
 // The name is for display only. Storage paths are generated on the server and never contain it.
 export function displayNameFor(fileName: string): string {
-  const lastSegment = fileName.split(/[\\/]/).pop() ?? "";
+  const lastSegment = fileName.replace(/^.*[\\/]/, "");
   const cleaned = lastSegment
     .replace(/[\u0000-\u001f\u007f]/g, "")
     .replace(/\s+/g, " ")
