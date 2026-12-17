@@ -1,0 +1,51 @@
+import { fileURLToPath } from "node:url";
+import { defineConfig } from "vitest/config";
+
+const FULL_COVERAGE = { lines: 100, branches: 100, functions: 100, statements: 100 };
+
+export default defineConfig({
+  resolve: {
+    alias: {
+      "@": fileURLToPath(new URL("./src", import.meta.url)),
+      // Next.js resolves this marker itself; outside of Next.js it would throw on import.
+      "server-only": fileURLToPath(new URL("./vitest.server-only.mts", import.meta.url)),
+    },
+  },
+  test: {
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: "unit",
+          include: ["src/**/*.test.ts"],
+          exclude: ["src/**/*.integration.test.ts"],
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: "integration",
+          include: ["src/**/*.integration.test.ts"],
+        },
+      },
+    ],
+    passWithNoTests: true,
+    coverage: {
+      provider: "v8",
+      include: ["src/**/*.ts"],
+      exclude: [
+        "src/**/*.test.ts",
+        // Type declarations contain no executable code.
+        "src/**/*.d.ts",
+        // React components (.tsx) are not included at all: rendering and interaction are
+        // verified end to end with Playwright. Logic worth unit testing lives in .ts files.
+      ],
+      thresholds: {
+        lines: 90,
+        branches: 85,
+        "src/features/*/domain/**": FULL_COVERAGE,
+        "src/features/*/application/**": FULL_COVERAGE,
+      },
+    },
+  },
+});
