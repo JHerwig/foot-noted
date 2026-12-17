@@ -33,8 +33,8 @@ Kopiert ein GitHub-Template nicht mit.
 
 Ab hier gelten alle Regeln: Issue, Refinement, Branch, PR.
 
-- [ ] Projektgerüst, inkl. stackspezifischer Einträge in `.gitignore`
-- [ ] Lint, Format und Typecheck
+- [x] Projektgerüst, inkl. stackspezifischer Einträge in `.gitignore`
+- [x] Lint, Format und Typecheck
 - [ ] Test-Infrastruktur mit Coverage-Schwellen
 - [ ] CI-Pipeline
 - [ ] CI-Checks und Test-Guard in der Branch Protection als Pflicht setzen
