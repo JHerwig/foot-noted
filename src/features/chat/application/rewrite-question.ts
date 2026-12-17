@@ -13,8 +13,21 @@ const rewriteSchema = z.object({
 
 const SYSTEM_PROMPT = `Du bereitest eine Volltextsuche in PDF-Dokumenten vor. Du bekommst eine Frage eines Users.
 Antworte ausschließlich mit JSON der Form {"understood": string, "terms": string[]}.
-- "understood": die Frage knapp und eindeutig formuliert, in der Sprache der Frage.
+- "understood": die Frage knapp und eindeutig formuliert, in der Sprache der Frage. Ist es eine Folgefrage, löse Bezüge („und dort?“, „das“) mithilfe des bisherigen Verlaufs auf, sodass sie ohne den Verlauf verständlich ist.
 - "terms": 6 bis 20 Suchbegriffe, die in einer Textstelle stehen würden, die die Frage beantwortet. Nimm Synonyme, Fachbegriffe und verwandte Wörter, und gib sie auf Deutsch und auf Englisch an, weil die Dokumente in beiden Sprachen vorliegen können. Einzelne Wörter oder kurze Wendungen, keine ganzen Sätze.`;
+
+export type QuestionContext = { question: string; understood: string };
+
+const HISTORY_INTRO = "Bisheriger Verlauf (älteste Frage zuerst):";
+const NEW_QUESTION_LABEL = "Neue Frage:";
+
+// A follow-up such as "And for subtenants?" only makes sense with the questions before it. Without
+// any, the prompt is the question alone.
+function promptFor(question: string, history: QuestionContext[]): string {
+  if (history.length === 0) return question;
+  const lines = history.map((entry) => `- ${entry.question} (verstanden als: ${entry.understood})`);
+  return `${HISTORY_INTRO}\n${lines.join("\n")}\n\n${NEW_QUESTION_LABEL} ${question}`;
+}
 
 export type RewrittenQuestion =
   | { status: "ok"; understood: string; terms: string[]; rewritten: boolean }
@@ -26,10 +39,11 @@ export type RewrittenQuestion =
 export async function rewriteQuestion(
   question: string,
   deps: { llm: LlmProvider },
+  history: QuestionContext[] = [],
 ): Promise<RewrittenQuestion> {
   const result = await deps.llm.generate({
     system: SYSTEM_PROMPT,
-    prompt: question,
+    prompt: promptFor(question, history),
     schema: rewriteSchema,
     maxOutputTokens: MAX_OUTPUT_TOKENS,
   });
