@@ -1,4 +1,8 @@
+import { existsSync } from "node:fs";
 import { defineConfig, devices } from "@playwright/test";
+
+// Specs that clean up after themselves talk to Supabase, locally with the settings of .env.local.
+if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 
 const PORT = 3100;
 const BASE_URL = `http://localhost:${PORT}`;
