@@ -1,7 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getNotebook, NotebookWorkspace } from "@/features/notebooks";
-import { ChatPanel, createSupabaseHistoryReader, forDisplay, loadHistory } from "@/features/chat";
+import {
+  AgentPicker,
+  ChatPanel,
+  createSupabaseHistoryReader,
+  forDisplay,
+  loadHistory,
+} from "@/features/chat";
+import { ApiKeyForm } from "@/features/keys";
 import {
   getSourceSizes,
   getStorageUsage,
@@ -14,6 +21,8 @@ import {
 } from "@/features/sources";
 import { Page } from "@/shared/layout/page";
 import { LoadError } from "@/shared/ui/load-error";
+import { removeClaudeKeyAction, saveClaudeKeyAction } from "../../profile/actions";
+import { getAgentState } from "../../../_lib/agents";
 import { getNotebookRepository, ownerOfNotebook } from "../../../_lib/notebooks";
 import { protectPrivateArea, sessionConfig } from "../../../_lib/session";
 import { getSourceReader, getSourceSizeReader, getUploadContext } from "../../../_lib/sources";
@@ -24,6 +33,7 @@ import {
   deleteSourceAction,
   retryAction,
   retrySourceAction,
+  selectAgentAction,
   startUploadAction,
 } from "./actions";
 
@@ -84,6 +94,8 @@ export default async function NotebookPage({
     );
   }
 
+  const agentState = await getAgentState(user);
+
   return (
     <NotebookWorkspace
       name={result.notebook.name}
@@ -100,6 +112,31 @@ export default async function NotebookPage({
           ask={askAction.bind(null, notebookId)}
           clear={clearHistoryAction.bind(null, notebookId)}
           retry={retryAction.bind(null, notebookId)}
+          agentPicker={
+            <AgentPicker
+              agents={agentState.agents}
+              active={agentState.active}
+              select={selectAgentAction}
+              settings={{
+                claude: (
+                  <ApiKeyForm
+                    providerLabel="Claude"
+                    hint={agentState.keyHint}
+                    save={saveClaudeKeyAction}
+                    remove={removeClaudeKeyAction}
+                  />
+                ),
+                "free-tier": (
+                  <p className="text-sm">
+                    Der Free Tier braucht keinen eigenen Key.{" "}
+                    {agentState.operatorAllowed
+                      ? "Der Admin hat dir den Zugang freigegeben."
+                      : "Der Admin muss dir den Zugang freigeben."}
+                  </p>
+                ),
+              }}
+            />
+          }
         />
       }
       sourcesEdit={sourcesPanel("edit")}

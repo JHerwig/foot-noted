@@ -5,6 +5,8 @@ import { after } from "next/server";
 import {
   answerQuestion,
   clearHistory,
+  createSupabaseAgentPreference,
+  isAgentId,
   contextOf,
   createSupabaseHistoryReader,
   createSupabaseHistoryWriter,
@@ -16,6 +18,7 @@ import {
   createSupabaseNotebookSources,
   createSupabasePageTextReader,
   createSupabaseSourceSearcher,
+  type AgentId,
   type AnswerQuestionResult,
   type LlmProvider,
   type AskOutcome,
@@ -40,6 +43,7 @@ import {
   getRetryContext,
   getUploadContext,
 } from "../../../_lib/sources";
+import { getAgentState } from "../../../_lib/agents";
 import { getLlmProviderFor } from "../../../_lib/llm";
 import { ownerOfNotebook, ownerOfSource } from "../../../_lib/notebooks";
 import { getAdminClient } from "../../../_lib/supabase-admin";
@@ -204,4 +208,21 @@ export async function clearHistoryAction(notebookId: unknown): Promise<ConfirmDe
     history: createSupabaseHistoryWriter(getAdminClient()),
   });
   return outcome === "cleared" ? { done: true } : { formError: CLEAR_FAILED };
+}
+
+// The client only names the agent. Whether the user may use it is decided here.
+export async function selectAgentAction(agent: unknown): Promise<{ ok: boolean }> {
+  const user = await protectPrivateArea();
+  if (!isAgentId(agent)) return { ok: false };
+
+  const state = await getAgentState(user);
+  if (!state.agents.some((option) => option.id === agent && option.available)) return { ok: false };
+
+  try {
+    await createSupabaseAgentPreference(getAdminClient()).set(user.id, agent satisfies AgentId);
+  } catch {
+    return { ok: false };
+  }
+  revalidatePath(ROUTES.notebooks, "layout");
+  return { ok: true };
 }
