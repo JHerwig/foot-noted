@@ -74,7 +74,7 @@ export default defineConfig([
   },
   {
     files: ["src/**"],
-    ignores: ["src/shared/config/**", "src/**/*.test.ts"],
+    ignores: ["src/shared/config/**", "src/**/*.test.ts", "src/test-support/**"],
     rules: {
       "no-restricted-properties": [
         "error",
