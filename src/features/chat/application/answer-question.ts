@@ -72,7 +72,8 @@ export type ProviderFailure =
   | "timeout"
   | "unavailable"
   | "invalid-output"
-  | "invalid-key";
+  | "invalid-key"
+  | "pool-empty";
 
 type Searched = { understood: string; rewritten: boolean; sources: SourceSearchResult[] };
 

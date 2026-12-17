@@ -4,9 +4,11 @@ import {
   createCloudflareLlmProvider,
   createFakeLlmProvider,
   createGroqLlmProvider,
+  createSupabaseTokenPool,
   providerFor,
   unconfiguredLlmProvider,
   withFallback,
+  withTokenPool,
   type LlmProvider,
 } from "@/features/chat";
 import { createSupabaseOperatorAccess, resolveApiKey } from "@/features/keys";
@@ -42,6 +44,11 @@ function groqProvider(): LlmProvider | null {
     : null;
 }
 
+// Everyone who uses the key of the operator shares one pool of tokens.
+function sharedFreeTier(): LlmProvider {
+  return withTokenPool(freeTierProvider(), createSupabaseTokenPool(getAdminClient()));
+}
+
 // What the user may ask with (docs/features.md, F9): their own Claude key first, then the key of
 // the operator if the user is the admin or was approved. Null when they may use neither. The fake
 // of the E2E tests is for everyone, so that those tests need no keys.
@@ -62,6 +69,6 @@ export async function getLlmProviderFor(user: {
 
   return providerFor(
     { personalKey: await resolveApiKey(user.id, "claude", getKeyDeps()), operatorAllowed },
-    { personal: (apiKey) => createClaudeLlmProvider({ apiKey }), operator: freeTierProvider },
+    { personal: (apiKey) => createClaudeLlmProvider({ apiKey }), operator: sharedFreeTier },
   );
 }

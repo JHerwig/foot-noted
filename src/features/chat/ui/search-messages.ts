@@ -55,6 +55,8 @@ const PROVIDER_MESSAGES: Record<ProviderFailure, string> = {
   unavailable: "Die KI ist gerade nicht erreichbar. Bitte versuche es in einem Moment erneut.",
   "invalid-output":
     "Die KI hat keine verwertbare Antwort geliefert. Bitte versuche es noch einmal oder formuliere die Frage anders.",
+  "pool-empty":
+    "Das gemeinsame Token-Kontingent ist aufgebraucht. Es wird nach Ablauf des Zeitfensters wieder frei, oder du hinterlegst einen eigenen Key im Profil.",
   "invalid-key":
     "Der Anbieter hat deinen API-Key abgelehnt. Prüfe ihn in deinem Profil oder hinterlege einen neuen.",
 };

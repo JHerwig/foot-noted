@@ -30,3 +30,11 @@ export { withFallback } from "./application/llm-fallback";
 export { createClaudeLlmProvider } from "./infrastructure/claude-llm-provider";
 export { providerFor } from "./application/llm-access";
 export type { LlmAccess } from "./application/llm-access";
+export {
+  isEmpty as poolIsEmpty,
+  parsePoolSettings,
+  resetsAt as poolResetsAt,
+  withTokenPool,
+} from "./application/token-pool";
+export type { PoolStatus, TokenPool } from "./application/token-pool";
+export { createSupabaseTokenPool } from "./infrastructure/supabase-token-pool";
