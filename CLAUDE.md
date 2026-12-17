@@ -132,4 +132,17 @@ Das README muss einer fremden Person ohne Vorwissen genügen: Was ist das, Vorau
 
 ## Befehle
 
-_Wird ergänzt, sobald der Stack steht: Install, Dev, Build, Lint, Typecheck, Test, Coverage, E2E._
+Alle Befehle laufen mit pnpm. Eine laufende Docker-Runtime ist für `db:*`, `test:coverage` mit Integrationstests und `test:e2e` nötig.
+
+| Zweck | Befehl |
+| --- | --- |
+| Install | `pnpm install` |
+| Dev | `pnpm dev` |
+| Build | `pnpm build` |
+| Format prüfen / anwenden | `pnpm format:check` / `pnpm format` |
+| Lint | `pnpm lint` |
+| Typecheck | `pnpm typecheck` |
+| Test (Unit und Integration) | `pnpm test`, einzeln `pnpm test:unit`, `pnpm test:integration` |
+| Coverage | `pnpm test:coverage` |
+| E2E | `pnpm test:e2e` |
+| Lokale Datenbank | `pnpm db:start`, `db:stop`, `db:reset`, `db:status`, `db:new <name>` |
