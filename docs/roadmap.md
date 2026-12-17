@@ -38,7 +38,7 @@ Ab hier gelten alle Regeln: Issue, Refinement, Branch, PR.
 - [x] Test-Infrastruktur mit Coverage-Schwellen
 - [ ] CI-Pipeline
 - [ ] CI-Checks und Test-Guard in der Branch Protection als Pflicht setzen
-- [ ] Typisierte Konfiguration mit `.env.example`
+- [x] Typisierte Konfiguration mit `.env.example`
 - [ ] Befehle in CLAUDE.md eintragen
 - [ ] Environments einrichten: Supabase CLI lokal und in CI, Cloud-Projekt `foot-noted-preview` ([ADR 0012](adr/0012-environments.md))
 - [ ] Automatische Production-Deployments bis M7 abschalten
