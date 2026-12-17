@@ -20,7 +20,7 @@ export async function signIn(page: Page, user: TestUser) {
 }
 
 export async function insertSource(
-  user: TestUser,
+  user: Pick<TestUser, "id">,
   notebookId: string,
   fields: Record<string, unknown> & { name: string },
 ): Promise<string> {
