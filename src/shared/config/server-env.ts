@@ -1,9 +1,19 @@
 import "server-only";
-import { parseServerEnv, type ServerEnv } from "./env";
+import {
+  parsePlaceholderUserEnv,
+  parseServerEnv,
+  type PlaceholderUserEnv,
+  type ServerEnv,
+} from "./env";
 
 let cached: ServerEnv | undefined;
 
 export function getServerEnv(): ServerEnv {
   cached ??= parseServerEnv(process.env);
   return cached;
+}
+
+export function getPlaceholderCredentials(): { email: string; password: string } {
+  const env: PlaceholderUserEnv = parsePlaceholderUserEnv(process.env);
+  return { email: env.PLACEHOLDER_USER_EMAIL, password: env.PLACEHOLDER_USER_PASSWORD };
 }
