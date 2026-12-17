@@ -18,7 +18,7 @@ function splitLongSentence(sentence: string): string[] {
     parts.push(rest.slice(0, cut).trim());
     rest = rest.slice(cut).trim();
   }
-  if (rest) parts.push(rest);
+  parts.push(rest);
   return parts;
 }
 
@@ -35,17 +35,18 @@ function chunkTexts(sentences: string[]): string[] {
   const chunks: string[][] = [];
   let current: string[] = [];
   let length = 0;
+  let last = "";
 
   for (const sentence of sentences) {
     const added = sentence.length + (current.length > 0 ? 1 : 0);
     if (current.length > 0 && length + added > CHUNK_TARGET_CHARS) {
       chunks.push(current);
-      const last = current[current.length - 1] ?? "";
       current = last.length <= CHUNK_OVERLAP_MAX_CHARS ? [last] : [];
       length = current.join(" ").length;
     }
     length += sentence.length + (current.length > 0 ? 1 : 0);
     current.push(sentence);
+    last = sentence;
   }
   if (current.length > 0) chunks.push(current);
   return chunks.map((parts) => parts.join(" "));
