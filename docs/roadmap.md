@@ -35,7 +35,7 @@ Ab hier gelten alle Regeln: Issue, Refinement, Branch, PR.
 
 - [x] Projektgerüst, inkl. stackspezifischer Einträge in `.gitignore`
 - [x] Lint, Format und Typecheck
-- [ ] Test-Infrastruktur mit Coverage-Schwellen
+- [x] Test-Infrastruktur mit Coverage-Schwellen
 - [ ] CI-Pipeline
 - [ ] CI-Checks und Test-Guard in der Branch Protection als Pflicht setzen
 - [ ] Typisierte Konfiguration mit `.env.example`
