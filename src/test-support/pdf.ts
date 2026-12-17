@@ -6,7 +6,11 @@ export type PdfOptions = {
   // Adds an encryption dictionary whose password check fails for the empty password, so that
   // readers ask for a password. The content is not actually encrypted.
   passwordProtected?: boolean;
+  // In points. Text beyond the page edge is dropped by pdf.js, so long lines need a wide page.
+  pageWidth?: number;
 };
+
+const DEFAULT_PAGE_WIDTH = 300;
 
 function escapeText(text: string): string {
   return text.replaceAll("\\", "\\\\").replaceAll("(", "\\(").replaceAll(")", "\\)");
@@ -28,7 +32,7 @@ export function makePdf(pages: string[], options: PdfOptions = {}): Uint8Array {
     const content = text ? `BT /F1 12 Tf 20 100 Td (${escapeText(text)}) Tj ET` : "";
     const contentNumber = add(`<< /Length ${content.length} >>\nstream\n${content}\nendstream`);
     const pageNumber = add(
-      `<< /Type /Page /Parent ${pagesNumber} 0 R /MediaBox [0 0 300 200] /Contents ${contentNumber} 0 R /Resources << /Font << /F1 ${fontNumber} 0 R >> >> >>`,
+      `<< /Type /Page /Parent ${pagesNumber} 0 R /MediaBox [0 0 ${options.pageWidth ?? DEFAULT_PAGE_WIDTH} 200] /Contents ${contentNumber} 0 R /Resources << /Font << /F1 ${fontNumber} 0 R >> >> >>`,
     );
     kids.push(pageNumber);
   }

@@ -7,13 +7,16 @@ import "react-pdf/dist/Page/TextLayer.css";
 import { Button } from "@/shared/ui/button";
 import { FormMessage } from "@/shared/ui/form-parts";
 import type { ViewerTarget } from "@/shared/viewer/viewer-context";
+import { locateQuote, type QuoteLocation } from "@/shared/quote/quote-text";
 import { clampPage } from "./page-navigation";
+import { markupForItem } from "./quote-markup";
 
 pdfjs.GlobalWorkerOptions.workerSrc = new URL(
   "pdfjs-dist/build/pdf.worker.min.mjs",
   import.meta.url,
 ).toString();
 
+const NOT_MARKED = "Die Stelle konnte nicht markiert werden. Das Zitat steht oben.";
 const LOAD_FAILED = "Das PDF konnte nicht geladen werden. Bitte versuche es noch einmal.";
 
 function fileUrl(sourceId: string): string {
@@ -40,7 +43,11 @@ export function PdfViewer({ target }: Readonly<{ target: ViewerTarget }>) {
   const [draft, setDraft] = useState(String(target.page));
   const [attempt, setAttempt] = useState(0);
   const [failed, setFailed] = useState(false);
+  const [location, setLocation] = useState<QuoteLocation | null>(null);
   const { ref, width } = useWidth();
+  // Only the page the quote was taken from carries the mark.
+  const quote = page === target.page ? target.quote : null;
+  const ranges = quote && location?.status === "found" ? location.ranges : [];
 
   function goTo(requested: number) {
     const next = clampPage(requested, pageCount);
@@ -93,6 +100,15 @@ export function PdfViewer({ target }: Readonly<{ target: ViewerTarget }>) {
         </Button>
       </div>
 
+      {quote ? (
+        <div className="border-line bg-card border-b p-2 text-sm">
+          <q className="break-words whitespace-pre-wrap">{quote}</q>
+          {location && location.status !== "found" ? (
+            <p className="text-muted-foreground mt-1 text-xs">{NOT_MARKED}</p>
+          ) : null}
+        </div>
+      ) : null}
+
       <div ref={ref} className="min-h-0 flex-1 overflow-auto p-2">
         {failed ? (
           <div className="flex flex-col items-start gap-2">
@@ -123,12 +139,28 @@ export function PdfViewer({ target }: Readonly<{ target: ViewerTarget }>) {
                 width={width - 16}
                 loading={<Loading />}
                 renderAnnotationLayer={false}
+                onGetTextSuccess={(content) => setLocation(locate(content.items, target.quote))}
+                customTextRenderer={({ str, itemIndex }) => markupForItem(str, itemIndex, ranges)}
               />
             ) : null}
           </Document>
         )}
       </div>
     </div>
+  );
+}
+
+type TextItems = Parameters<
+  NonNullable<React.ComponentProps<typeof Page>["onGetTextSuccess"]>
+>[0]["items"];
+
+// Items of marked content have no text of their own. They stay in the list so that the indexes
+// match the ones of the text layer.
+function locate(items: TextItems, quote: string | null): QuoteLocation | null {
+  if (!quote) return null;
+  return locateQuote(
+    items.map((item) => ("str" in item ? item.str : "")),
+    quote,
   );
 }
 
