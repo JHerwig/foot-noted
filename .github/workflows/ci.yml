@@ -16,6 +16,9 @@ env:
   SUPABASE_PUBLISHABLE_KEY: ci-placeholder
   SUPABASE_SECRET_KEY: ci-placeholder
   DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+  # Credentials of the throwaway placeholder user in the per-run local Supabase. Not secret.
+  PLACEHOLDER_USER_EMAIL: ci-placeholder@example.com
+  PLACEHOLDER_USER_PASSWORD: ci-placeholder-password-123
 
 jobs:
   format:
@@ -52,6 +55,8 @@ jobs:
         run: pnpm db:start
       - name: Export its connection settings
         run: pnpm exec supabase status -o json | node scripts/ci-supabase-env.mjs >> "$GITHUB_ENV"
+      - name: Seed the placeholder user
+        run: pnpm db:seed
       - name: Unit and integration tests with coverage
         run: pnpm test:coverage
 
@@ -73,6 +78,8 @@ jobs:
         run: pnpm db:start
       - name: Export its connection settings
         run: pnpm exec supabase status -o json | node scripts/ci-supabase-env.mjs >> "$GITHUB_ENV"
+      - name: Seed the placeholder user
+        run: pnpm db:seed
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:e2e
       - uses: actions/upload-artifact@v4
