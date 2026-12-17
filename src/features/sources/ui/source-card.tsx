@@ -5,7 +5,7 @@ import type { SourceSummary } from "../application/list-sources";
 import { isRetryable } from "../domain/failure-reason";
 import type { UploadActionResult } from "./upload-source";
 import { DeleteSourceDialog } from "./delete-source-dialog";
-import { dateDisplay, formatPageCount } from "./source-display";
+import { dateDisplay, formatPageCount, unreadablePagesMessage } from "./source-display";
 import { SourceDate } from "./source-date";
 import { showsStatusBadge } from "./source-status";
 import { RetrySourceButton } from "./retry-source-button";
@@ -25,6 +25,7 @@ type DetailItem = { key: string; node: ReactNode };
 export function SourceCard({ source, sizeBytes, retry, remove }: Readonly<SourceCardProps>) {
   const pages = formatPageCount(source.pageCount);
   const date = dateDisplay(source);
+  const unreadable = unreadablePagesMessage(source.unreadablePages);
 
   // Only what exists is shown, and a dot separates the neighbours.
   const details: DetailItem[] = [];
@@ -66,6 +67,9 @@ export function SourceCard({ source, sizeBytes, retry, remove }: Readonly<Source
           </Fragment>
         ))}
       </span>
+      {source.status === "ready" && unreadable ? (
+        <p className="text-muted-foreground text-xs">{unreadable}</p>
+      ) : null}
     </li>
   );
 }

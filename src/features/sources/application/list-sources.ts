@@ -11,6 +11,8 @@ export type SourceSummary = {
   failureReason: string | null;
   originalDate: Date | null;
   originalDateOrigin: DateOrigin | null;
+  // Pages of a ready source that have no text, e.g. scans. Absent means none.
+  unreadablePages?: number[];
 };
 
 // Implemented by the infrastructure layer as the signed-in user, so only their sources are
