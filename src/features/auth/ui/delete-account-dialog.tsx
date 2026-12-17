@@ -11,7 +11,7 @@ import {
 } from "@/shared/ui/alert-dialog";
 import { Button } from "@/shared/ui/button";
 import { DisabledButton } from "@/shared/ui/disabled-button";
-import { FormMessage } from "./auth-form-parts";
+import { FormMessage } from "@/shared/ui/form-parts";
 
 export const ADMIN_DELETE_REASON = "Ein Admin-Konto kann nicht gelöscht werden.";
 export const PROTECTED_DELETE_REASON = "Dieses Konto ist geschützt und kann nicht gelöscht werden.";

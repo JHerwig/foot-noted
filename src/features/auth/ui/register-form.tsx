@@ -4,7 +4,8 @@ import { useActionState } from "react";
 import { ROUTES } from "@/shared/config/routes";
 import { Button } from "@/shared/ui/button";
 import { ButtonLink } from "@/shared/ui/button-link";
-import { AuthCard, Field, FormMessage } from "./auth-form-parts";
+import { Field, FormMessage } from "@/shared/ui/form-parts";
+import { AuthCard } from "./auth-card";
 import type { AuthFormState } from "./auth-form-state";
 
 type RegisterFormProps = {
