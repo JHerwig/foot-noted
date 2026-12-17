@@ -1,6 +1,7 @@
 import "server-only";
 import {
   parsePlaceholderUserEnv,
+  parseRegistrationEnv,
   parseServerEnv,
   type PlaceholderUserEnv,
   type ServerEnv,
@@ -16,4 +17,8 @@ export function getServerEnv(): ServerEnv {
 export function getPlaceholderCredentials(): { email: string; password: string } {
   const env: PlaceholderUserEnv = parsePlaceholderUserEnv(process.env);
   return { email: env.PLACEHOLDER_USER_EMAIL, password: env.PLACEHOLDER_USER_PASSWORD };
+}
+
+export function getMaxAccounts(): number {
+  return parseRegistrationEnv(process.env).MAX_ACCOUNTS;
 }

@@ -19,11 +19,19 @@ const placeholderUserEnvSchema = z.object({
   PLACEHOLDER_USER_PASSWORD: z.string().min(PLACEHOLDER_PASSWORD_MIN_LENGTH),
 });
 
+const DEFAULT_MAX_ACCOUNTS = 10;
+
+// Kept apart from the server schema: it has a default, so it is never reported as missing.
+const registrationEnvSchema = z.object({
+  MAX_ACCOUNTS: z.coerce.number().int().min(1).default(DEFAULT_MAX_ACCOUNTS),
+});
+
 // Only NEXT_PUBLIC_* variables belong here. None are needed so far.
 const clientEnvSchema = z.object({});
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
 export type ClientEnv = z.infer<typeof clientEnvSchema>;
+export type RegistrationEnv = z.infer<typeof registrationEnvSchema>;
 export type PlaceholderUserEnv = z.infer<typeof placeholderUserEnvSchema>;
 
 type RawEnv = Readonly<Record<string, string | undefined>>;
@@ -58,8 +66,14 @@ export function parsePlaceholderUserEnv(raw: RawEnv): PlaceholderUserEnv {
   return parse(placeholderUserEnvSchema, raw);
 }
 
+export function parseRegistrationEnv(raw: RawEnv): RegistrationEnv {
+  // An empty value (`MAX_ACCOUNTS=` in .env) means "use the default".
+  return parse(registrationEnvSchema, { MAX_ACCOUNTS: raw.MAX_ACCOUNTS || undefined });
+}
+
 export function validateProcessEnv(): void {
   parseServerEnv(process.env);
   parseClientEnv(process.env);
   parsePlaceholderUserEnv(process.env);
+  parseRegistrationEnv(process.env);
 }

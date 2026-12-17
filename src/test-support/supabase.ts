@@ -12,6 +12,8 @@ function env(name: string): string {
   return value;
 }
 
+const createdUserIds: string[] = [];
+
 export function adminClient(): SupabaseClient {
   return createClient(env("SUPABASE_URL"), env("SUPABASE_SECRET_KEY"), noSession);
 }
@@ -20,9 +22,11 @@ export function anonymousClient(): SupabaseClient {
   return createClient(env("SUPABASE_URL"), env("SUPABASE_PUBLISHABLE_KEY"), noSession);
 }
 
-export type TestUser = { id: string; username: string; password: string };
+export function trackUser(id: string): void {
+  createdUserIds.push(id);
+}
 
-const createdUserIds: string[] = [];
+export type TestUser = { id: string; username: string; password: string };
 
 export async function createTestUser(
   options: { role?: "user" | "admin"; isProtected?: boolean } = {},
