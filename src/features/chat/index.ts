@@ -27,3 +27,6 @@ export {
 } from "./infrastructure/supabase-chat-history";
 export { createGroqLlmProvider } from "./infrastructure/groq-llm-provider";
 export { withFallback } from "./application/llm-fallback";
+export { createClaudeLlmProvider } from "./infrastructure/claude-llm-provider";
+export { providerFor } from "./application/llm-access";
+export type { LlmAccess } from "./application/llm-access";
