@@ -41,28 +41,31 @@ Ab hier gelten alle Regeln: Issue, Refinement, Branch, PR.
 - [ ] Typisierte Konfiguration mit `.env.example`
 - [ ] Befehle in CLAUDE.md eintragen
 - [ ] Environments einrichten: Supabase CLI lokal und in CI, Cloud-Projekt `foot-noted-preview` ([ADR 0012](adr/0012-environments.md))
-- [ ] Automatische Production-Deployments bis M4 abschalten
+- [ ] Automatische Production-Deployments bis M7 abschalten
 - [ ] Erstes Deployment als geschütztes Preview, inkl. Actions-Secrets und -Variablen
 
 ## M1: Walking Skeleton
 
-Ein durchgängiger, deployter Durchstich, noch ohne Politur.
+Die Oberfläche steht als klickbares, deploytes Gerüst analog zum Mockup (siehe [design.md](design.md)), mit Datenbankanbindung. Auth und die Anbindung der KI-API gehören nicht dazu, sie kommen in späteren Meilensteinen.
 
-- [ ] Den wichtigsten User Flow festlegen
-- [ ] Diesen Flow minimal durch alle Schichten umsetzen (UI bis Datenbank)
-- [ ] Erste echte API-Verbindung: Cloudflare Workers AI, Key aus den Env-Variablen ([ADR 0011](adr/0011-free-tier-cloudflare-with-groq-fallback.md)). Bis M4 nur geschützte Previews, vorher gibt es keinen Tokenschutz.
-- [ ] E2E-Test für den Flow, Desktop und Mobile
+- [ ] Login-Screen und Login, ohne echte Verifikation gegen die Datenbank
+- [ ] Logout
+- [ ] Seitennavigation zwischen den Screens aus dem Mockup, Desktop und Mobil
+- [ ] Dark und Light Theme, Default ist die Systemeinstellung
+- [ ] Responsive Design ab 360 px
+- [ ] Datenbankanbindung, lokal und im Preview
+- [ ] E2E-Test: Login, Navigation, Theme und Logout, Desktop und Mobil
 
 ## Feature-Meilensteine
 
 Details stehen in [features.md](features.md). Persistenz, Fehlerfälle und Mobile haben keinen eigenen Meilenstein, sie gehören in jeden davon.
 
 - [ ] M2: Authentifizierung (F1)
-- [ ] M3: Notebooks (F2)
-- [ ] M4: API-Keys und Token-Limits (F9), inkl. Groq-Fallback. Danach Supabase-Projekt `foot-noted` anlegen und Production aktivieren.
-- [ ] M5: Quellen (F3)
-- [ ] M6: Fragen und Antworten (F4)
-- [ ] M7: Zitatnavigation (F5)
+- [ ] M3: Notebooks (F2), ohne Demo-Notebook
+- [ ] M4: Quellen (F3)
+- [ ] M5: Fragen und Antworten (F4), mit erster echter API-Verbindung über Cloudflare Workers AI ([ADR 0011](adr/0011-free-tier-cloudflare-with-groq-fallback.md))
+- [ ] M6: Zitatnavigation (F5) und Demo-Notebook (aus F2, braucht Quellen, Verlauf, Zitate und Viewer)
+- [ ] M7: API-Keys und Token-Limits (F9), inkl. Groq-Fallback. Bis hier nur geschützte Previews. Danach Supabase-Projekt `foot-noted` anlegen und Production aktivieren.
 - [ ] M8: Feature Previews (F10)
 
 Ein Meilenstein ist fertig, wenn:
@@ -81,9 +84,9 @@ Ein Meilenstein ist fertig, wenn:
 ## Abgabe
 
 - [ ] Evals für die Antwortqualität: Test-PDFs, Fragen mit erwarteter Fundstelle, Trefferquote
-- [ ] Kostenschutz: mindestens ein hartes Ausgabenlimit beim KI-Provider
 - [ ] Repository öffentlich schalten
 - [ ] Testzugang mit Benutzername und Passwort auf dem Deployment anlegen
+- [ ] Loom-Video aufnehmen: Anwendung, Vorgehen und Arbeitsablauf mit den KI-Werkzeugen. Ohne Anmeldung abrufbar.
 - [ ] Alle Links in einem Inkognito-Fenster prüfen
 - [ ] Über den persönlichen Link abgeben
 

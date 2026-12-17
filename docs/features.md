@@ -188,5 +188,5 @@ Die funktionalen Provider und der serverseitige Fallback des Free Tiers (F9) sin
 
 ## Offene Entscheidungen
 
-- **Im Refinement von M4:** Werte für Token-Limit und Zeitfenster, und was zum Verbrauch zählt
+- **Im Refinement von M7:** Werte für Token-Limit und Zeitfenster, und was zum Verbrauch zählt
 - **Nach dem Techstack:** ob es einen Daily Reset der Accounts per Cron gibt

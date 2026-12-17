@@ -5,7 +5,7 @@
 
 ## Kontext
 
-[ADR 0007](0007-no-subscription-usage-free-tier-provider.md) legt fest, dass Testuser über einen Provider mit Free Tier fragen können, und lässt Provider und Modell offen. Gebraucht werden strukturierter Output ([ADR 0002](0002-generated-answers-with-citations.md)), brauchbares Query-Rewriting ([ADR 0010](0010-full-text-search-with-query-rewriting.md)), Deutsch und eine Nutzung für User in der EU ohne Kosten. Die Wahl wird schon für M1 gebraucht.
+[ADR 0007](0007-no-subscription-usage-free-tier-provider.md) legt fest, dass Testuser über einen Provider mit Free Tier fragen können, und lässt Provider und Modell offen. Gebraucht werden strukturierter Output ([ADR 0002](0002-generated-answers-with-citations.md)), brauchbares Query-Rewriting ([ADR 0010](0010-full-text-search-with-query-rewriting.md)), Deutsch und eine Nutzung für User in der EU ohne Kosten. Die Wahl wird schon vor M5 gebraucht.
 
 ## Alternativen
 
@@ -34,8 +34,8 @@ Für die UI ist das ein einziger Agent. Der Wechsel passiert serverseitig. Er gi
   | Prompt Injection abgewehrt (1 Fall) | nein | ja |
 
 - Cloudflare garantiert das JSON-Schema nicht. Jede Antwort wird schema-validiert, unabhängig vom Provider.
-- Cloudflare folgte im Test einer Injection aus dem Quelltext. Die Antwort hatte kein Zitat und wäre nach ADR 0002 nicht angezeigt worden. Der Fall wird in M6 ein fester Test.
-- Das Rewriting ist schwächer als mit Claude Haiku (20/20), vor allem bei Umgangssprache. Der Prompt wird in M6 optimiert und mit den Evals pro Provider gemessen.
+- Cloudflare folgte im Test einer Injection aus dem Quelltext. Die Antwort hatte kein Zitat und wäre nach ADR 0002 nicht angezeigt worden. Der Fall wird in M5 ein fester Test.
+- Das Rewriting ist schwächer als mit Claude Haiku (20/20), vor allem bei Umgangssprache. Der Prompt wird in M5 optimiert und mit den Evals pro Provider gemessen.
 - Groq verarbeitet Daten in den USA und erlaubt im Free Tier nur 8.000 Tokens pro Minute. Prompts für den Fallback müssen darunter bleiben. Groqs Services Agreement wird nicht geprüft, weil foot-noted ein Test ist und nie produktiv eingesetzt wird.
 - `gpt-oss-120b` ist text-only. Texterkennung für Scans bräuchte ein anderes Modell.
 - Free Tiers können sich jederzeit ändern. Provider und Modell sind Konfiguration.

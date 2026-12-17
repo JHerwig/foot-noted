@@ -1,11 +1,11 @@
-# ADR 0012: Environments und geschützte Previews bis M4
+# ADR 0012: Environments und geschützte Previews bis M7
 
 - **Status:** Accepted
 - **Datum:** 2026-12-17
 
 ## Kontext
 
-foot-noted läuft auf Vercel und Supabase ([ADR 0008](0008-hosting-vercel-and-supabase.md)). Es muss feststehen, gegen welche Datenbank lokal, in CI, in Previews und in Production gearbeitet wird. Außerdem gibt es vor M4 keinen Tokenschutz, das Deployment darf bis dahin nicht öffentlich nutzbar sein. Vercel veröffentlicht Production standardmäßig.
+foot-noted läuft auf Vercel und Supabase ([ADR 0008](0008-hosting-vercel-and-supabase.md)). Es muss feststehen, gegen welche Datenbank lokal, in CI, in Previews und in Production gearbeitet wird. Außerdem gibt es vor M7 keinen Tokenschutz, das Deployment darf bis dahin nicht öffentlich nutzbar sein. Vercel veröffentlicht Production standardmäßig.
 
 ## Alternativen
 
@@ -20,9 +20,9 @@ foot-noted läuft auf Vercel und Supabase ([ADR 0008](0008-hosting-vercel-and-su
 | Lokal | `next dev` | Supabase CLI in Docker | M0 |
 | CI | GitHub Actions | Supabase CLI, pro Lauf frisch | M0 |
 | Preview | Vercel Preview | Supabase-Projekt `foot-noted-preview` | M0 |
-| Production | Vercel Production | Supabase-Projekt `foot-noted` | M4 |
+| Production | Vercel Production | Supabase-Projekt `foot-noted` | M7 |
 
-Bis einschließlich der Fertigstellung des Tokenschutzes in M4 gibt es nur Preview-Deployments mit aktivierter Deployment Protection. Automatische Production-Deployments von `main` sind bis dahin abgeschaltet.
+Bis einschließlich der Fertigstellung des Tokenschutzes in M7 gibt es nur Preview-Deployments mit aktivierter Deployment Protection. Automatische Production-Deployments von `main` sind bis dahin abgeschaltet.
 
 ## Konsequenzen
 
