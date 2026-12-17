@@ -1,0 +1,18 @@
+{
+  "explorer.fileNesting.enabled": true,
+  "explorer.fileNesting.expand": false,
+  "explorer.fileNesting.patterns": {
+    "*.ts": "${capture}.test.ts, ${capture}.spec.ts, ${capture}.integration.test.ts, ${capture}.d.ts",
+    "*.tsx": "${capture}.test.tsx, ${capture}.spec.tsx, ${capture}.stories.tsx, ${capture}.module.css",
+    "package.json": "package-lock.json, pnpm-lock.yaml, pnpm-workspace.yaml, yarn.lock, bun.lock, .npmrc, .nvmrc",
+    "tsconfig.json": "tsconfig.*.json, next-env.d.ts, tsconfig.tsbuildinfo",
+    "next.config.*": "postcss.config.*, tailwind.config.*, components.json, vercel.json",
+    "vitest.config.*": "vitest.setup.*, playwright.config.*",
+    ".env": ".env.*",
+    ".env.example": ".env, .env.*",
+    "README.md": "CLAUDE.md, CLAUDE.local.md, AGENTS.md, LICENSE"
+  },
+  "files.exclude": {
+    "skills-lock.json": true
+  }
+}
