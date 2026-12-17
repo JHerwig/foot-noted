@@ -40,7 +40,9 @@ Ab hier gelten alle Regeln: Issue, Refinement, Branch, PR.
 - [ ] CI-Checks und Test-Guard in der Branch Protection als Pflicht setzen
 - [ ] Typisierte Konfiguration mit `.env.example`
 - [ ] Befehle in CLAUDE.md eintragen
-- [ ] Erstes Deployment, inkl. Actions-Secrets und -Variablen
+- [ ] Environments einrichten: Supabase CLI lokal und in CI, Cloud-Projekt `foot-noted-preview` ([ADR 0012](adr/0012-environments.md))
+- [ ] Automatische Production-Deployments bis M4 abschalten
+- [ ] Erstes Deployment als geschütztes Preview, inkl. Actions-Secrets und -Variablen
 
 ## M1: Walking Skeleton
 
@@ -48,7 +50,7 @@ Ein durchgängiger, deployter Durchstich, noch ohne Politur.
 
 - [ ] Den wichtigsten User Flow festlegen
 - [ ] Diesen Flow minimal durch alle Schichten umsetzen (UI bis Datenbank)
-- [ ] Erste echte API-Verbindung: ein Provider, Key aus `.env`. Deployment bis M4 nicht öffentlich nutzbar, vorher gibt es keinen Tokenschutz.
+- [ ] Erste echte API-Verbindung: Cloudflare Workers AI, Key aus den Env-Variablen ([ADR 0011](adr/0011-free-tier-cloudflare-with-groq-fallback.md)). Bis M4 nur geschützte Previews, vorher gibt es keinen Tokenschutz.
 - [ ] E2E-Test für den Flow, Desktop und Mobile
 
 ## Feature-Meilensteine
@@ -57,7 +59,7 @@ Details stehen in [features.md](features.md). Persistenz, Fehlerfälle und Mobil
 
 - [ ] M2: Authentifizierung (F1)
 - [ ] M3: Notebooks (F2)
-- [ ] M4: API-Keys und Token-Limits (F9)
+- [ ] M4: API-Keys und Token-Limits (F9), inkl. Groq-Fallback. Danach Supabase-Projekt `foot-noted` anlegen und Production aktivieren.
 - [ ] M5: Quellen (F3)
 - [ ] M6: Fragen und Antworten (F4)
 - [ ] M7: Zitatnavigation (F5)
