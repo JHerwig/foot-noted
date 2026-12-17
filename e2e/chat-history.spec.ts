@@ -56,8 +56,10 @@ test("clearing the history asks first and removes only after confirmation", asyn
 
   await page.getByRole("button", { name: "Verlauf löschen" }).click();
   await page.getByRole("button", { name: "Abbrechen" }).click();
+  await expect(page.getByRole("alertdialog")).toHaveCount(0);
   await page.getByRole("button", { name: "Verlauf löschen" }).click();
   await page.keyboard.press("Escape");
+  await expect(page.getByRole("alertdialog")).toHaveCount(0);
   await expect(page.getByRole("article")).toHaveCount(1);
 
   await page.getByRole("button", { name: "Verlauf löschen" }).click();
