@@ -2,7 +2,9 @@ import "server-only";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import {
+  createSupabaseCredentialGateway,
   createSupabasePasswordAuthenticator,
+  createSupabaseProfileGateway,
   createSupabaseSessionGateway,
   createSupabaseUserGateway,
   getCurrentUser,
@@ -45,6 +47,18 @@ export async function getPasswordAuthenticator() {
   return createSupabasePasswordAuthenticator(await sessionConfig());
 }
 
+export async function getProfileGateway() {
+  return createSupabaseProfileGateway(await sessionConfig());
+}
+
+export async function getCredentialGateway() {
+  return createSupabaseCredentialGateway(await sessionConfig());
+}
+
+export async function getUserGateway() {
+  return createSupabaseUserGateway(await sessionConfig());
+}
+
 /**
  * Protects the private area: allows signed-in users only.
  *
@@ -52,7 +66,7 @@ export async function getPasswordAuthenticator() {
  * Authorization happens here, on the server, for every protected page. The proxy is no boundary.
  */
 export async function protectPrivateArea(): Promise<CurrentUser> {
-  const user = await getCurrentUser({ users: createSupabaseUserGateway(await sessionConfig()) });
+  const user = await getCurrentUser({ users: await getUserGateway() });
   if (!user) redirect(ROUTES.login);
   return user;
 }
@@ -74,6 +88,6 @@ export async function protectAdminArea(): Promise<CurrentUser> {
  * Redirects to the notebook overview when a valid session exists, otherwise returns.
  */
 export async function redirectSignedInUser(): Promise<void> {
-  const user = await getCurrentUser({ users: createSupabaseUserGateway(await sessionConfig()) });
+  const user = await getCurrentUser({ users: await getUserGateway() });
   if (user) redirect(ROUTES.notebooks);
 }
