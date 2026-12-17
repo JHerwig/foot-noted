@@ -1,22 +1,22 @@
 import "server-only";
 import {
+  createClaudeLlmProvider,
   createCloudflareLlmProvider,
   createFakeLlmProvider,
   createGroqLlmProvider,
+  providerFor,
   unconfiguredLlmProvider,
   withFallback,
   type LlmProvider,
 } from "@/features/chat";
+import { createSupabaseOperatorAccess, resolveApiKey } from "@/features/keys";
 import { getGroqEnv, getLlmEnv, getLlmSelection } from "@/shared/config/server-env";
+import { getKeyDeps } from "./keys";
+import { getAdminClient } from "./supabase-admin";
 
 // The free tier is one agent for the user: Cloudflare first and, if it is at its limit or down,
 // the same request goes to Groq (ADR 0011). Either one alone works too.
-export function getLlmProvider(): LlmProvider {
-  const selection = getLlmSelection();
-  if (selection.LLM_PROVIDER === "fake") {
-    return createFakeLlmProvider({ delayMs: selection.LLM_FAKE_DELAY_MS });
-  }
-
+function freeTierProvider(): LlmProvider {
   const cloudflare = cloudflareProvider();
   const groq = groqProvider();
   return withFallback(
@@ -40,4 +40,28 @@ function groqProvider(): LlmProvider | null {
   return env.GROQ_API_KEY
     ? createGroqLlmProvider({ apiKey: env.GROQ_API_KEY, model: env.GROQ_MODEL })
     : null;
+}
+
+// What the user may ask with (docs/features.md, F9): their own Claude key first, then the key of
+// the operator if the user is the admin or was approved. Null when they may use neither. The fake
+// of the E2E tests is for everyone, so that those tests need no keys.
+export async function getLlmProviderFor(user: {
+  id: string;
+  role: string;
+}): Promise<LlmProvider | null> {
+  const selection = getLlmSelection();
+  if (selection.LLM_PROVIDER === "fake") {
+    return createFakeLlmProvider({ delayMs: selection.LLM_FAKE_DELAY_MS });
+  }
+
+  const operatorAllowed =
+    user.role === "admin" ||
+    (await createSupabaseOperatorAccess(getAdminClient())
+      .isApproved(user.id)
+      .catch(() => false));
+
+  return providerFor(
+    { personalKey: await resolveApiKey(user.id, "claude", getKeyDeps()), operatorAllowed },
+    { personal: (apiKey) => createClaudeLlmProvider({ apiKey }), operator: freeTierProvider },
+  );
 }
