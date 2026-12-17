@@ -44,10 +44,23 @@ export function createSupabaseHistoryWriter(admin: SupabaseClient): HistoryWrite
   return {
     async append(notebookId, ownerId, question, result) {
       await assertOwner(notebookId, ownerId);
+      const { data, error } = await admin
+        .from("chat_exchanges")
+        .insert({ notebook_id: notebookId, question, result })
+        .select("id")
+        .single();
+      if (error) throw new Error(`Saving the history failed: ${error.message}`);
+      return data.id;
+    },
+
+    async replace(exchangeId, notebookId, ownerId, result) {
+      await assertOwner(notebookId, ownerId);
       const { error } = await admin
         .from("chat_exchanges")
-        .insert({ notebook_id: notebookId, question, result });
-      if (error) throw new Error(`Saving the history failed: ${error.message}`);
+        .update({ result })
+        .eq("id", exchangeId)
+        .eq("notebook_id", notebookId);
+      if (error) throw new Error(`Updating the history failed: ${error.message}`);
     },
 
     async clear(notebookId, ownerId) {

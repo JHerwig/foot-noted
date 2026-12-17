@@ -10,6 +10,7 @@ export { createSupabaseSourceSearcher } from "./infrastructure/supabase-source-s
 export { createFakeLlmProvider } from "./infrastructure/fake-llm-provider";
 export { answerQuestion } from "./application/answer-question";
 export type { AnswerQuestionResult } from "./application/answer-question";
+export type { AskOutcome } from "./application/history";
 export { createSupabasePageTextReader } from "./infrastructure/supabase-page-text";
 export {
   clearHistory,
@@ -17,8 +18,9 @@ export {
   isStorable,
   loadHistory,
   contextOf,
+  retryExchange,
 } from "./application/history";
-export type { Exchange } from "./application/history";
+export type { Exchange, RetryResult } from "./application/history";
 export {
   createSupabaseHistoryReader,
   createSupabaseHistoryWriter,
