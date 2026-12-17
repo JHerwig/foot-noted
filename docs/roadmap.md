@@ -19,8 +19,8 @@ Kopiert ein GitHub-Template nicht mit.
 - [x] UI-Design mit klickbarem Mockup festlegen und in `docs/design.md` festhalten
 - [x] Riskante Annahmen mit einem [Prototyp](https://github.com/JHerwig/foot-noted-prototype) prüfen
 - [x] Techstack besprechen und als ADRs festhalten
-- [ ] Claude-Regeln (`CLAUDE.md`) anpassen und erweitern
-- [ ] Coding-Richtlinien (`docs/`) anpassen und erweitern
+- [x] Claude-Regeln (`CLAUDE.md`) anpassen und erweitern
+- [x] Coding-Richtlinien (`docs/`) anpassen und erweitern
 
 ### 3. Übergang zu M0
 
