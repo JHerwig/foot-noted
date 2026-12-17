@@ -1,5 +1,12 @@
 import { expect, test } from "@playwright/test";
+import {
+  NAVIGATION_NOTEBOOK_NAME,
+  createNotebookAndGetPath,
+  removeNavigationNotebooks,
+} from "./support/notebook";
 import { signIn } from "./support/sign-in";
+
+test.afterAll(removeNavigationNotebooks);
 
 test("all navigation targets are reachable and the active page is marked", async ({
   page,
@@ -22,12 +29,16 @@ test("all navigation targets are reachable and the active page is marked", async
   await expect(page).toHaveURL(/\/users$/);
   await expect(page.getByRole("heading", { name: "User" })).toBeVisible();
 
+  await createNotebookAndGetPath(page);
   await nav.getByRole("link", { name: "Notebooks" }).click();
   await expect(page).toHaveURL(/\/notebooks$/);
 
-  await page.getByRole("link", { name: "Beispiel-Notebook öffnen" }).click();
-  await expect(page).toHaveURL(/\/notebooks\/beispiel$/);
-  await expect(page.getByRole("heading", { name: "Beispiel-Notebook" })).toBeVisible();
+  await page
+    .getByRole("link", { name: `${NAVIGATION_NOTEBOOK_NAME} öffnen` })
+    .first()
+    .click();
+  await expect(page).toHaveURL(/\/notebooks\/[0-9a-f-]{36}$/);
+  await expect(page.getByRole("heading", { name: NAVIGATION_NOTEBOOK_NAME })).toBeVisible();
   await expect(nav.getByRole("link", { name: "Notebooks" })).toHaveAttribute(
     "aria-current",
     "page",
@@ -39,7 +50,7 @@ test("the notebook screen shows the sources column on desktop and a sheet on mob
   isMobile,
 }) => {
   await signIn(page);
-  await page.goto("/notebooks/beispiel");
+  await page.goto(await createNotebookAndGetPath(page));
 
   if (isMobile) {
     await expect(page.getByRole("complementary", { name: "Quellen" })).toBeHidden();
@@ -53,8 +64,9 @@ test("the notebook screen shows the sources column on desktop and a sheet on mob
 
 test("the page never scrolls horizontally", async ({ page }) => {
   await signIn(page);
+  const notebookPath = await createNotebookAndGetPath(page);
 
-  for (const path of ["/notebooks", "/notebooks/beispiel", "/profile", "/users"]) {
+  for (const path of ["/notebooks", notebookPath, "/profile", "/users"]) {
     await page.goto(path);
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
