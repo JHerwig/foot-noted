@@ -17,8 +17,8 @@ Kopiert ein GitHub-Template nicht mit.
 - [x] Ziel, Scope und Nicht-Ziele festlegen
 - [x] Featureset dokumentieren (`docs/features.md`)
 - [x] UI-Design mit klickbarem Mockup festlegen und in `docs/design.md` festhalten
-- [ ] Riskante Annahmen mit einem Wegwerf-Prototyp prüfen, falls vorhanden
-- [ ] Techstack besprechen und als ADRs festhalten
+- [x] Riskante Annahmen mit einem [Prototyp](https://github.com/JHerwig/foot-noted-prototype) prüfen
+- [x] Techstack besprechen und als ADRs festhalten
 - [ ] Claude-Regeln (`CLAUDE.md`) anpassen und erweitern
 - [ ] Coding-Richtlinien (`docs/`) anpassen und erweitern
 
