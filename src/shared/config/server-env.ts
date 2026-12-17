@@ -1,10 +1,12 @@
 import "server-only";
 import {
+  parseLlmEnv,
   parsePlaceholderUserEnv,
   parseRateLimitEnv,
   parseRegistrationEnv,
   parseServerEnv,
   parseUploadLimitsEnv,
+  type LlmEnv,
   type PlaceholderUserEnv,
   type UploadLimitsEnv,
   type ServerEnv,
@@ -32,4 +34,8 @@ export function getRateLimitScale(): number {
 
 export function getUploadLimits(): UploadLimitsEnv {
   return parseUploadLimitsEnv(process.env);
+}
+
+export function getLlmEnv(): LlmEnv {
+  return parseLlmEnv(process.env);
 }
