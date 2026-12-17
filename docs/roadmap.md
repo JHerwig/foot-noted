@@ -39,7 +39,7 @@ Ab hier gelten alle Regeln: Issue, Refinement, Branch, PR.
 - [x] CI-Pipeline
 - [x] CI-Checks und Test-Guard in der Branch Protection als Pflicht setzen
 - [x] Typisierte Konfiguration mit `.env.example`
-- [ ] Befehle in CLAUDE.md eintragen
+- [x] Befehle in CLAUDE.md eintragen
 - [x] Environments einrichten: Supabase CLI lokal und in CI, Cloud-Projekt `foot-noted-preview` ([ADR 0012](adr/0012-environments.md))
 - [x] Automatische Production-Deployments bis M7 abschalten
 - [x] Erstes Deployment als geschütztes Preview, inkl. Actions-Secrets und -Variablen
