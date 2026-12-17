@@ -1,15 +1,19 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { z } from "zod";
 import {
   completeMessage,
   completeUpload,
+  deleteSource,
   processAndIndexSource,
   startMessage,
   startUpload,
   type UploadActionResult,
 } from "@/features/sources";
+import type { ConfirmDeleteState } from "@/shared/ui/confirm-delete-dialog";
+import { ROUTES } from "@/shared/config/routes";
 import { getMaxFileMb, getProcessingContext, getUploadContext } from "../../../_lib/sources";
 import { protectPrivateArea } from "../../../_lib/session";
 
@@ -47,4 +51,19 @@ export async function completeUploadAction(sourceId: unknown): Promise<UploadAct
     return { ok: true };
   }
   return { ok: false, message: completeMessage(result, getMaxFileMb()) };
+}
+
+const DELETE_FAILED =
+  "Die Quelle konnte nicht gelöscht werden. Bitte versuche es in einem Moment erneut.";
+
+export async function deleteSourceAction(sourceId: unknown): Promise<ConfirmDeleteState> {
+  const user = await protectPrivateArea();
+  if (typeof sourceId !== "string") return { formError: INVALID_REQUEST };
+
+  const { sources, storage } = getUploadContext(user.id);
+  const result = await deleteSource(sourceId, { ownerId: user.id, sources, storage });
+  // A source that is already gone is what the user wanted.
+  if (result.status === "unavailable") return { formError: DELETE_FAILED };
+  revalidatePath(ROUTES.notebooks, "layout");
+  return { done: true };
 }
