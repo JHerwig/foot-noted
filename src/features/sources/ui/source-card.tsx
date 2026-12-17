@@ -9,7 +9,7 @@ import { dateDisplay, formatPageCount } from "./source-display";
 import { SourceDate } from "./source-date";
 import { isIncomplete, showsStatusBadge } from "./source-status";
 import { RetrySourceButton } from "./retry-source-button";
-import { SourceName } from "./source-name";
+import { OpenSourceButton } from "./open-source-button";
 import { SourceStatusBadge } from "./source-status-badge";
 
 type SourceCardProps = {
@@ -67,7 +67,11 @@ export function SourceCard({
   return (
     <li className="border-line bg-card flex flex-col gap-1 rounded-lg border p-3">
       <div className="flex items-start justify-between gap-2">
-        <SourceName name={source.name} />
+        <OpenSourceButton
+          sourceId={source.id}
+          name={source.name}
+          openable={source.status === "ready"}
+        />
         {editable ? (
           <DeleteSourceDialog sourceId={source.id} name={source.name} remove={remove} />
         ) : null}

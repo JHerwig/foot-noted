@@ -10,6 +10,7 @@ import {
   SourcesPanel,
   type SourcesMode,
   viewableSources,
+  ViewerPane,
 } from "@/features/sources";
 import { Page } from "@/shared/layout/page";
 import { LoadError } from "@/shared/ui/load-error";
@@ -85,6 +86,7 @@ export default async function NotebookPage({
     <NotebookWorkspace
       name={result.notebook.name}
       sourceCount={sources.sources.length}
+      viewer={<ViewerPane />}
       chat={
         <ChatPanel
           sources={viewableSources(sources.sources).map(({ id, name }) => ({ id, name }))}
