@@ -105,7 +105,13 @@ Abweichungen vom Stack nur nach Rücksprache und mit neuem ADR. Stackspezifische
 - Kleine PRs: ein Issue pro PR, in einem Durchgang reviewbar. Wird ein PR zu groß, wird das Issue in Sub-Issues geschnitten.
 - Nachvollziehbarer Verlauf: keine `wip`- oder `fix stuff`-Commits.
 - Ein Branch pro Issue nach dem Schema `<type>/<issue>-<slug>`, z. B. `feat/22-pdf-upload`.
-- Gemergt wird per Rebase and merge, ohne Squash. „Fix vom Fix"-Commits werden vorher auf dem Branch zusammengefasst. Die Historie von `main` wird nie umgeschrieben.
+- Gemergt wird per Merge-Commit, ohne Squash und ohne Rebase-Merge ([ADR 0013](docs/adr/0013-merge-commits-and-pr-stacks.md)). „Fix vom Fix"-Commits werden vorher auf dem Branch zusammengefasst. Die Historie von `main` wird nie umgeschrieben.
+- Gestapelte PRs (Stack `main ← A ← B ← C`):
+  - Der neue Branch entsteht vom Stand des Vorgängers, die Base des PRs ist der Vorgänger-Branch.
+  - Gemergt wird strikt von unten nach oben. Danach wird die Base des nächsten PRs auf `main` gesetzt.
+  - Änderungen an einem unteren Branch werden per `git rebase --update-refs` über den Stack gezogen und mit `--force-with-lease` gepusht. Nie den Vorgänger per `git merge` in einen oberen Branch mergen.
+  - Nach dem Merge eines Vorgängers werden die oberen Branches nicht auf `main` rebased.
+  - Force-Push nur auf Feature-Branches, nie auf `main`.
 - Regeländerungen (CLAUDE.md, Richtlinien unter `docs/`) sind immer ein eigener Commit, nie mit Feature-Code gemischt. Der Commit-Body nennt den Auslöser.
 - Commit und Push nur nach Freigabe durch den User.
 
