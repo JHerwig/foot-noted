@@ -8,6 +8,11 @@ const nextConfig: NextConfig = {
   agentRules: false,
   // The extraction worker is started as its own process, so the file tracer never sees it.
   outputFileTracingIncludes: {
+    // The demo notebook extracts its documents in the same way.
+    "/notebooks": [
+      "./src/features/sources/infrastructure/extract-worker.ts",
+      "./node_modules/pdfjs-dist/legacy/build/**",
+    ],
     "/notebooks/[notebookId]": [
       "./src/features/sources/infrastructure/extract-worker.ts",
       "./node_modules/pdfjs-dist/legacy/build/**",
