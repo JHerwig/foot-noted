@@ -3,8 +3,41 @@
 .env.*
 !.env.example
 
+# Dependencies
+node_modules/
+
+# Next.js and TypeScript
+.next/
+out/
+build/
+next-env.d.ts
+*.tsbuildinfo
+
+# Tests
+coverage/
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+playwright/.auth/
+
+# Vercel
+.vercel/
+
+# Supabase CLI (config.toml, migrations and seed are committed)
+supabase/.temp/
+supabase/.branches/
+
+# Logs
+*.log
+
 # Local Claude Code settings
 .claude/settings.local.json
+
+# Installed agent skills and their symlinks (restorable from skills-lock.json)
+.agents/skills/supabase*
+.claude/skills/supabase*
+.continue/skills/supabase*
 
 # OS
 .DS_Store
@@ -13,3 +46,6 @@ desktop.ini
 
 # Local only
 /ignored/
+
+# Execution plans stay local
+.claude/plans/
