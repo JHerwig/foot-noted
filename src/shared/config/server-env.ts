@@ -1,6 +1,7 @@
 import "server-only";
 import {
   parsePlaceholderUserEnv,
+  parseRateLimitEnv,
   parseRegistrationEnv,
   parseServerEnv,
   type PlaceholderUserEnv,
@@ -21,4 +22,8 @@ export function getPlaceholderCredentials(): { email: string; password: string }
 
 export function getMaxAccounts(): number {
   return parseRegistrationEnv(process.env).MAX_ACCOUNTS;
+}
+
+export function getRateLimitScale(): number {
+  return parseRateLimitEnv(process.env).RATE_LIMIT_SCALE;
 }

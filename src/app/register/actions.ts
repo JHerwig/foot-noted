@@ -1,10 +1,16 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { register, type AuthFormState } from "@/features/auth";
+import {
+  checkRegistrationAttempt,
+  rateLimitMessage,
+  register,
+  type AuthFormState,
+} from "@/features/auth";
 import { ROUTES } from "@/shared/config/routes";
 import { getMaxAccounts } from "@/shared/config/server-env";
 import { getAccountGateway } from "../_lib/accounts";
+import { getClientIp, getRateLimitDeps } from "../_lib/rate-limit";
 import { getSessionGateway } from "../_lib/session";
 
 const LIMIT_MESSAGE = "Aktuell sind keine weiteren Registrierungen möglich.";
@@ -16,6 +22,13 @@ export async function registerAction(
   formData: FormData,
 ): Promise<AuthFormState> {
   const username = formData.get("username");
+
+  const attempt = await checkRegistrationAttempt({ ip: await getClientIp() }, getRateLimitDeps());
+  if (attempt.status === "limited") {
+    return { formError: rateLimitMessage(attempt.retryAfterSeconds) };
+  }
+  if (attempt.status === "unavailable") return { formError: UNAVAILABLE_MESSAGE };
+
   const result = await register(
     { username, password: formData.get("password") },
     {
