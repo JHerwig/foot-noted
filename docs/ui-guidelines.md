@@ -21,6 +21,11 @@ Abweichungen nur nach Rücksprache.
 - `color-scheme` ist gesetzt, damit auch native Elemente passen. Kein Aufblitzen des falschen Themes beim Laden.
 - Farben ausschließlich über Design Tokens. Jedes Token hat einen Wert für Light und Dark.
 
+## Umsetzung
+
+- Styling mit Tailwind CSS v4. Die Tokens aus [design.md](design.md) sind einmal als Theme-Variablen definiert. Keine Hex-Werte und keine Arbitrary Values für Farben in Komponenten.
+- Basiskomponenten kommen aus shadcn/ui und werden an die Tokens angepasst. Eine eigene Basiskomponente nur, wenn shadcn/ui keine passende hat.
+
 ## Interaktive Elemente
 
 - Gleiche Funktion, gleiches Aussehen, in der ganzen App. Buttons, Links, Eingaben und Icon-Buttons kommen aus gemeinsamen Komponenten.

@@ -34,6 +34,14 @@ Verbindliche Regeln auf Code-Ebene. Sie konkretisieren [CLAUDE.md](../CLAUDE.md)
 - Unveränderlich als Default.
 - Fachlich verschiedene IDs (`NotebookId`, `SourceId`) sind typseitig unterscheidbar, soweit die Sprache das erlaubt.
 
+## TypeScript und React
+
+- `strict` und `noUncheckedIndexedAccess` sind aktiv.
+- Typen für validierte Daten werden aus dem Zod-Schema abgeleitet (`z.infer`), nicht zusätzlich von Hand geschrieben.
+- Komponenten rendern. Fachlogik liegt in Use Cases, wiederverwendete UI-Logik in Hooks.
+- Abgeleitete Werte werden beim Rendern berechnet. `useEffect` nur zur Synchronisierung mit etwas außerhalb von React.
+- Dateinamen in `kebab-case`, Komponenten in `PascalCase`, Hooks beginnen mit `use`.
+
 ## Kontrollfluss und Fehler
 
 - Erwartbare Fehler sind Teil der Signatur oder ein eigener Fehlertyp. Exceptions für Unerwartetes.

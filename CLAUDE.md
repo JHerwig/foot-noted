@@ -19,6 +19,23 @@ Nichts wird ohne Rücksprache gebaut. Das gilt für alles: Features, Refactoring
 7. **Verifizieren.** Checks ausführen und bei UI-Änderungen die App tatsächlich bedienen. Nichts als fertig melden, was nicht gelaufen ist.
 8. **Entscheidungen festhalten.** Jede wichtige Entscheidung wird als ADR festgehalten, z. B. Wahl von Framework, Datenbank, KI-Anbieter, größeren Libraries, Architekturmustern oder fachlichem Verhalten mit Trade-offs. Ablage als kurzes ADR unter `docs/adr/` (Kontext, Alternativen, Entscheidung, Konsequenzen). Ein akzeptiertes ADR wird nie inhaltlich umgeschrieben: Eine geänderte Entscheidung bekommt ein neues ADR (`supersedes NNNN`), am alten ändert sich nur der Status (`Superseded by NNNN`).
 
+## Techstack
+
+| Bereich | Wahl | Entscheidung |
+| --- | --- | --- |
+| App | Next.js (App Router), React, TypeScript | [ADR 0004](docs/adr/0004-nextjs-without-nestjs.md) |
+| Auth | Supabase Auth, abgesichert mit RLS und DB-Triggern | [ADR 0005](docs/adr/0005-supabase-auth.md), [ADR 0006](docs/adr/0006-enforce-invariants-in-the-database.md) |
+| Datenbank und Dateien | Supabase Postgres mit Drizzle, Supabase Storage | [ADR 0008](docs/adr/0008-hosting-vercel-and-supabase.md) |
+| Hosting | Vercel (`fra1`), Supabase Cloud (`eu-central-1`) | [ADR 0008](docs/adr/0008-hosting-vercel-and-supabase.md) |
+| PDF | pdf.js im Child Process, react-pdf | [ADR 0009](docs/adr/0009-pdf-processing-stack.md) |
+| Suche | Postgres-Volltextsuche mit Query-Rewriting | [ADR 0010](docs/adr/0010-full-text-search-with-query-rewriting.md) |
+| LLM | Claude und ein Provider mit Free Tier, keine Subscription | [ADR 0007](docs/adr/0007-no-subscription-usage-free-tier-provider.md) |
+| UI | Tailwind CSS v4, shadcn/ui | |
+| Validierung | Zod | |
+| Tests und CI | Vitest, Playwright, GitHub Actions | |
+
+Abweichungen vom Stack nur nach Rücksprache und mit neuem ADR. Stackspezifische Regeln stehen in [docs/best-practices.md](docs/best-practices.md).
+
 ## Architektur
 
 - Trennung in UI, Anwendungslogik (Use Cases), Domäne und Infrastruktur. Abhängigkeiten zeigen nach innen.
@@ -26,6 +43,7 @@ Nichts wird ohne Rücksprache gebaut. Das gilt für alles: Features, Refactoring
 - Externe Dienste (LLM, Embeddings, Storage, PDF-Parsing, DB) liegen hinter eigenen Interfaces und sind in Tests austauschbar.
 - Code wird nach Feature gruppiert (`notebooks`, `sources`, `chat`, `auth`), darin nach Schicht.
 - Keine zirkulären Abhängigkeiten.
+- Next.js ist Delivery-Mechanismus: Use Cases und Domäne importieren weder `next/*` noch Supabase, Drizzle oder ein LLM-SDK.
 - Bewährte Libraries für gelöste Probleme (Auth, Hashing, PDF-Parsing, Validierung). Selbst gebaut wird die fachliche Logik.
 
 ## Code
@@ -64,7 +82,9 @@ Nichts wird ohne Rücksprache gebaut. Das gilt für alles: Features, Refactoring
 
 - Autorisierung wird serverseitig bei **jedem** Zugriff auf Notebooks, Quellen, Dateien und Chats geprüft (Ownership). IDs vom Client sind nicht vertrauenswürdig.
 - Authentifizierung und Passwort-Hashing (bcrypt) über Supabase Auth, siehe [ADR 0005](docs/adr/0005-supabase-auth.md). Sessions in `HttpOnly`-, `Secure`-, `SameSite`-Cookies. CSRF-Schutz und Rate Limiting auf Login.
-- Uploads: Typ per Magic Bytes prüfen, Größe und Seitenzahl begrenzen, serverseitig generierte Dateinamen, Ablage außerhalb des Web-Roots.
+- Die Supabase-APIs sind öffentlich erreichbar. Keine Sicherheitseigenschaft hängt allein am App-Code: RLS auf jeder Tabelle, Default Deny, Invarianten per Grants, Policies oder Trigger.
+- Secret Key und direkte DB-Zugangsdaten existieren nur serverseitig und nie in `NEXT_PUBLIC_*`.
+- Uploads: Typ per Magic Bytes prüfen, Größe und Seitenzahl begrenzen, serverseitig generierte Dateinamen, Ablage in einem privaten Storage-Bucket. PDFs werden nur im Child Process mit Zeit- und Speicherlimit geparst.
 - Alle Eingaben an der Systemgrenze per Schema validieren. Nur parametrisierte Queries.
 - PDF-Inhalte und LLM-Antworten sind untrusted: Prompt Injection berücksichtigen, Ausgaben vor dem Rendern sanitizen, Zitate serverseitig gegen die Quelle validieren.
 - Keine Secrets im Repo oder im Client-Bundle. `.env` ist ignoriert, `.env.example` gepflegt.
