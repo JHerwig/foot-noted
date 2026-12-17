@@ -1,17 +1,13 @@
 import "server-only";
-import { createClient } from "@supabase/supabase-js";
 import { headers } from "next/headers";
 import { clientIpFrom, createSupabaseRateLimitStore } from "@/features/auth";
-import { getRateLimitScale, getServerEnv } from "@/shared/config/server-env";
+import { getRateLimitScale } from "@/shared/config/server-env";
+import { getAdminClient } from "./supabase-admin";
 
-// Uses the secret key, because the counters are not reachable through the Data API.
+// The counters are not reachable through the Data API, so this runs with the secret key.
 export function getRateLimitDeps() {
-  const env = getServerEnv();
-  const admin = createClient(env.SUPABASE_URL, env.SUPABASE_SECRET_KEY, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
   return {
-    store: createSupabaseRateLimitStore(admin),
+    store: createSupabaseRateLimitStore(getAdminClient()),
     now: () => new Date(),
     limitScale: getRateLimitScale(),
   };
