@@ -11,12 +11,15 @@ type NotebookWorkspaceProps = {
   sourceCount: number;
   // The sources panel is built on the server and shown in the column and in the mobile sheet.
   sources: React.ReactNode;
+  // The history and the question form, built on the server.
+  chat: React.ReactNode;
 };
 
 export function NotebookWorkspace({
   name,
   sourceCount,
   sources,
+  chat,
 }: Readonly<NotebookWorkspaceProps>) {
   return (
     <div className="grid h-full grid-cols-1 md:grid-cols-[clamp(var(--sources-column-min),25vw,var(--sources-column-max))_minmax(0,1fr)_minmax(0,1fr)]">
@@ -50,12 +53,9 @@ export function NotebookWorkspace({
           </Button>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-4">
-          <p className="text-muted-foreground text-sm">
-            Stelle eine Frage, sobald Quellen vorhanden sind.
-          </p>
+        <div className="border-line flex border-b p-2 md:hidden">
           <Sheet>
-            <SheetTrigger render={<Button variant="outline" className="mt-4 md:hidden" />}>
+            <SheetTrigger render={<Button variant="outline" className="w-full" />}>
               #Quellen ({sourceCount})
             </SheetTrigger>
             <SheetContent side="bottom" className="rounded-t-2xl">
@@ -67,16 +67,7 @@ export function NotebookWorkspace({
           </Sheet>
         </div>
 
-        <form className="border-line flex gap-2 border-t p-2" aria-label="Frage stellen">
-          <textarea
-            aria-label="Frage"
-            rows={1}
-            disabled
-            placeholder="Frage zu deinen Quellen"
-            className="border-input bg-card min-h-11 flex-1 resize-none rounded-lg border px-3 py-2 disabled:opacity-50"
-          />
-          <Button disabled>Fragen</Button>
-        </form>
+        {chat}
       </section>
 
       <aside
