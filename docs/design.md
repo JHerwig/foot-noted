@@ -77,7 +77,7 @@ Popover über dem Eingabefeld. Pro Agent eine Zeile mit Gear-Button rechts, akti
 
 ### Profil
 
-Drei Karten: E-Mail-Adresse (mit deaktiviertem `E-Mail verifizieren`), Passwort ändern, Konto löschen. Sie stehen nebeneinander, soweit der Platz reicht (`auto-fit`), und auf Mobil untereinander.
+Vier Karten: Darstellung (Dark/Light, auf Mobil zusätzlich im `⋮`-Sheet erreichbar), E-Mail-Adresse (mit deaktiviertem `E-Mail verifizieren`), Passwort ändern, Konto löschen. Sie stehen nebeneinander, soweit der Platz reicht (`auto-fit`), und auf Mobil untereinander.
 
 ## Design Tokens
 
