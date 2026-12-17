@@ -1,9 +1,14 @@
 import type { Metadata } from "next";
+import { Inter, Space_Grotesk } from "next/font/google";
+import { applyThemeInitScript } from "@/shared/theme/theme";
 import "./globals.css";
-import { Geist } from "next/font/google";
-import { cn } from "@/shared/lib/utils";
 
-const geist = Geist({ subsets: ["latin"], variable: "--font-sans" });
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+const spaceGrotesk = Space_Grotesk({
+  subsets: ["latin"],
+  weight: "600",
+  variable: "--font-space-grotesk",
+});
 
 export const metadata: Metadata = {
   title: "foot-noted",
@@ -12,7 +17,15 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="de" className={cn("font-sans", geist.variable)}>
+    // The theme class is set by the inline script before React hydrates.
+    <html
+      lang="de"
+      className={`${inter.variable} ${spaceGrotesk.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: applyThemeInitScript }} />
+      </head>
       <body>{children}</body>
     </html>
   );

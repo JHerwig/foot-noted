@@ -37,6 +37,9 @@ export default defineConfig({
         "src/**/*.test.ts",
         // Type declarations contain no executable code.
         "src/**/*.d.ts",
+        // Hooks wrap browser APIs (MutationObserver, matchMedia, localStorage). They are verified
+        // end to end with Playwright; the pure logic they use lives in separately tested modules.
+        "src/**/use-*.ts",
         // React components (.tsx) are not included at all: rendering and interaction are
         // verified end to end with Playwright. Logic worth unit testing lives in .ts files.
       ],
