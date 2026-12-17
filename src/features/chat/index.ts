@@ -8,3 +8,6 @@ export { ChatPanel } from "./ui/chat-panel";
 export { createSupabaseNotebookSources } from "./infrastructure/supabase-notebook-sources";
 export { createSupabaseSourceSearcher } from "./infrastructure/supabase-source-searcher";
 export { createFakeLlmProvider } from "./infrastructure/fake-llm-provider";
+export { answerQuestion } from "./application/answer-question";
+export type { AnswerQuestionResult } from "./application/answer-question";
+export { createSupabasePageTextReader } from "./infrastructure/supabase-page-text";
