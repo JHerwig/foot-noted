@@ -20,6 +20,8 @@ type ChatPanelProps = {
   ask: (question: string) => Promise<AskOutcome>;
   clear: () => Promise<ConfirmDeleteState>;
   retry: (exchangeId: string) => Promise<RetryResult>;
+  // The button to choose the agent, built on the server. Shown below the field.
+  agentPicker?: React.ReactNode;
 };
 
 const RETRY_FAILED =
@@ -36,8 +38,10 @@ export function ChatPanel({
   ask,
   clear,
   retry,
+  agentPicker,
 }: Readonly<ChatPanelProps>) {
   const questionId = useId();
+  const formId = useId();
   const [question, setQuestion] = useState("");
   const [asking, setAsking] = useState<string | null>(null);
   const [exchanges, setExchanges] = useState(initialExchanges);
@@ -158,26 +162,29 @@ export function ChatPanel({
         ) : null}
       </div>
 
-      <form
-        onSubmit={submit}
-        className="border-line flex gap-2 border-t p-2"
-        aria-label="Frage stellen"
-      >
-        <label htmlFor={questionId} className="sr-only">
-          Frage
-        </label>
-        <textarea
-          id={questionId}
-          rows={1}
-          value={question}
-          onChange={(event) => setQuestion(event.target.value)}
-          placeholder="Frage zu deinen Quellen"
-          className="border-input bg-card min-h-11 flex-1 resize-none rounded-lg border px-3 py-2"
-        />
-        <Button type="submit" disabled={asking !== null}>
-          Fragen
-        </Button>
-      </form>
+      <div className="border-line flex flex-col gap-2 border-t p-2">
+        <form id={formId} onSubmit={submit} aria-label="Frage stellen">
+          <label htmlFor={questionId} className="sr-only">
+            Frage
+          </label>
+          <textarea
+            id={questionId}
+            rows={1}
+            value={question}
+            onChange={(event) => setQuestion(event.target.value)}
+            placeholder="Frage zu deinen Quellen"
+            className="border-input bg-card min-h-11 w-full resize-none rounded-lg border px-3 py-2"
+          />
+        </form>
+        {/* Outside of the form: dialogs of the picker contain forms of their own, and React events
+            bubble from a portal through the tree. */}
+        <div className="flex items-center justify-between gap-2">
+          <div>{agentPicker}</div>
+          <Button type="submit" form={formId} className="min-h-11" disabled={asking !== null}>
+            Fragen
+          </Button>
+        </div>
+      </div>
     </>
   );
 }

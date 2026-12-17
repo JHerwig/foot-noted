@@ -91,6 +91,12 @@ export async function deleteAccountAction(): Promise<{ formError?: string }> {
   }
 }
 
+// The key is shown on the profile and decides which agents the notebooks offer.
+function revalidateKeyPages(): void {
+  revalidatePath(ROUTES.profile);
+  revalidatePath(ROUTES.notebooks, "layout");
+}
+
 const KEY_MESSAGES = {
   invalid: "Das ist kein gültiger Claude-API-Key. Er beginnt mit „sk-ant-“.",
   "not-configured": "Das Speichern von Keys ist auf diesem Server nicht eingerichtet.",
@@ -110,7 +116,7 @@ export async function saveClaudeKeyAction(
   const result = await saveApiKey(user.id, "claude", input, getKeyDeps());
   if (result.status !== "saved") return { error: KEY_MESSAGES[result.status] };
 
-  revalidatePath(ROUTES.profile);
+  revalidateKeyPages();
   return { notice: "Key gespeichert.", saved: Date.now() };
 }
 
@@ -119,6 +125,6 @@ export async function removeClaudeKeyAction(): Promise<ApiKeyFormState> {
   const result = await removeApiKey(user.id, "claude", getKeyDeps());
   if (result.status === "unavailable") return { error: KEY_REMOVE_FAILED };
 
-  revalidatePath(ROUTES.profile);
+  revalidateKeyPages();
   return { notice: "Key gelöscht." };
 }
