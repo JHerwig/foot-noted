@@ -6,13 +6,50 @@ foot-noted ist ein NotebookLM light Clone: PDFs hochladen, Fragen dazu stellen u
 
 ## Voraussetzungen
 
+- [Node.js](https://nodejs.org) 24 (siehe `.nvmrc`)
+- [pnpm](https://pnpm.io) 11 (`corepack enable` genügt, die Version steht in `package.json`)
+- Eine Docker-kompatible Runtime (Docker Desktop, Colima, Podman) für die lokale Datenbank
+- Git
+
 ## Setup
+
+```bash
+pnpm install
+pnpm exec playwright install chromium   # einmalig, für die E2E-Tests
+pnpm db:start                           # startet die lokale Supabase in Docker
+pnpm db:status                          # zeigt URL, Keys und Connection String
+cp .env.example .env.local              # Werte aus `pnpm db:status` eintragen
+```
 
 ## Start
 
+```bash
+pnpm dev
+```
+
+Die App läuft danach auf http://localhost:3000. Die lokale Datenbank wird mit `pnpm db:stop` gestoppt und mit `pnpm db:reset` auf den Stand der Migrationen zurückgesetzt, siehe [docs/database.md](docs/database.md).
+
 ## Tests ausführen
 
+```bash
+pnpm format:check && pnpm lint && pnpm typecheck
+pnpm test             # Unit- und Integrationstests
+pnpm test:coverage    # mit Coverage-Schwellen (läuft die Datenbank, siehe oben)
+pnpm test:e2e         # Playwright, Desktop und Mobil, baut und startet die App selbst
+```
+
+Alle Befehle stehen in [CLAUDE.md](CLAUDE.md#befehle). Die CI führt dieselben Schritte bei jedem Pull Request aus.
+
 ## Env-Variablen
+
+Sie werden beim Start und beim Build mit Zod geprüft. Fehlt eine, bricht die App mit dem Namen der Variable ab. Vorlage ist [.env.example](.env.example).
+
+| Variable | Bedeutung |
+| --- | --- |
+| `SUPABASE_URL` | URL der Supabase-API, lokal `http://127.0.0.1:54321` |
+| `SUPABASE_PUBLISHABLE_KEY` | Publishable Key (früher „anon“) |
+| `SUPABASE_SECRET_KEY` | Secret Key (früher „service_role“), nur serverseitig |
+| `DATABASE_URL` | Postgres-Verbindung, in der Cloud über den Transaction Pooler |
 
 ## Architekturüberblick
 
