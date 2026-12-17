@@ -1,7 +1,12 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { createNotebook, renameNotebook, type NotebookFormState } from "@/features/notebooks";
+import {
+  createNotebook,
+  deleteNotebook,
+  renameNotebook,
+  type NotebookFormState,
+} from "@/features/notebooks";
 import { ROUTES } from "@/shared/config/routes";
 import { getNotebookRepository } from "../../_lib/notebooks";
 import { protectPrivateArea } from "../../_lib/session";
@@ -57,5 +62,23 @@ export async function renameNotebookAction(
       return { formError: NOT_FOUND_MESSAGE };
     case "unavailable":
       return { formError: RENAME_UNAVAILABLE_MESSAGE };
+  }
+}
+
+const DELETE_UNAVAILABLE_MESSAGE =
+  "Das Notebook konnte nicht gelöscht werden. Bitte versuche es in einem Moment erneut.";
+
+export async function deleteNotebookAction(notebookId: string): Promise<NotebookFormState> {
+  await protectPrivateArea();
+  const result = await deleteNotebook(notebookId, { notebooks: await getNotebookRepository() });
+
+  switch (result.status) {
+    // A notebook that is already gone is what the user wanted.
+    case "deleted":
+    case "not-found":
+      revalidatePath(ROUTES.notebooks);
+      return { done: true };
+    case "unavailable":
+      return { formError: DELETE_UNAVAILABLE_MESSAGE };
   }
 }
