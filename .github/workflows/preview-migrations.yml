@@ -1,0 +1,32 @@
+name: Preview migrations
+
+# Rolls the versioned migrations out to the shared preview database (ADR 0012).
+# Runs only for code that is on main, never for pull requests, so that secrets are not exposed to them.
+on:
+  push:
+    branches: [main]
+    paths: [supabase/migrations/**]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: preview-migrations
+
+jobs:
+  migrate:
+    name: Migrate preview database
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - name: Push migrations
+        env:
+          DB_PASSWORD: ${{ secrets.PREVIEW_DB_PASSWORD }}
+          PROJECT_REF: ${{ vars.PREVIEW_PROJECT_REF }}
+          DB_HOST: ${{ vars.PREVIEW_DB_HOST }}
+        run: |
+          encoded_password="$(node -e 'process.stdout.write(encodeURIComponent(process.env.DB_PASSWORD))')"
+          # Session pooler: the direct host is IPv6 only and not reachable from GitHub runners.
+          pnpm exec supabase db push --db-url "postgresql://postgres.${PROJECT_REF}:${encoded_password}@${DB_HOST}:5432/postgres"
