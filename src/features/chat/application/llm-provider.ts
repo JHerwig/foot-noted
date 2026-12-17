@@ -18,6 +18,8 @@ export type LlmResult<T> =
   | { status: "unavailable" }
   // The provider refused the personal key of the user.
   | { status: "invalid-key" }
+  // The shared pool of tokens for the key of the operator is used up.
+  | { status: "pool-empty" }
   | { status: "invalid-output" }
   // No provider is set up in this installation.
   | { status: "not-configured" };
