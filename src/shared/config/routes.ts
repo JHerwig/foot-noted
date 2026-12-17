@@ -1,0 +1,12 @@
+export const ROUTES = {
+  login: "/login",
+  notebooks: "/notebooks",
+  notebook: (id: string) => `/notebooks/${encodeURIComponent(id)}`,
+  profile: "/profile",
+  users: "/users",
+} as const;
+
+// Segment-wise, so that "/notebooks-archive" does not count as part of "/notebooks".
+export function isActivePath(pathname: string, href: string): boolean {
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
