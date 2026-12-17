@@ -26,10 +26,10 @@ Nichts wird ohne Rücksprache gebaut. Das gilt für alles: Features, Refactoring
 | App | Next.js (App Router), React, TypeScript | [ADR 0004](docs/adr/0004-nextjs-without-nestjs.md) |
 | Auth | Supabase Auth, abgesichert mit RLS und DB-Triggern | [ADR 0005](docs/adr/0005-supabase-auth.md), [ADR 0006](docs/adr/0006-enforce-invariants-in-the-database.md) |
 | Datenbank und Dateien | Supabase Postgres mit Drizzle, Supabase Storage | [ADR 0008](docs/adr/0008-hosting-vercel-and-supabase.md) |
-| Hosting | Vercel (`fra1`), Supabase Cloud (`eu-central-1`) | [ADR 0008](docs/adr/0008-hosting-vercel-and-supabase.md) |
+| Hosting | Vercel (`fra1`), Supabase Cloud (`eu-central-1`) | [ADR 0008](docs/adr/0008-hosting-vercel-and-supabase.md), [ADR 0012](docs/adr/0012-environments.md) |
 | PDF | pdf.js im Child Process, react-pdf | [ADR 0009](docs/adr/0009-pdf-processing-stack.md) |
 | Suche | Postgres-Volltextsuche mit Query-Rewriting | [ADR 0010](docs/adr/0010-full-text-search-with-query-rewriting.md) |
-| LLM | Claude und ein Provider mit Free Tier, keine Subscription | [ADR 0007](docs/adr/0007-no-subscription-usage-free-tier-provider.md) |
+| LLM | Claude; Free Tier über Cloudflare Workers AI mit Groq als Fallback; keine Subscription | [ADR 0007](docs/adr/0007-no-subscription-usage-free-tier-provider.md), [ADR 0011](docs/adr/0011-free-tier-cloudflare-with-groq-fallback.md) |
 | UI | Tailwind CSS v4, shadcn/ui | |
 | Validierung | Zod | |
 | Tests und CI | Vitest, Playwright, GitHub Actions | |
