@@ -76,7 +76,7 @@ Details stehen in [features.md](features.md). Persistenz, Fehlerfälle und Mobil
   - [x] Speicherkontingent pro User statt Quellenanzahl-Limit (#157)
   - [x] Textextraktion im Child Process (#79)
   - [x] Chunking und Volltextindex (#80)
-  - [ ] Quellenliste mit Status und Originaldatum (#81)
+  - [x] Quellenliste mit Status und Originaldatum (#81)
   - [ ] Quelle löschen (#82)
   - [ ] Kaputte, geschützte und gescannte PDFs behandeln (#83)
 - [ ] M5: Fragen und Antworten (F4), mit erster echter API-Verbindung über Cloudflare Workers AI ([ADR 0011](adr/0011-free-tier-cloudflare-with-groq-fallback.md))
