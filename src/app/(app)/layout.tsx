@@ -5,10 +5,11 @@ import { protectPrivateArea } from "../_lib/session";
 import { logoutAction } from "./actions";
 
 export default async function AppLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  await protectPrivateArea();
+  const user = await protectPrivateArea();
 
   return (
     <AppShell
+      isAdmin={user.role === "admin"}
       renderLogout={(className) => (
         <LogoutButton action={logoutAction} className={className}>
           {LOGOUT_CONTENT}

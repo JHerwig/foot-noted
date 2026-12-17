@@ -12,13 +12,15 @@ import { BOTTOM_ITEMS, HEADER_ITEMS, USERS_ITEM } from "./nav-items";
 const SHEET_ITEM_CLASS = "hover:bg-accent w-full gap-3 px-2 text-base";
 
 type AppShellProps = {
+  // The user screen is only offered to admins (it is enforced on the page itself).
+  isAdmin: boolean;
   // The shell sits in shared/ and must not know the auth feature, so the page supplies logout.
   // It receives the class that makes the button look like a navigation entry.
   renderLogout: (className: string) => React.ReactNode;
   children: React.ReactNode;
 };
 
-export function AppShell({ renderLogout, children }: Readonly<AppShellProps>) {
+export function AppShell({ isAdmin, renderLogout, children }: Readonly<AppShellProps>) {
   return (
     <div className="flex h-dvh flex-col">
       <header className="bg-card border-line flex min-h-14 items-center gap-4 border-b px-4">
@@ -30,7 +32,7 @@ export function AppShell({ renderLogout, children }: Readonly<AppShellProps>) {
         </Link>
         <nav aria-label="Hauptnavigation" className="ml-4 hidden flex-1 items-center gap-1 md:flex">
           <div className="flex w-fit items-center gap-1">
-            {HEADER_ITEMS.map((item) => (
+            {HEADER_ITEMS.filter((item) => isAdmin || item.href !== USERS_ITEM.href).map((item) => (
               <NavLink key={item.href} {...item} variant="horizontal" />
             ))}
           </div>
@@ -48,7 +50,7 @@ export function AppShell({ renderLogout, children }: Readonly<AppShellProps>) {
           <div className="px-2">
             <ThemeSwitch />
           </div>
-          <NavLink {...USERS_ITEM} variant="horizontal" className={SHEET_ITEM_CLASS} />
+          {isAdmin && <NavLink {...USERS_ITEM} variant="horizontal" className={SHEET_ITEM_CLASS} />}
           {renderLogout(navItemClass("horizontal", false, SHEET_ITEM_CLASS))}
         </MoreSheet>
         {BOTTOM_ITEMS.map((item) => (
