@@ -1,8 +1,14 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { authenticate, type AuthFormState } from "@/features/auth";
+import {
+  authenticate,
+  checkLoginAttempt,
+  rateLimitMessage,
+  type AuthFormState,
+} from "@/features/auth";
 import { ROUTES } from "@/shared/config/routes";
+import { getClientIp, getRateLimitDeps } from "../_lib/rate-limit";
 import { getPasswordAuthenticator } from "../_lib/session";
 
 const INVALID_CREDENTIALS_MESSAGE = "Benutzername oder Passwort stimmt nicht.";
@@ -14,11 +20,23 @@ export async function loginAction(
   formData: FormData,
 ): Promise<AuthFormState> {
   const username = formData.get("username");
+  const keptUsername = typeof username === "string" ? username : "";
+
+  const attempt = await checkLoginAttempt(
+    { ip: await getClientIp(), username: keptUsername },
+    getRateLimitDeps(),
+  );
+  if (attempt.status === "limited") {
+    return { formError: rateLimitMessage(attempt.retryAfterSeconds), username: keptUsername };
+  }
+  if (attempt.status === "unavailable") {
+    return { formError: UNAVAILABLE_MESSAGE, username: keptUsername };
+  }
+
   const result = await authenticate(
     { username, password: formData.get("password") },
     { authenticator: await getPasswordAuthenticator() },
   );
-  const keptUsername = typeof username === "string" ? username : "";
 
   switch (result.status) {
     case "signed-in":

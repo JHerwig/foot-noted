@@ -7,6 +7,7 @@ if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 const PORT = 3100;
 const BASE_URL = `http://localhost:${PORT}`;
 const BUILD_AND_START_TIMEOUT_MS = 180_000;
+const E2E_RATE_LIMIT_SCALE = 1000;
 const isCi = Boolean(process.env.CI);
 
 export default defineConfig({
@@ -22,6 +23,8 @@ export default defineConfig({
     command: `pnpm build && pnpm start --port ${PORT}`,
     url: BASE_URL,
     reuseExistingServer: !isCi,
+    // The suite signs in far more often from one IP than the real limits allow.
+    env: { RATE_LIMIT_SCALE: String(E2E_RATE_LIMIT_SCALE) },
     timeout: BUILD_AND_START_TIMEOUT_MS,
   },
 });
