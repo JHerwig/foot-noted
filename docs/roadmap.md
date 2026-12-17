@@ -48,8 +48,8 @@ Ab hier gelten alle Regeln: Issue, Refinement, Branch, PR.
 
 Die Oberfläche steht als klickbares, deploytes Gerüst analog zum Mockup (siehe [design.md](design.md)), mit Datenbankanbindung. Auth und die Anbindung der KI-API gehören nicht dazu, sie kommen in späteren Meilensteinen.
 
-- [ ] Login-Screen und Login, ohne echte Verifikation gegen die Datenbank
-- [ ] Logout
+- [x] Login-Screen und Login, ohne echte Verifikation gegen die Datenbank
+- [x] Logout
 - [x] Seitennavigation zwischen den Screens aus dem Mockup, Desktop und Mobil
 - [x] Dark und Light Theme, Default ist die Systemeinstellung
 - [ ] Responsive Design ab 360 px
