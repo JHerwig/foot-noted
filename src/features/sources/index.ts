@@ -13,3 +13,8 @@ export { processSource } from "./application/process-source";
 export { createPdfExtractor } from "./infrastructure/pdf-extractor";
 export { createSupabaseProcessingStore } from "./infrastructure/supabase-processing-store";
 export { createSupabaseSourceDownloader } from "./infrastructure/supabase-source-downloader";
+export { processAndIndexSource } from "./application/process-and-index";
+export { searchSources } from "./application/search-sources";
+export type { SearchHit } from "./application/search-sources";
+export { createSupabaseIndexStore } from "./infrastructure/supabase-index-store";
+export { createSupabaseChunkSearch } from "./infrastructure/supabase-chunk-search";
