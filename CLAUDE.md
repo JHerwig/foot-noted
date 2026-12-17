@@ -33,6 +33,7 @@ Nichts wird ohne Rücksprache gebaut. Das gilt für alles: Features, Refactoring
 | UI | Tailwind CSS v4, shadcn/ui | |
 | Validierung | Zod | |
 | Tests und CI | Vitest, Playwright, GitHub Actions | |
+| Tooling | pnpm, ESLint, Prettier | |
 
 Abweichungen vom Stack nur nach Rücksprache und mit neuem ADR. Stackspezifische Regeln stehen in [docs/best-practices.md](docs/best-practices.md).
 
