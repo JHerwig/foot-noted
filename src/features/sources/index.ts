@@ -36,3 +36,4 @@ export {
   createSupabaseFileRemover,
   createSupabaseNotebookFiles,
 } from "./infrastructure/supabase-notebook-files";
+export { readSourceFile } from "./application/read-source-file";
