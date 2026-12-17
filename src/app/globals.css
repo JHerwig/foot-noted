@@ -123,3 +123,16 @@
     @apply font-heading font-semibold;
   }
 }
+
+/* The marked place of a quote in the PDF. The text layer itself is transparent and lies over the
+   page, so the layer multiplies its colours with the page: white turns yellow, black text stays
+   black. The blend has to sit on the layer, a mark inside it has no page to blend with. */
+.react-pdf__Page__textContent {
+  mix-blend-mode: multiply;
+}
+
+.react-pdf__Page__textContent mark {
+  background: var(--highlight);
+  color: transparent;
+  border-radius: 2px;
+}
