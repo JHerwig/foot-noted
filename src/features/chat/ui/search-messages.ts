@@ -1,3 +1,4 @@
+import type { ProviderFailure } from "../application/answer-question";
 import type { SearchNotebookResult, SourceSearchResult } from "../application/search-notebook";
 
 export function describeSourceResult(result: SourceSearchResult): string {
@@ -34,3 +35,19 @@ export function refusalMessage(status: Refusal): string {
 
 export const NOT_REWRITTEN_NOTICE =
   "Die Suchbegriffe konnten gerade nicht erweitert werden. Gesucht wurde mit den Wörtern deiner Frage, Synonyme fehlen deshalb.";
+
+export const NO_ANSWER_MESSAGE =
+  "Keine passende Stelle gefunden. Formuliere die Frage anders oder lade weitere Quellen hoch.";
+
+const PROVIDER_MESSAGES: Record<ProviderFailure, string> = {
+  "rate-limited":
+    "Die KI ist gerade ausgelastet. Bitte versuche es in ein paar Minuten noch einmal.",
+  timeout: "Die KI hat zu lange gebraucht. Bitte versuche es noch einmal.",
+  unavailable: "Die KI ist gerade nicht erreichbar. Bitte versuche es in einem Moment erneut.",
+  "invalid-output":
+    "Die KI hat keine verwertbare Antwort geliefert. Bitte versuche es noch einmal oder formuliere die Frage anders.",
+};
+
+export function providerErrorMessage(reason: ProviderFailure): string {
+  return PROVIDER_MESSAGES[reason];
+}

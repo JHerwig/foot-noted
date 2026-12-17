@@ -5,14 +5,22 @@ import { useId, useState } from "react";
 import { Button } from "@/shared/ui/button";
 import { Accordion } from "@/shared/ui/accordion";
 import { FormMessage } from "@/shared/ui/form-parts";
-import type { SearchNotebookResult, SourceSearchResult } from "../application/search-notebook";
+import type { AnswerQuestionResult } from "../application/answer-question";
+import type { SourceSearchResult } from "../application/search-notebook";
+import { AnswerCard } from "./answer-card";
 import { groupSearchResults, hasSearchGroups, type Contradiction } from "./search-groups";
-import { NOT_REWRITTEN_NOTICE, describeSourceResult, refusalMessage } from "./search-messages";
+import {
+  NOT_REWRITTEN_NOTICE,
+  NO_ANSWER_MESSAGE,
+  describeSourceResult,
+  providerErrorMessage,
+  refusalMessage,
+} from "./search-messages";
 
 type ChatPanelProps = {
   // The sources get an indicator each while the question runs.
   sources: { id: string; name: string }[];
-  ask: (question: string) => Promise<SearchNotebookResult>;
+  ask: (question: string) => Promise<AnswerQuestionResult>;
 };
 
 const ASK_FAILED =
@@ -22,7 +30,7 @@ export function ChatPanel({ sources, ask }: Readonly<ChatPanelProps>) {
   const questionId = useId();
   const [question, setQuestion] = useState("");
   const [pending, setPending] = useState(false);
-  const [result, setResult] = useState<SearchNotebookResult | null>(null);
+  const [result, setResult] = useState<AnswerQuestionResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const hasNoSources = sources.length === 0;
 
@@ -94,8 +102,14 @@ function Progress({ sources }: Readonly<{ sources: { id: string; name: string }[
   );
 }
 
-function Outcome({ result }: Readonly<{ result: SearchNotebookResult }>) {
-  if (result.status !== "ok") return <FormMessage>{refusalMessage(result.status)}</FormMessage>;
+function Outcome({ result }: Readonly<{ result: AnswerQuestionResult }>) {
+  if (
+    result.status !== "answered" &&
+    result.status !== "no-answer" &&
+    result.status !== "provider-error"
+  ) {
+    return <FormMessage>{refusalMessage(result.status)}</FormMessage>;
+  }
   const groups = groupSearchResults(result.sources);
 
   return (
@@ -107,7 +121,14 @@ function Outcome({ result }: Readonly<{ result: SearchNotebookResult }>) {
       {result.rewritten ? null : (
         <p className="text-muted-foreground text-xs">{NOT_REWRITTEN_NOTICE}</p>
       )}
-      {hasSearchGroups(groups) ? null : (
+      {result.status === "answered" && result.answers[0] ? (
+        <AnswerCard answer={result.answers[0]} />
+      ) : null}
+      {result.status === "no-answer" ? <FormMessage>{NO_ANSWER_MESSAGE}</FormMessage> : null}
+      {result.status === "provider-error" ? (
+        <FormMessage>{providerErrorMessage(result.reason)}</FormMessage>
+      ) : null}
+      {hasSearchGroups(groups) || result.status === "no-answer" ? null : (
         <p className="text-muted-foreground text-sm">
           In keiner Quelle wurde eine passende Stelle gefunden.
         </p>

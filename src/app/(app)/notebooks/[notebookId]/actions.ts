@@ -3,10 +3,11 @@
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import {
-  searchNotebook,
+  answerQuestion,
   createSupabaseNotebookSources,
+  createSupabasePageTextReader,
   createSupabaseSourceSearcher,
-  type SearchNotebookResult,
+  type AnswerQuestionResult,
 } from "@/features/chat";
 import { z } from "zod";
 import {
@@ -97,22 +98,23 @@ export async function deleteSourceAction(sourceId: unknown): Promise<ConfirmDele
   return { done: true };
 }
 
-const NOT_A_QUESTION: SearchNotebookResult = { status: "invalid-question" };
+const NOT_A_QUESTION: AnswerQuestionResult = { status: "invalid-question" };
 
 export async function askAction(
   notebookId: unknown,
   question: unknown,
-): Promise<SearchNotebookResult> {
+): Promise<AnswerQuestionResult> {
   await protectPrivateArea();
   if (typeof notebookId !== "string" || typeof question !== "string") return NOT_A_QUESTION;
 
   const config = await sessionConfig();
-  return searchNotebook(
+  return answerQuestion(
     { notebookId, question },
     {
       llm: getLlmProvider(),
       sources: createSupabaseNotebookSources(config),
       searcher: createSupabaseSourceSearcher(config),
+      pages: createSupabasePageTextReader(config),
     },
   );
 }
