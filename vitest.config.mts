@@ -31,6 +31,9 @@ export default defineConfig({
         test: {
           name: "integration",
           include: ["src/**/*.integration.test.ts"],
+          // The files share one database. Tests that count rows (the account limit) would
+          // otherwise see accounts that other files create and delete at the same time.
+          fileParallelism: false,
         },
       },
     ],
