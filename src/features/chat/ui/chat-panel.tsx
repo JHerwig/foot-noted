@@ -4,13 +4,21 @@ import { Loader2 } from "lucide-react";
 import { useId, useState } from "react";
 import { Button } from "@/shared/ui/button";
 import { FormMessage } from "@/shared/ui/form-parts";
-import type { SearchNotebookResult } from "../application/search-notebook";
-import { NOT_REWRITTEN_NOTICE, describeSourceResult, refusalMessage } from "./search-messages";
+import type { AnswerQuestionResult } from "../application/answer-question";
+import type { SourceSearchResult } from "../application/search-notebook";
+import { AnswerCard } from "./answer-card";
+import {
+  NOT_REWRITTEN_NOTICE,
+  NO_ANSWER_MESSAGE,
+  describeSourceResult,
+  providerErrorMessage,
+  refusalMessage,
+} from "./search-messages";
 
 type ChatPanelProps = {
   // The sources get an indicator each while the question runs.
   sources: { id: string; name: string }[];
-  ask: (question: string) => Promise<SearchNotebookResult>;
+  ask: (question: string) => Promise<AnswerQuestionResult>;
 };
 
 const ASK_FAILED =
@@ -20,7 +28,7 @@ export function ChatPanel({ sources, ask }: Readonly<ChatPanelProps>) {
   const questionId = useId();
   const [question, setQuestion] = useState("");
   const [pending, setPending] = useState(false);
-  const [result, setResult] = useState<SearchNotebookResult | null>(null);
+  const [result, setResult] = useState<AnswerQuestionResult | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   async function submit(event: React.FormEvent) {
@@ -91,8 +99,14 @@ function Progress({ sources }: Readonly<{ sources: { id: string; name: string }[
   );
 }
 
-function Outcome({ result }: Readonly<{ result: SearchNotebookResult }>) {
-  if (result.status !== "ok") return <FormMessage>{refusalMessage(result.status)}</FormMessage>;
+function Outcome({ result }: Readonly<{ result: AnswerQuestionResult }>) {
+  if (
+    result.status !== "answered" &&
+    result.status !== "no-answer" &&
+    result.status !== "provider-error"
+  ) {
+    return <FormMessage>{refusalMessage(result.status)}</FormMessage>;
+  }
 
   return (
     <div className="flex flex-col gap-3">
@@ -103,9 +117,29 @@ function Outcome({ result }: Readonly<{ result: SearchNotebookResult }>) {
       {result.rewritten ? null : (
         <p className="text-muted-foreground text-xs">{NOT_REWRITTEN_NOTICE}</p>
       )}
+      {result.status === "answered" ? (
+        result.answers[0] ? (
+          <AnswerCard answer={result.answers[0]} />
+        ) : null
+      ) : null}
+      {result.status === "no-answer" ? <FormMessage>{NO_ANSWER_MESSAGE}</FormMessage> : null}
+      {result.status === "provider-error" ? (
+        <FormMessage>{providerErrorMessage(result.reason)}</FormMessage>
+      ) : null}
+      <SourceResults sources={result.sources} />
+    </div>
+  );
+}
+
+function SourceResults({ sources }: Readonly<{ sources: SourceSearchResult[] }>) {
+  return (
+    <details open className="text-sm">
+      <summary className="text-muted-foreground min-h-11 cursor-pointer py-2">
+        Durchsuchte Quellen ({sources.length})
+      </summary>
       <ul className="flex flex-col gap-2">
-        {result.sources.map((source) => (
-          <li key={source.sourceId} className="border-line bg-card rounded-lg border p-3 text-sm">
+        {sources.map((source) => (
+          <li key={source.sourceId} className="border-line bg-card rounded-lg border p-3">
             <span className="font-medium break-words">{source.sourceName}</span>
             <span className="text-muted-foreground block text-xs">
               {describeSourceResult(source)}
@@ -113,6 +147,6 @@ function Outcome({ result }: Readonly<{ result: SearchNotebookResult }>) {
           </li>
         ))}
       </ul>
-    </div>
+    </details>
   );
 }
