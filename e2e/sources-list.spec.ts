@@ -1,0 +1,133 @@
+import { expect, test } from "@playwright/test";
+import { adminClient, createTestUser, deleteCreatedUsers } from "../src/test-support/supabase";
+import { createNotebook, insertSource, openSources, signIn, visible } from "./support/sources";
+
+test.afterAll(deleteCreatedUsers);
+
+const MOBILE_TOUCH_TARGET_PX = 44;
+
+test("a notebook without sources says so", async ({ page, isMobile }) => {
+  const user = await createTestUser();
+  const notebookId = await createNotebook(user);
+  await signIn(page, user);
+  await page.goto(`/notebooks/${notebookId}`);
+  await openSources(page, isMobile);
+
+  await expect(visible(page, "Noch keine Quellen.")).toBeVisible();
+});
+
+test("a source shows its name, status, page count and date", async ({ page, isMobile }) => {
+  const user = await createTestUser();
+  const notebookId = await createNotebook(user);
+  await insertSource(user, notebookId, {
+    name: "Mietvertrag.pdf",
+    page_count: 12,
+    original_date: "2023-05-06T07:08:09Z",
+    original_date_origin: "xmp",
+  });
+  await signIn(page, user);
+  await page.goto(`/notebooks/${notebookId}`);
+  await openSources(page, isMobile);
+
+  await expect(visible(page, "Mietvertrag.pdf")).toBeVisible();
+  await expect(visible(page, "Bereit")).toBeVisible();
+  await expect(visible(page, "12 Seiten")).toBeVisible();
+  await expect(visible(page, "06.05.2023")).toBeVisible();
+});
+
+test("the date explains where it comes from, as the metadata gives it", async ({
+  page,
+  isMobile,
+}) => {
+  const user = await createTestUser();
+  const notebookId = await createNotebook(user);
+  await insertSource(user, notebookId, {
+    name: "Neu.pdf",
+    page_count: 2,
+    original_date: "2023-05-06T07:08:09Z",
+    original_date_origin: "xmp",
+  });
+  await insertSource(user, notebookId, {
+    name: "Alt.pdf",
+    page_count: 2,
+    original_date: "2001-02-03T04:05:06Z",
+    original_date_origin: "info",
+  });
+  await signIn(page, user);
+  await page.goto(`/notebooks/${notebookId}`);
+  await openSources(page, isMobile);
+
+  const xmp = page.getByRole("button", { name: "06.05.2023" }).filter({ visible: true });
+  const box = await xmp.boundingBox();
+  expect(box?.height ?? 0).toBeGreaterThanOrEqual(MOBILE_TOUCH_TARGET_PX);
+  await xmp.click();
+  await expect(page.getByRole("tooltip")).toContainText("laut XMP-Metadaten");
+  await page.keyboard.press("Escape");
+
+  await page.getByRole("button", { name: "03.02.2001" }).filter({ visible: true }).click();
+  await expect(page.getByRole("tooltip")).toContainText("älteren PDF-Dateiinformationen");
+});
+
+test("a source without a date shows none", async ({ page, isMobile }) => {
+  const user = await createTestUser();
+  const notebookId = await createNotebook(user);
+  await insertSource(user, notebookId, { name: "Ohne.pdf", page_count: 1 });
+  await signIn(page, user);
+  await page.goto(`/notebooks/${notebookId}`);
+  await openSources(page, isMobile);
+
+  await expect(visible(page, "Ohne.pdf")).toBeVisible();
+  await expect(page.getByRole("button", { name: /\d{2}\.\d{2}\.\d{4}/ })).toHaveCount(0);
+});
+
+test("a failed source names the reason and what to do", async ({ page, isMobile }) => {
+  const user = await createTestUser();
+  const notebookId = await createNotebook(user);
+  await insertSource(user, notebookId, {
+    name: "Geschuetzt.pdf",
+    status: "failed",
+    failure_reason: "encrypted",
+  });
+  await signIn(page, user);
+  await page.goto(`/notebooks/${notebookId}`);
+  await openSources(page, isMobile);
+
+  await expect(visible(page, "Fehlgeschlagen")).toBeVisible();
+  await expect(visible(page, /passwortgeschützt.*erneut hoch/)).toBeVisible();
+});
+
+test("a status change appears without reloading", async ({ page, isMobile }) => {
+  const user = await createTestUser();
+  const notebookId = await createNotebook(user);
+  const sourceId = await insertSource(user, notebookId, {
+    name: "Verarbeitung.pdf",
+    status: "processing",
+  });
+  await signIn(page, user);
+  await page.goto(`/notebooks/${notebookId}`);
+  await openSources(page, isMobile);
+  await expect(visible(page, "In Verarbeitung")).toBeVisible();
+
+  const { error } = await adminClient()
+    .from("sources")
+    .update({ status: "ready", page_count: 4 })
+    .eq("id", sourceId);
+  if (error) throw error;
+
+  await expect(visible(page, "Bereit")).toBeVisible({ timeout: 15_000 });
+  await expect(visible(page, "4 Seiten")).toBeVisible();
+});
+
+test("the sources of another user are never shown", async ({ page, isMobile }) => {
+  const owner = await createTestUser();
+  const stranger = await createTestUser();
+  const notebookId = await createNotebook(owner);
+  await insertSource(owner, notebookId, { name: "Geheim.pdf" });
+  await signIn(page, stranger);
+
+  await page.goto(`/notebooks/${notebookId}`);
+  await page.waitForLoadState("networkidle");
+  if (isMobile) await expect(page.getByRole("button", { name: /#Quellen/ })).toHaveCount(0);
+
+  await expect(page.getByText("Geheim.pdf")).toHaveCount(0);
+});
