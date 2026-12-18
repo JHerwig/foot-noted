@@ -65,7 +65,8 @@ export type Citation = {
 
 export type Answer = { text: string; citations: Citation[] };
 
-export type ProviderFailure = "rate-limited" | "timeout" | "unavailable" | "invalid-output";
+export type ProviderFailure =
+  "rate-limited" | "timeout" | "unavailable" | "invalid-output" | "invalid-key";
 
 type Searched = { understood: string; rewritten: boolean; sources: SourceSearchResult[] };
 
@@ -74,7 +75,9 @@ export type AnswerQuestionResult =
   // Nothing in the sources confirms an answer. Shown as "no matching passage found".
   | ({ status: "no-answer" } & Searched)
   | ({ status: "provider-error"; reason: ProviderFailure } & Searched)
-  | Exclude<SearchNotebookResult, { status: "ok" }>;
+  | Exclude<SearchNotebookResult, { status: "ok" }>
+  // The user has no key of their own and no access to the one of the operator.
+  | { status: "no-access" };
 
 type Passage = { sourceId: string; sourceName: string; pageNumber: number; text: string };
 
