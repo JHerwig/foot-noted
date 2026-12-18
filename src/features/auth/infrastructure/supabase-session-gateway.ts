@@ -36,7 +36,8 @@ export function createSupabaseSessionGateway(config: SupabaseSessionGatewayConfi
       return { ok: !error };
     },
     async signOut() {
-      await supabase.auth.signOut();
+      // Local scope: only this browser session ends, not the user's sessions on other devices.
+      await supabase.auth.signOut({ scope: "local" });
     },
     async getVerifiedUserId() {
       // Without a valid session the server answers with an error and no user.

@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/shared/ui/sheet";
 
 type MoreSheetProps = {
@@ -10,8 +11,16 @@ type MoreSheetProps = {
 };
 
 export function MoreSheet({ title, triggerIcon, children }: Readonly<MoreSheetProps>) {
+  const [open, setOpen] = useState(false);
+
+  // Following a link leaves the page the sheet belongs to, so the sheet must not stay open on top
+  // of the next screen. Closing on any link click keeps the sheet unaware of what it contains.
+  const closeWhenLinkIsFollowed = (event: React.MouseEvent) => {
+    if (event.target instanceof Element && event.target.closest("a[href]")) setOpen(false);
+  };
+
   return (
-    <Sheet>
+    <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger
         aria-label={title}
         className="text-muted-foreground hover:text-foreground focus-visible:ring-ring flex min-h-11 w-14 shrink-0 items-center justify-center rounded-lg outline-none focus-visible:ring-2"
@@ -22,7 +31,9 @@ export function MoreSheet({ title, triggerIcon, children }: Readonly<MoreSheetPr
         <SheetHeader>
           <SheetTitle>{title}</SheetTitle>
         </SheetHeader>
-        <div className="flex flex-col gap-1 px-4 pb-4">{children}</div>
+        <div className="flex flex-col gap-1 px-4 pb-4" onClick={closeWhenLinkIsFollowed}>
+          {children}
+        </div>
       </SheetContent>
     </Sheet>
   );
