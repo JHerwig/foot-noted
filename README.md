@@ -51,6 +51,7 @@ Sie werden beim Start und beim Build mit Zod geprüft. Fehlt eine, bricht die Ap
 | `SUPABASE_PUBLISHABLE_KEY` | Publishable Key (früher „anon“) |
 | `SUPABASE_SECRET_KEY` | Secret Key (früher „service_role“), nur serverseitig |
 | `DATABASE_URL` | Postgres-Verbindung, in der Cloud über den Transaction Pooler |
+| `ADMIN_USERNAME`, `ADMIN_PASSWORD` | Admin-Account, angelegt von `pnpm db:seed`. Geänderte Werte wirken erst nach `pnpm db:reset` |
 | `PLACEHOLDER_USER_EMAIL`, `PLACEHOLDER_USER_PASSWORD` | Bis M2: Zugangsdaten des Platzhalter-Users, als der jede Anmeldung läuft. Anlegen mit `pnpm db:seed` |
 
 ## Architekturüberblick

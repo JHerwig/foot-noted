@@ -42,6 +42,8 @@ export default defineConfig({
         "src/**/*.test.ts",
         // Type declarations contain no executable code.
         "src/**/*.d.ts",
+        // Helpers for the integration tests.
+        "src/test-support/**",
         // Hooks wrap browser APIs (MutationObserver, matchMedia, localStorage). They are verified
         // end to end with Playwright; the pure logic they use lives in separately tested modules.
         "src/**/use-*.ts",
