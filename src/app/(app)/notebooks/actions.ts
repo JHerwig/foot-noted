@@ -1,6 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { createDemoNotebook, type DemoFormState } from "@/features/demo";
 import {
   createNotebook,
   deleteNotebook,
@@ -9,6 +11,7 @@ import {
 } from "@/features/notebooks";
 import { listNotebookFiles, removeFiles } from "@/features/sources";
 import { ROUTES } from "@/shared/config/routes";
+import { getDemoDeps } from "../../_lib/demo";
 import { getNotebookRepository } from "../../_lib/notebooks";
 import { protectPrivateArea } from "../../_lib/session";
 import { getNotebookFileServices } from "../../_lib/sources";
@@ -93,4 +96,16 @@ export async function deleteNotebookAction(notebookId: string): Promise<Notebook
     case "unavailable":
       return { formError: DELETE_UNAVAILABLE_MESSAGE };
   }
+}
+
+const DEMO_UNAVAILABLE_MESSAGE =
+  "Das Demo-Notebook konnte nicht angelegt werden. Bitte versuche es noch einmal.";
+
+export async function createDemoNotebookAction(): Promise<DemoFormState> {
+  const user = await protectPrivateArea();
+  const result = await createDemoNotebook(await getDemoDeps(user.id));
+
+  if (result.status === "unavailable") return { formError: DEMO_UNAVAILABLE_MESSAGE };
+  revalidatePath(ROUTES.notebooks);
+  redirect(ROUTES.notebook(result.notebookId));
 }

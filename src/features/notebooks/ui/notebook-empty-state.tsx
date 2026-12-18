@@ -1,8 +1,5 @@
-import { DisabledButton } from "@/shared/ui/disabled-button";
-
-const DEMO_NOT_AVAILABLE = "Das Demo-Notebook kommt in einer späteren Version.";
-
-export function NotebookEmptyState() {
+// `demo` is the button that creates the demo notebook, built by the page.
+export function NotebookEmptyState({ demo }: Readonly<{ demo: React.ReactNode }>) {
   return (
     <section
       aria-labelledby="notebooks-empty-title"
@@ -15,7 +12,7 @@ export function NotebookEmptyState() {
         In einem Notebook sammelst du PDFs und stellst Fragen dazu. Jede Antwort zeigt, aus welcher
         Quelle und Seite sie stammt. Lege dein erstes Notebook an.
       </p>
-      <DisabledButton reason={DEMO_NOT_AVAILABLE}>Demo Notebook anlegen</DisabledButton>
+      {demo}
     </section>
   );
 }

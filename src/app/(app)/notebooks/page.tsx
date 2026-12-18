@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { DemoNotebookButton } from "@/features/demo";
 import {
   CreateNotebookDialog,
   listNotebooks,
@@ -9,7 +10,12 @@ import { Page } from "@/shared/layout/page";
 import { LoadError } from "@/shared/ui/load-error";
 import { getNotebookRepository } from "../../_lib/notebooks";
 import { protectPrivateArea } from "../../_lib/session";
-import { createNotebookAction, deleteNotebookAction, renameNotebookAction } from "./actions";
+import {
+  createDemoNotebookAction,
+  createNotebookAction,
+  deleteNotebookAction,
+  renameNotebookAction,
+} from "./actions";
 
 export const metadata: Metadata = { title: "Notebooks" };
 
@@ -28,7 +34,7 @@ export default async function NotebooksPage() {
   return (
     <Page title="Notebooks" actions={<CreateNotebookDialog action={createNotebookAction} />}>
       {result.notebooks.length === 0 ? (
-        <NotebookEmptyState />
+        <NotebookEmptyState demo={<DemoNotebookButton action={createDemoNotebookAction} />} />
       ) : (
         <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,16rem),22.5rem))] gap-4">
           {result.notebooks.map((notebook) => (

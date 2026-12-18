@@ -20,7 +20,7 @@ export {
   contextOf,
   retryExchange,
 } from "./application/history";
-export type { Exchange, RetryResult } from "./application/history";
+export type { Exchange, RetryResult, StoredResult } from "./application/history";
 export {
   createSupabaseHistoryReader,
   createSupabaseHistoryWriter,
