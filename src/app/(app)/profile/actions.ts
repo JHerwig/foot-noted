@@ -1,9 +1,12 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { changePassword, deleteAccount, updateEmail, type ProfileFormState } from "@/features/auth";
+import { removeApiKey, saveApiKey, type ApiKeyFormState } from "@/features/keys";
 import { ROUTES } from "@/shared/config/routes";
 import { getAccountRemovalGateway } from "../../_lib/accounts";
+import { getKeyDeps } from "../../_lib/keys";
 import {
   getCredentialGateway,
   getPasswordAuthenticator,
@@ -86,4 +89,36 @@ export async function deleteAccountAction(): Promise<{ formError?: string }> {
     case "unavailable":
       return { formError: UNAVAILABLE_MESSAGE };
   }
+}
+
+const KEY_MESSAGES = {
+  invalid: "Das ist kein gültiger Claude-API-Key. Er beginnt mit „sk-ant-“.",
+  "not-configured": "Das Speichern von Keys ist auf diesem Server nicht eingerichtet.",
+  unavailable: "Der Key konnte gerade nicht gespeichert werden. Bitte versuche es noch einmal.",
+} as const;
+const KEY_REMOVE_FAILED =
+  "Der Key konnte gerade nicht gelöscht werden. Bitte versuche es noch einmal.";
+
+export async function saveClaudeKeyAction(
+  _previous: ApiKeyFormState,
+  formData: FormData,
+): Promise<ApiKeyFormState> {
+  const user = await protectPrivateArea();
+  const input = formData.get("apiKey");
+  if (typeof input !== "string") return { error: KEY_MESSAGES.invalid };
+
+  const result = await saveApiKey(user.id, "claude", input, getKeyDeps());
+  if (result.status !== "saved") return { error: KEY_MESSAGES[result.status] };
+
+  revalidatePath(ROUTES.profile);
+  return { notice: "Key gespeichert.", saved: Date.now() };
+}
+
+export async function removeClaudeKeyAction(): Promise<ApiKeyFormState> {
+  const user = await protectPrivateArea();
+  const result = await removeApiKey(user.id, "claude", getKeyDeps());
+  if (result.status === "unavailable") return { error: KEY_REMOVE_FAILED };
+
+  revalidatePath(ROUTES.profile);
+  return { notice: "Key gelöscht." };
 }
