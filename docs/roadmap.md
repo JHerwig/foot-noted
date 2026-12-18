@@ -53,7 +53,7 @@ Die Oberfläche steht als klickbares, deploytes Gerüst analog zum Mockup (siehe
 - [x] Seitennavigation zwischen den Screens aus dem Mockup, Desktop und Mobil
 - [x] Dark und Light Theme, Default ist die Systemeinstellung
 - [ ] Responsive Design ab 360 px
-- [ ] Datenbankanbindung, lokal und im Preview
+- [x] Datenbankanbindung, lokal und im Preview
 - [ ] E2E-Test: Login, Navigation, Theme und Logout, Desktop und Mobil
 
 ## Feature-Meilensteine
