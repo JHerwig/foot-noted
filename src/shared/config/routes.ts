@@ -1,4 +1,5 @@
 export const ROUTES = {
+  register: "/register",
   login: "/login",
   notebooks: "/notebooks",
   notebook: (id: string) => `/notebooks/${encodeURIComponent(id)}`,

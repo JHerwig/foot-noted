@@ -19,6 +19,7 @@ env:
   # Credentials of the throwaway placeholder user in the per-run local Supabase. Not secret.
   PLACEHOLDER_USER_EMAIL: ci-placeholder@example.com
   PLACEHOLDER_USER_PASSWORD: ci-placeholder-password-123
+  MAX_ACCOUNTS: 100
   ADMIN_USERNAME: ci-admin
   ADMIN_PASSWORD: ci-admin-password-123
 
