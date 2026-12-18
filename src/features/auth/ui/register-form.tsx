@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useActionState } from "react";
 import { ROUTES } from "@/shared/config/routes";
 import { Button } from "@/shared/ui/button";
+import { ButtonLink } from "@/shared/ui/button-link";
 import { AuthCard, Field, FormMessage } from "./auth-form-parts";
 import type { AuthFormState } from "./auth-form-state";
 
@@ -39,9 +39,9 @@ export function RegisterForm({ action }: Readonly<RegisterFormProps>) {
         <Button type="submit" disabled={isPending}>
           {isPending ? "Registrieren …" : "Registrieren"}
         </Button>
-        <Button variant="ghost" render={<Link href={ROUTES.login} />}>
+        <ButtonLink variant="ghost" href={ROUTES.login}>
           Zurück zur Anmeldung
-        </Button>
+        </ButtonLink>
       </form>
     </AuthCard>
   );
