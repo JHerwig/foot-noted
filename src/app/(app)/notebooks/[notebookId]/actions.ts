@@ -2,6 +2,12 @@
 
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
+import {
+  searchNotebook,
+  createSupabaseNotebookSources,
+  createSupabaseSourceSearcher,
+  type SearchNotebookResult,
+} from "@/features/chat";
 import { z } from "zod";
 import {
   completeMessage,
@@ -15,7 +21,8 @@ import {
 import type { ConfirmDeleteState } from "@/shared/ui/confirm-delete-dialog";
 import { ROUTES } from "@/shared/config/routes";
 import { getMaxFileMb, getProcessingContext, getUploadContext } from "../../../_lib/sources";
-import { protectPrivateArea } from "../../../_lib/session";
+import { getLlmProvider } from "../../../_lib/llm";
+import { protectPrivateArea, sessionConfig } from "../../../_lib/session";
 
 const INVALID_REQUEST = "Die Anfrage war ungültig. Bitte versuche es erneut.";
 
@@ -66,4 +73,24 @@ export async function deleteSourceAction(sourceId: unknown): Promise<ConfirmDele
   if (result.status === "unavailable") return { formError: DELETE_FAILED };
   revalidatePath(ROUTES.notebooks, "layout");
   return { done: true };
+}
+
+const NOT_A_QUESTION: SearchNotebookResult = { status: "invalid-question" };
+
+export async function askAction(
+  notebookId: unknown,
+  question: unknown,
+): Promise<SearchNotebookResult> {
+  await protectPrivateArea();
+  if (typeof notebookId !== "string" || typeof question !== "string") return NOT_A_QUESTION;
+
+  const config = await sessionConfig();
+  return searchNotebook(
+    { notebookId, question },
+    {
+      llm: getLlmProvider(),
+      sources: createSupabaseNotebookSources(config),
+      searcher: createSupabaseSourceSearcher(config),
+    },
+  );
 }
