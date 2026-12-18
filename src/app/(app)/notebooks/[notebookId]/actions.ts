@@ -11,10 +11,13 @@ import {
   forDisplay,
   isStorable,
   loadHistory,
+  retryExchange,
+  type RetryResult,
   createSupabaseNotebookSources,
   createSupabasePageTextReader,
   createSupabaseSourceSearcher,
   type AnswerQuestionResult,
+  type AskOutcome,
 } from "@/features/chat";
 import { z } from "zod";
 import {
@@ -88,14 +91,26 @@ const NOT_A_QUESTION: AnswerQuestionResult = { status: "invalid-question" };
 const CLEAR_FAILED =
   "Der Verlauf konnte nicht gelöscht werden. Bitte versuche es in einem Moment erneut.";
 
-export async function askAction(
-  notebookId: unknown,
-  question: unknown,
-): Promise<AnswerQuestionResult> {
-  const user = await protectPrivateArea();
-  if (typeof notebookId !== "string" || typeof question !== "string") return NOT_A_QUESTION;
-
+async function answerDependencies() {
   const config = await sessionConfig();
+  return {
+    config,
+    deps: {
+      llm: getLlmProvider(),
+      sources: createSupabaseNotebookSources(config),
+      searcher: createSupabaseSourceSearcher(config),
+      pages: createSupabasePageTextReader(config),
+    },
+  };
+}
+
+export async function askAction(notebookId: unknown, question: unknown): Promise<AskOutcome> {
+  const user = await protectPrivateArea();
+  if (typeof notebookId !== "string" || typeof question !== "string") {
+    return { result: NOT_A_QUESTION, exchangeId: null };
+  }
+
+  const { config, deps } = await answerDependencies();
   const history = await loadHistory(notebookId, { history: createSupabaseHistoryReader(config) });
   const result = await answerQuestion(
     {
@@ -103,26 +118,44 @@ export async function askAction(
       question,
       history: history.status === "ok" ? contextOf(history.exchanges) : [],
     },
-    {
-      llm: getLlmProvider(),
-      sources: createSupabaseNotebookSources(config),
-      searcher: createSupabaseSourceSearcher(config),
-      pages: createSupabasePageTextReader(config),
-    },
+    deps,
   );
-  if (!isStorable(result)) return result;
+  if (!isStorable(result)) return { result, exchangeId: null };
 
   try {
-    await createSupabaseHistoryWriter(getAdminClient()).append(
+    const exchangeId = await createSupabaseHistoryWriter(getAdminClient()).append(
       notebookId,
       user.id,
       question.trim(),
       result,
     );
+    return { result: forDisplay(result), exchangeId };
   } catch {
     // The answer is still shown; it is only missing from the history after a reload.
+    return { result: forDisplay(result), exchangeId: null };
   }
-  return forDisplay(result);
+}
+
+export async function retryAction(notebookId: unknown, exchangeId: unknown): Promise<RetryResult> {
+  const user = await protectPrivateArea();
+  if (typeof notebookId !== "string" || typeof exchangeId !== "string") {
+    return { status: "not-found" };
+  }
+
+  const { config, deps } = await answerDependencies();
+  const reader = createSupabaseHistoryReader(config);
+  const writer = createSupabaseHistoryWriter(getAdminClient());
+  const outcome = await retryExchange(
+    { notebookId, exchangeId, ownerId: user.id },
+    {
+      history: { list: (id) => reader.list(id), replace: (...args) => writer.replace(...args) },
+      answer: (question, context) =>
+        answerQuestion({ notebookId, question, history: context }, deps),
+    },
+  );
+  return outcome.status === "retried" && isStorable(outcome.result)
+    ? { status: "retried", result: forDisplay(outcome.result) }
+    : outcome;
 }
 
 export async function clearHistoryAction(notebookId: unknown): Promise<ConfirmDeleteState> {

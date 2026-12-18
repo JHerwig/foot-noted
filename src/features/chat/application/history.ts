@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { AnswerQuestionResult } from "./answer-question";
+import type { QuestionContext } from "./rewrite-question";
 import type { SourceSearchResult } from "./search-notebook";
 
 // How many earlier questions a follow-up gets as context.
@@ -85,7 +86,7 @@ export type HistoryReader = {
   list(notebookId: string): Promise<Exchange[]>;
 };
 
-// Implemented by the infrastructure layer with elevated rights. Both only touch the notebook of
+// Implemented by the infrastructure layer with elevated rights. All only touch the notebook of
 // `ownerId`. Throw on failure.
 export type HistoryWriter = {
   append(
@@ -93,8 +94,15 @@ export type HistoryWriter = {
     ownerId: string,
     question: string,
     result: StoredResult,
-  ): Promise<void>;
+  ): Promise<string>;
   clear(notebookId: string, ownerId: string): Promise<void>;
+  // Swaps the outcome of an earlier question, e.g. after a retry.
+  replace(
+    exchangeId: string,
+    notebookId: string,
+    ownerId: string,
+    result: StoredResult,
+  ): Promise<void>;
 };
 
 const idSchema = z.uuid();
@@ -133,5 +141,42 @@ export async function clearHistory(
     return "cleared";
   } catch {
     return "unavailable";
+  }
+}
+
+// What the browser gets for a new question. Without an id the outcome could not be kept, so it
+// is shown once and cannot be retried.
+export type AskOutcome = { result: AnswerQuestionResult; exchangeId: string | null };
+
+export type RetryResult =
+  | { status: "retried"; result: AnswerQuestionResult }
+  | { status: "not-found" }
+  | { status: "unavailable" };
+
+// Asks an earlier question again, with the questions before it as context, and swaps the stored
+// outcome if the new one belongs in a history. Whatever failed before gets another chance, and
+// the contradiction check runs again on the full result.
+export async function retryExchange(
+  input: { notebookId: string; exchangeId: string; ownerId: string },
+  deps: {
+    history: HistoryReader & Pick<HistoryWriter, "replace">;
+    answer: (question: string, context: QuestionContext[]) => Promise<AnswerQuestionResult>;
+  },
+): Promise<RetryResult> {
+  if (!idSchema.safeParse(input.notebookId).success) return { status: "not-found" };
+
+  try {
+    const exchanges = await deps.history.list(input.notebookId);
+    const index = exchanges.findIndex((exchange) => exchange.id === input.exchangeId);
+    const exchange = exchanges[index];
+    if (!exchange) return { status: "not-found" };
+
+    const result = await deps.answer(exchange.question, contextOf(exchanges.slice(0, index)));
+    if (isStorable(result)) {
+      await deps.history.replace(exchange.id, input.notebookId, input.ownerId, result);
+    }
+    return { status: "retried", result };
+  } catch {
+    return { status: "unavailable" };
   }
 }

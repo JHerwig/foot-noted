@@ -14,6 +14,7 @@ import {
   clearHistoryAction,
   completeUploadAction,
   deleteSourceAction,
+  retryAction,
   startUploadAction,
 } from "./actions";
 
@@ -67,6 +68,7 @@ export default async function NotebookPage({
           }))}
           ask={askAction.bind(null, notebookId)}
           clear={clearHistoryAction.bind(null, notebookId)}
+          retry={retryAction.bind(null, notebookId)}
         />
       }
       sources={

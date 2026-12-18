@@ -1,4 +1,5 @@
 import { Loader2 } from "lucide-react";
+import { Button } from "@/shared/ui/button";
 import { FormMessage } from "@/shared/ui/form-parts";
 import type { Answer, AnswerQuestionResult } from "../application/answer-question";
 import type { SourceSearchResult } from "../application/search-notebook";
@@ -30,11 +31,19 @@ export function Progress({ sources }: Readonly<{ sources: SourceRef[] }>) {
 
 type OutcomeProps = {
   result: AnswerQuestionResult;
+  // Asks the question again. Without it, nothing offers a retry (e.g. for a one-time message).
+  onRetry?: () => void;
+  retrying?: boolean;
   // Sources that are gone: their citations stay, struck through.
   deletedSourceIds: ReadonlySet<string>;
 };
 
-export function Outcome({ result, deletedSourceIds }: Readonly<OutcomeProps>) {
+export function Outcome({
+  result,
+  deletedSourceIds,
+  onRetry,
+  retrying = false,
+}: Readonly<OutcomeProps>) {
   if (
     result.status !== "answered" &&
     result.status !== "no-answer" &&
@@ -59,7 +68,10 @@ export function Outcome({ result, deletedSourceIds }: Readonly<OutcomeProps>) {
       {result.status === "provider-error" ? (
         <FormMessage>{providerErrorMessage(result.reason)}</FormMessage>
       ) : null}
-      <SourceResults sources={result.sources} />
+      {result.status === "provider-error" && onRetry ? (
+        <RetryButton onRetry={onRetry} retrying={retrying} label="Erneut versuchen" />
+      ) : null}
+      <SourceResults sources={result.sources} onRetry={onRetry} retrying={retrying} />
     </div>
   );
 }
@@ -77,7 +89,21 @@ function Answers({
   );
 }
 
-function SourceResults({ sources }: Readonly<{ sources: SourceSearchResult[] }>) {
+type SourceResultsProps = {
+  sources: SourceSearchResult[];
+  onRetry?: () => void;
+  retrying: boolean;
+};
+
+// Whether another try can help: a search that failed, or a source that was still being
+// processed. A source whose processing failed needs a new upload instead.
+function canRetry(source: SourceSearchResult): boolean {
+  return (
+    source.status === "failed" || (source.status === "not-ready" && source.reason === "processing")
+  );
+}
+
+function SourceResults({ sources, onRetry, retrying }: Readonly<SourceResultsProps>) {
   return (
     <details open className="text-sm">
       <summary className="text-muted-foreground min-h-11 cursor-pointer py-2">
@@ -90,9 +116,36 @@ function SourceResults({ sources }: Readonly<{ sources: SourceSearchResult[] }>)
             <span className="text-muted-foreground block text-xs">
               {describeSourceResult(source)}
             </span>
+            {onRetry && canRetry(source) ? (
+              <RetryButton
+                onRetry={onRetry}
+                retrying={retrying}
+                label={`${source.sourceName} erneut versuchen`}
+              />
+            ) : null}
           </li>
         ))}
       </ul>
     </details>
+  );
+}
+
+function RetryButton({
+  onRetry,
+  retrying,
+  label,
+}: Readonly<{ onRetry: () => void; retrying: boolean; label: string }>) {
+  return (
+    <Button
+      type="button"
+      variant="outline"
+      size="sm"
+      className="mt-2 min-h-11"
+      aria-label={label}
+      disabled={retrying}
+      onClick={onRetry}
+    >
+      {retrying ? "Wird erneut versucht …" : "Erneut versuchen"}
+    </Button>
   );
 }
