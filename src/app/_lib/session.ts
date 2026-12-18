@@ -35,14 +35,24 @@ export async function getSessionGateway(): Promise<SessionGateway> {
   });
 }
 
-// Authorization happens here, on the server, for every protected page. The proxy is no boundary.
-export async function requireUserId(): Promise<string> {
+/**
+ * Protects the private area: allows signed-in users only.
+ *
+ * Redirects to the login when there is no valid session, otherwise returns the user id.
+ * Authorization happens here, on the server, for every protected page. The proxy is no boundary.
+ */
+export async function protectPrivateArea(): Promise<string> {
   const userId = await getCurrentUserId({ gateway: await getSessionGateway() });
   if (!userId) redirect(ROUTES.login);
   return userId;
 }
 
-export async function redirectIfSignedIn(): Promise<void> {
+/**
+ * Keeps signed-in users off the login page. This is a convenience redirect, not a security boundary.
+ *
+ * Redirects to the notebook overview when a valid session exists, otherwise returns.
+ */
+export async function redirectSignedInUser(): Promise<void> {
   const userId = await getCurrentUserId({ gateway: await getSessionGateway() });
   if (userId) redirect(ROUTES.notebooks);
 }
