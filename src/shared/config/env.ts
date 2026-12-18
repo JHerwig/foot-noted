@@ -32,6 +32,20 @@ const rateLimitEnvSchema = z.object({
   RATE_LIMIT_SCALE: z.coerce.number().int().min(1).default(1),
 });
 
+const DEFAULT_MAX_FILE_MB = 20;
+const DEFAULT_MAX_PAGES = 300;
+const DEFAULT_MAX_SOURCES_PER_NOTEBOOK = 20;
+
+const positiveInt = (fallback: number) => z.coerce.number().int().min(1).default(fallback);
+
+// Limits for uploaded PDFs (docs/features.md, F3). The bucket enforces its own ceiling on the
+// file size, so a value above it needs a migration as well.
+const uploadLimitsEnvSchema = z.object({
+  MAX_FILE_MB: positiveInt(DEFAULT_MAX_FILE_MB),
+  MAX_PAGES: positiveInt(DEFAULT_MAX_PAGES),
+  MAX_SOURCES_PER_NOTEBOOK: positiveInt(DEFAULT_MAX_SOURCES_PER_NOTEBOOK),
+});
+
 // Only NEXT_PUBLIC_* variables belong here. None are needed so far.
 const clientEnvSchema = z.object({});
 
@@ -39,6 +53,7 @@ export type ServerEnv = z.infer<typeof serverEnvSchema>;
 export type ClientEnv = z.infer<typeof clientEnvSchema>;
 export type RegistrationEnv = z.infer<typeof registrationEnvSchema>;
 export type RateLimitEnv = z.infer<typeof rateLimitEnvSchema>;
+export type UploadLimitsEnv = z.infer<typeof uploadLimitsEnvSchema>;
 export type PlaceholderUserEnv = z.infer<typeof placeholderUserEnvSchema>;
 
 type RawEnv = Readonly<Record<string, string | undefined>>;
@@ -82,10 +97,20 @@ export function parseRateLimitEnv(raw: RawEnv): RateLimitEnv {
   return parse(rateLimitEnvSchema, { RATE_LIMIT_SCALE: raw.RATE_LIMIT_SCALE || undefined });
 }
 
+export function parseUploadLimitsEnv(raw: RawEnv): UploadLimitsEnv {
+  // Empty values (`MAX_PAGES=` in .env) mean "use the default".
+  return parse(uploadLimitsEnvSchema, {
+    MAX_FILE_MB: raw.MAX_FILE_MB || undefined,
+    MAX_PAGES: raw.MAX_PAGES || undefined,
+    MAX_SOURCES_PER_NOTEBOOK: raw.MAX_SOURCES_PER_NOTEBOOK || undefined,
+  });
+}
+
 export function validateProcessEnv(): void {
   parseServerEnv(process.env);
   parseClientEnv(process.env);
   parsePlaceholderUserEnv(process.env);
   parseRegistrationEnv(process.env);
   parseRateLimitEnv(process.env);
+  parseUploadLimitsEnv(process.env);
 }

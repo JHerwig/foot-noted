@@ -6,23 +6,18 @@ import { Button } from "@/shared/ui/button";
 import { ButtonLink } from "@/shared/ui/button-link";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/shared/ui/sheet";
 
-const SOURCE_COUNT = 0;
+type NotebookWorkspaceProps = {
+  name: string;
+  sourceCount: number;
+  // The sources panel is built on the server and shown in the column and in the mobile sheet.
+  sources: React.ReactNode;
+};
 
-function SourcesPanel() {
-  return (
-    <div className="flex flex-col gap-3">
-      <p className="text-muted-foreground text-sm">Noch keine Quellen.</p>
-      <Button variant="outline" disabled>
-        + PDF hochladen
-      </Button>
-      <Button variant="outline" disabled>
-        + URL hinzufügen
-      </Button>
-    </div>
-  );
-}
-
-export function NotebookWorkspace({ name }: Readonly<{ name: string }>) {
+export function NotebookWorkspace({
+  name,
+  sourceCount,
+  sources,
+}: Readonly<NotebookWorkspaceProps>) {
   return (
     <div className="grid h-full grid-cols-1 md:grid-cols-[260px_minmax(0,1fr)_minmax(0,1fr)]">
       <aside
@@ -30,7 +25,7 @@ export function NotebookWorkspace({ name }: Readonly<{ name: string }>) {
         className="border-line bg-card hidden flex-col gap-3 overflow-y-auto border-r p-4 md:flex"
       >
         <h2 className="text-lg">Quellen</h2>
-        <SourcesPanel />
+        {sources}
       </aside>
 
       <section aria-label="Verlauf" className="flex min-h-0 flex-col">
@@ -61,15 +56,13 @@ export function NotebookWorkspace({ name }: Readonly<{ name: string }>) {
           </p>
           <Sheet>
             <SheetTrigger render={<Button variant="outline" className="mt-4 md:hidden" />}>
-              #Quellen ({SOURCE_COUNT})
+              #Quellen ({sourceCount})
             </SheetTrigger>
             <SheetContent side="bottom" className="rounded-t-2xl">
               <SheetHeader>
                 <SheetTitle>Quellen</SheetTitle>
               </SheetHeader>
-              <div className="px-4 pb-4">
-                <SourcesPanel />
-              </div>
+              <div className="px-4 pb-4">{sources}</div>
             </SheetContent>
           </Sheet>
         </div>
