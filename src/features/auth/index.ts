@@ -1,5 +1,7 @@
-export { getCurrentUserId, login, logout } from "./application/session";
-export type { LoginResult, SessionGateway } from "./application/session";
+export { login, logout } from "./application/login-logout";
+export type { LoginResult } from "./application/login-logout";
+export { getCurrentUserId } from "./application/session";
+export type { SessionGateway } from "./application/session";
 export { createSupabaseSessionGateway } from "./infrastructure/supabase-session-gateway";
 export { isSecureRequest, sessionCookieOptions } from "./infrastructure/session-cookies";
 export { LoginForm } from "./ui/login-form";
