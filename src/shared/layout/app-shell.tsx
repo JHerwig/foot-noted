@@ -1,13 +1,20 @@
 import Link from "next/link";
+import { EllipsisVertical } from "lucide-react";
 import { ROUTES } from "@/shared/config/routes";
+import { ThemeSwitch } from "@/shared/theme/theme-switch";
+import { NavLink } from "@/shared/ui/nav-link";
+import { navItemClass } from "@/shared/ui/nav-styles";
 import { MoreSheet } from "./more-sheet";
-import { NavLink } from "./nav-link";
-import { BOTTOM_ITEMS, HEADER_ITEMS } from "./nav-items";
-import type { NavItemVariant } from "./nav-styles";
+import { BOTTOM_ITEMS, HEADER_ITEMS, USERS_ITEM } from "./nav-items";
+
+// The sheet lists its entries in full rows with a larger font than the header. `w-full` is needed
+// because the logout button sits in a form, which does not stretch its button.
+const SHEET_ITEM_CLASS = "hover:bg-accent w-full gap-3 px-2 text-base";
 
 type AppShellProps = {
   // The shell sits in shared/ and must not know the auth feature, so the page supplies logout.
-  renderLogout: (variant: NavItemVariant) => React.ReactNode;
+  // It receives the class that makes the button look like a navigation entry.
+  renderLogout: (className: string) => React.ReactNode;
   children: React.ReactNode;
 };
 
@@ -22,10 +29,12 @@ export function AppShell({ renderLogout, children }: Readonly<AppShellProps>) {
           foot-noted
         </Link>
         <nav aria-label="Hauptnavigation" className="ml-4 hidden flex-1 items-center gap-1 md:flex">
-          {HEADER_ITEMS.map((item) => (
-            <NavLink key={item.href} {...item} variant="header" />
-          ))}
-          <div className="ml-auto">{renderLogout("header")}</div>
+          <div className="flex w-fit items-center gap-1">
+            {HEADER_ITEMS.map((item) => (
+              <NavLink key={item.href} {...item} variant="horizontal" />
+            ))}
+          </div>
+          <div className="ml-auto">{renderLogout(navItemClass("horizontal"))}</div>
         </nav>
       </header>
 
@@ -35,9 +44,15 @@ export function AppShell({ renderLogout, children }: Readonly<AppShellProps>) {
         aria-label="Hauptnavigation"
         className="bg-card border-line flex items-stretch gap-1 border-t p-1 md:hidden"
       >
-        <MoreSheet logout={renderLogout("sheet")} />
+        <MoreSheet title="Mehr" triggerIcon={<EllipsisVertical aria-hidden className="size-5" />}>
+          <div className="px-2">
+            <ThemeSwitch />
+          </div>
+          <NavLink {...USERS_ITEM} variant="horizontal" className={SHEET_ITEM_CLASS} />
+          {renderLogout(navItemClass("horizontal", false, SHEET_ITEM_CLASS))}
+        </MoreSheet>
         {BOTTOM_ITEMS.map((item) => (
-          <NavLink key={item.href} {...item} variant="bottom" />
+          <NavLink key={item.href} {...item} variant="vertical" iconOnly />
         ))}
       </nav>
     </div>
