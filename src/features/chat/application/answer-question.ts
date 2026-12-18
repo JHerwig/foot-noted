@@ -66,7 +66,7 @@ export type Citation = {
 export type Answer = { text: string; citations: Citation[] };
 
 export type ProviderFailure =
-  "rate-limited" | "timeout" | "unavailable" | "invalid-output" | "invalid-key";
+  "rate-limited" | "timeout" | "unavailable" | "invalid-output" | "invalid-key" | "pool-empty";
 
 type Searched = { understood: string; rewritten: boolean; sources: SourceSearchResult[] };
 
