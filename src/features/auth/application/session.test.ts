@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { getCurrentUserId, login, logout, type SessionGateway } from "./session";
+import { login, logout } from "./login-logout";
+import { getCurrentUserId, type SessionGateway } from "./session";
 
 const placeholder = { email: "placeholder@example.test", password: "placeholder-password" };
 
