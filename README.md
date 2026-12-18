@@ -53,6 +53,7 @@ Sie werden beim Start und beim Build mit Zod geprüft. Fehlt eine, bricht die Ap
 | `DATABASE_URL` | Postgres-Verbindung, in der Cloud über den Transaction Pooler |
 | `MAX_ACCOUNTS` | Höchstzahl aller Accounts inkl. Admin und Testuser, Default 10 |
 | `MAX_FILE_MB`, `MAX_PAGES`, `MAX_SOURCES_PER_NOTEBOOK` | Limits für hochgeladene PDFs, Defaults 20 MB, 300 Seiten, 20 Quellen pro Notebook. Der Bucket erlaubt höchstens 20 MB |
+| `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`, `LLM_MODEL` | Free-Tier-KI des Betreibers (Cloudflare Workers AI). Beide Zugangswerte setzen oder keinen; ohne sie läuft die App, beantwortet aber keine Fragen. Modell-Default `@cf/openai/gpt-oss-120b` |
 | `RATE_LIMIT_SCALE` | Vervielfacht die Limits für Login und Registrierung, Default 1. Nur für Testläufe erhöhen (E2E setzt es selbst) |
 | `ADMIN_USERNAME`, `ADMIN_PASSWORD` | Admin-Account, angelegt von `pnpm db:seed`. Geänderte Werte wirken erst nach `pnpm db:reset` |
 | `PLACEHOLDER_USER_EMAIL`, `PLACEHOLDER_USER_PASSWORD` | Bis M2: Zugangsdaten des Platzhalter-Users, als der jede Anmeldung läuft. Anlegen mit `pnpm db:seed` |
