@@ -19,6 +19,13 @@ export const metadata: Metadata = { title: "Profil" };
 const PROFILE_CARD_CLASS = "min-w-[min(100%,17.5rem)] max-w-[32.5rem] flex-[1_1_17.5rem]";
 
 const NOT_AVAILABLE_YET = "Diese Funktion ist noch nicht verfügbar.";
+const PROVIDERS_PREVIEW_REASON = "Vorschau: Mehrere KI-Provider sind noch nicht verfügbar.";
+const PROVIDER_PLANS = [
+  "Beliebig viele KI-Provider einrichten",
+  "Die Reihenfolge der Provider festlegen",
+  "Pro Provider ein Token-Kontingent einstellen",
+  "Bei erreichtem Kontingent zum nächsten Provider wechseln",
+];
 
 export default async function ProfilePage() {
   const user = await protectPrivateArea();
@@ -61,6 +68,21 @@ export default async function ProfilePage() {
           </CardContent>
         </Card>
         <Card className={PROFILE_CARD_CLASS}>
+          <CardHeader>
+            <CardTitle>KI-Provider (Vorschau)</CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-4">
+            <ul className="text-muted-foreground flex list-disc flex-col gap-1 pl-5 text-sm">
+              {PROVIDER_PLANS.map((plan) => (
+                <li key={plan}>{plan}</li>
+              ))}
+            </ul>
+            <DisabledButton reason={PROVIDERS_PREVIEW_REASON}>
+              + KI-Provider hinzufügen
+            </DisabledButton>
+          </CardContent>
+        </Card>
+        <Card>
           <CardHeader>
             <CardTitle>Konto löschen</CardTitle>
           </CardHeader>
