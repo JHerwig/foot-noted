@@ -11,3 +11,15 @@ export { createFakeLlmProvider } from "./infrastructure/fake-llm-provider";
 export { answerQuestion } from "./application/answer-question";
 export type { AnswerQuestionResult } from "./application/answer-question";
 export { createSupabasePageTextReader } from "./infrastructure/supabase-page-text";
+export {
+  clearHistory,
+  forDisplay,
+  isStorable,
+  loadHistory,
+  contextOf,
+} from "./application/history";
+export type { Exchange } from "./application/history";
+export {
+  createSupabaseHistoryReader,
+  createSupabaseHistoryWriter,
+} from "./infrastructure/supabase-chat-history";

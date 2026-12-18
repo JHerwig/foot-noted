@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Trash2 } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { ROUTES } from "@/shared/config/routes";
 import { Button } from "@/shared/ui/button";
 import { ButtonLink } from "@/shared/ui/button-link";
@@ -42,15 +42,6 @@ export function NotebookWorkspace({
             <ArrowLeft aria-hidden />
           </ButtonLink>
           <h1 className="min-w-0 flex-1 truncate text-lg">{name}</h1>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label="Verlauf löschen"
-            className="text-danger"
-            disabled
-          >
-            <Trash2 aria-hidden />
-          </Button>
         </div>
 
         <div className="border-line flex border-b p-2 md:hidden">

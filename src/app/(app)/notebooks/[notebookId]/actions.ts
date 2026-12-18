@@ -4,6 +4,13 @@ import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import {
   answerQuestion,
+  clearHistory,
+  contextOf,
+  createSupabaseHistoryReader,
+  createSupabaseHistoryWriter,
+  forDisplay,
+  isStorable,
+  loadHistory,
   createSupabaseNotebookSources,
   createSupabasePageTextReader,
   createSupabaseSourceSearcher,
@@ -23,6 +30,7 @@ import type { ConfirmDeleteState } from "@/shared/ui/confirm-delete-dialog";
 import { ROUTES } from "@/shared/config/routes";
 import { getMaxFileMb, getProcessingContext, getUploadContext } from "../../../_lib/sources";
 import { getLlmProvider } from "../../../_lib/llm";
+import { getAdminClient } from "../../../_lib/supabase-admin";
 import { protectPrivateArea, sessionConfig } from "../../../_lib/session";
 
 const INVALID_REQUEST = "Die Anfrage war ungültig. Bitte versuche es erneut.";
@@ -77,17 +85,24 @@ export async function deleteSourceAction(sourceId: unknown): Promise<ConfirmDele
 }
 
 const NOT_A_QUESTION: AnswerQuestionResult = { status: "invalid-question" };
+const CLEAR_FAILED =
+  "Der Verlauf konnte nicht gelöscht werden. Bitte versuche es in einem Moment erneut.";
 
 export async function askAction(
   notebookId: unknown,
   question: unknown,
 ): Promise<AnswerQuestionResult> {
-  await protectPrivateArea();
+  const user = await protectPrivateArea();
   if (typeof notebookId !== "string" || typeof question !== "string") return NOT_A_QUESTION;
 
   const config = await sessionConfig();
-  return answerQuestion(
-    { notebookId, question },
+  const history = await loadHistory(notebookId, { history: createSupabaseHistoryReader(config) });
+  const result = await answerQuestion(
+    {
+      notebookId,
+      question,
+      history: history.status === "ok" ? contextOf(history.exchanges) : [],
+    },
     {
       llm: getLlmProvider(),
       sources: createSupabaseNotebookSources(config),
@@ -95,4 +110,27 @@ export async function askAction(
       pages: createSupabasePageTextReader(config),
     },
   );
+  if (!isStorable(result)) return result;
+
+  try {
+    await createSupabaseHistoryWriter(getAdminClient()).append(
+      notebookId,
+      user.id,
+      question.trim(),
+      result,
+    );
+  } catch {
+    // The answer is still shown; it is only missing from the history after a reload.
+  }
+  return forDisplay(result);
+}
+
+export async function clearHistoryAction(notebookId: unknown): Promise<ConfirmDeleteState> {
+  const user = await protectPrivateArea();
+  if (typeof notebookId !== "string") return { formError: INVALID_REQUEST };
+
+  const outcome = await clearHistory(notebookId, user.id, {
+    history: createSupabaseHistoryWriter(getAdminClient()),
+  });
+  return outcome === "cleared" ? { done: true } : { formError: CLEAR_FAILED };
 }

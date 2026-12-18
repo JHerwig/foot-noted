@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { buildSearchQuery, termsFromQuestion } from "../domain/search-query";
 import type { LlmProvider } from "./llm-provider";
-import { rewriteQuestion } from "./rewrite-question";
+import { rewriteQuestion, type QuestionContext } from "./rewrite-question";
 
 export const MAX_QUESTION_LENGTH = 1000;
 export const HITS_PER_SOURCE = 5;
@@ -62,7 +62,7 @@ async function searchOne(
 // Looks into every source of the notebook on its own, so that each one is represented and one
 // failing source does not hide the others. The sources of other users are never listed.
 export async function searchNotebook(
-  input: { notebookId: string; question: string },
+  input: { notebookId: string; question: string; history?: QuestionContext[] },
   deps: { llm: LlmProvider; sources: NotebookSourceLister; searcher: SourceSearcher },
 ): Promise<SearchNotebookResult> {
   const question = input.question.trim();
@@ -79,7 +79,7 @@ export async function searchNotebook(
   }
   if (sources.length === 0) return { status: "no-sources" };
 
-  const rewritten = await rewriteQuestion(question, { llm: deps.llm });
+  const rewritten = await rewriteQuestion(question, { llm: deps.llm }, input.history);
   if (rewritten.status === "not-configured") return { status: "not-configured" };
 
   const query = buildSearchQuery(rewritten.terms) || buildSearchQuery(termsFromQuestion(question));
