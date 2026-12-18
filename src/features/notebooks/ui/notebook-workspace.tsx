@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { ArrowLeft, Trash2 } from "lucide-react";
 import { ROUTES } from "@/shared/config/routes";
 import { Button } from "@/shared/ui/button";
+import { ButtonLink } from "@/shared/ui/button-link";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/shared/ui/sheet";
 
 const SOURCE_COUNT = 0;
@@ -35,14 +35,14 @@ export function NotebookWorkspace({ name }: Readonly<{ name: string }>) {
 
       <section aria-label="Verlauf" className="flex min-h-0 flex-col">
         <div className="border-line flex items-center gap-2 border-b p-2">
-          <Button
+          <ButtonLink
+            href={ROUTES.notebooks}
             variant="ghost"
             size="icon"
             aria-label="Zurück zu den Notebooks"
-            render={<Link href={ROUTES.notebooks} />}
           >
             <ArrowLeft aria-hidden />
-          </Button>
+          </ButtonLink>
           <h1 className="min-w-0 flex-1 truncate text-lg">{name}</h1>
           <Button
             variant="ghost"

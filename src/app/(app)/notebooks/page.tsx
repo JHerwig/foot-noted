@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { ArrowRight, Plus } from "lucide-react";
 import { ROUTES } from "@/shared/config/routes";
 import { Page } from "@/shared/layout/page";
 import { Button } from "@/shared/ui/button";
+import { ButtonLink } from "@/shared/ui/button-link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 
 export const metadata: Metadata = { title: "Notebooks" };
@@ -25,14 +25,14 @@ export default function NotebooksPage() {
           </CardHeader>
           <CardContent className="flex items-center justify-between gap-2">
             <p className="text-muted-foreground text-sm">0 Quellen · 0 Fragen</p>
-            <Button
+            <ButtonLink
+              href={ROUTES.notebook("beispiel")}
               variant="outline"
               size="icon"
               aria-label="Beispiel-Notebook öffnen"
-              render={<Link href={ROUTES.notebook("beispiel")} />}
             >
               <ArrowRight aria-hidden />
-            </Button>
+            </ButtonLink>
           </CardContent>
         </Card>
       </div>
