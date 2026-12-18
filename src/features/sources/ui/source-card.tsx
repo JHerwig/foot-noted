@@ -1,15 +1,25 @@
+import type { ConfirmDeleteState } from "@/shared/ui/confirm-delete-dialog";
 import type { SourceSummary } from "../application/list-sources";
+import { DeleteSourceDialog } from "./delete-source-dialog";
 import { dateDisplay, failureMessage, formatPageCount } from "./source-display";
 import { SourceDate } from "./source-date";
 import { statusLabel } from "./source-status";
 
-export function SourceCard({ source }: Readonly<{ source: SourceSummary }>) {
+type SourceCardProps = {
+  source: SourceSummary;
+  remove: (sourceId: string) => Promise<ConfirmDeleteState>;
+};
+
+export function SourceCard({ source, remove }: Readonly<SourceCardProps>) {
   const pages = formatPageCount(source.pageCount);
   const date = dateDisplay(source);
 
   return (
     <li className="border-line bg-card flex flex-col gap-1 rounded-lg border p-3">
-      <span className="font-medium break-words">{source.name}</span>
+      <div className="flex items-start justify-between gap-2">
+        <span className="font-medium break-words">{source.name}</span>
+        <DeleteSourceDialog sourceId={source.id} name={source.name} remove={remove} />
+      </div>
       <span className="text-muted-foreground flex flex-wrap items-center gap-x-3 text-xs">
         <span>{statusLabel(source.status)}</span>
         {pages ? <span>{pages}</span> : null}

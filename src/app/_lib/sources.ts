@@ -2,7 +2,9 @@ import "server-only";
 import { join } from "node:path";
 import {
   createPdfExtractor,
+  createSupabaseFileRemover,
   createSupabaseIndexStore,
+  createSupabaseNotebookFiles,
   createSupabaseProcessingStore,
   createSupabaseSourceDownloader,
   createSupabaseSourceReader,
@@ -58,5 +60,13 @@ export function getProcessingContext(ownerId: string) {
       timeoutMs: EXTRACT_TIMEOUT_MS,
       maxRssBytes: EXTRACT_MAX_RSS_BYTES,
     }),
+  };
+}
+
+export function getNotebookFileServices() {
+  const admin = getAdminClient();
+  return {
+    lister: createSupabaseNotebookFiles(admin),
+    remover: createSupabaseFileRemover(admin),
   };
 }

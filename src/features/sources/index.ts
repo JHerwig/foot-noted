@@ -18,3 +18,9 @@ export { searchSources } from "./application/search-sources";
 export type { SearchHit } from "./application/search-sources";
 export { createSupabaseIndexStore } from "./infrastructure/supabase-index-store";
 export { createSupabaseChunkSearch } from "./infrastructure/supabase-chunk-search";
+export { deleteSource } from "./application/delete-source";
+export { listNotebookFiles, removeFiles } from "./application/notebook-files";
+export {
+  createSupabaseFileRemover,
+  createSupabaseNotebookFiles,
+} from "./infrastructure/supabase-notebook-files";
