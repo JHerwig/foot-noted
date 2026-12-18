@@ -4,6 +4,7 @@ import {
   createCloudflareLlmProvider,
   createFakeLlmProvider,
   createGroqLlmProvider,
+  createSupabaseAgentPreference,
   createSupabaseTokenPool,
   providerFor,
   unconfiguredLlmProvider,
@@ -68,7 +69,13 @@ export async function getLlmProviderFor(user: {
       .catch(() => false));
 
   return providerFor(
-    { personalKey: await resolveApiKey(user.id, "claude", getKeyDeps()), operatorAllowed },
+    {
+      personalKey: await resolveApiKey(user.id, "claude", getKeyDeps()),
+      operatorAllowed,
+      preferred: await createSupabaseAgentPreference(getAdminClient())
+        .get(user.id)
+        .catch(() => null),
+    },
     { personal: (apiKey) => createClaudeLlmProvider({ apiKey }), operator: sharedFreeTier },
   );
 }

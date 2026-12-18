@@ -38,3 +38,7 @@ export {
 } from "./application/token-pool";
 export type { PoolStatus, TokenPool } from "./application/token-pool";
 export { createSupabaseTokenPool } from "./infrastructure/supabase-token-pool";
+export { AgentPicker } from "./ui/agent-picker";
+export { activeAgent, agentOptions, isAgentId } from "./application/agents";
+export type { AgentId, AgentOption } from "./application/agents";
+export { createSupabaseAgentPreference } from "./infrastructure/supabase-agent-preference";
