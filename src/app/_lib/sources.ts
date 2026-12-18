@@ -1,5 +1,9 @@
 import "server-only";
+import { join } from "node:path";
 import {
+  createPdfExtractor,
+  createSupabaseProcessingStore,
+  createSupabaseSourceDownloader,
   createSupabaseSourceReader,
   createSupabaseSourceRepository,
   createSupabaseSourceStorage,
@@ -30,4 +34,27 @@ export function getUploadContext(ownerId: string) {
 
 export async function getSourceReader() {
   return createSupabaseSourceReader(await sessionConfig());
+}
+
+const EXTRACT_WORKER_PATH = join(
+  process.cwd(),
+  "src/features/sources/infrastructure/extract-worker.ts",
+);
+const EXTRACT_TIMEOUT_MS = 30_000;
+const EXTRACT_MAX_RSS_BYTES = megabytesToBytes(512);
+
+export function getProcessingContext(ownerId: string) {
+  const admin = getAdminClient();
+  return {
+    ownerId,
+    sources: createSupabaseSourceRepository(admin),
+    files: createSupabaseSourceDownloader(admin),
+    store: createSupabaseProcessingStore(admin),
+    extractor: createPdfExtractor({
+      workerPath: EXTRACT_WORKER_PATH,
+      maxPages: getUploadLimits().MAX_PAGES,
+      timeoutMs: EXTRACT_TIMEOUT_MS,
+      maxRssBytes: EXTRACT_MAX_RSS_BYTES,
+    }),
+  };
 }
