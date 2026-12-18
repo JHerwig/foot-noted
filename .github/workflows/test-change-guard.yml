@@ -16,4 +16,7 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
-      - run: bash scripts/check-test-changes.sh "${{ github.event.pull_request.base.sha }}"
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: node scripts/check-test-changes.mts "${{ github.event.pull_request.base.sha }}"
