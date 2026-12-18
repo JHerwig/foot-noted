@@ -2,9 +2,16 @@ import Link from "next/link";
 import { ROUTES } from "@/shared/config/routes";
 import { MoreSheet } from "./more-sheet";
 import { NavLink } from "./nav-link";
-import { BOTTOM_ITEMS, HEADER_ITEMS, LOGOUT_ITEM } from "./nav-items";
+import { BOTTOM_ITEMS, HEADER_ITEMS } from "./nav-items";
+import type { NavItemVariant } from "./nav-styles";
 
-export function AppShell({ children }: Readonly<{ children: React.ReactNode }>) {
+type AppShellProps = {
+  // The shell sits in shared/ and must not know the auth feature, so the page supplies logout.
+  renderLogout: (variant: NavItemVariant) => React.ReactNode;
+  children: React.ReactNode;
+};
+
+export function AppShell({ renderLogout, children }: Readonly<AppShellProps>) {
   return (
     <div className="flex h-dvh flex-col">
       <header className="bg-card border-line flex min-h-14 items-center gap-4 border-b px-4">
@@ -18,9 +25,7 @@ export function AppShell({ children }: Readonly<{ children: React.ReactNode }>) 
           {HEADER_ITEMS.map((item) => (
             <NavLink key={item.href} {...item} variant="header" />
           ))}
-          <div className="ml-auto">
-            <NavLink {...LOGOUT_ITEM} variant="header" />
-          </div>
+          <div className="ml-auto">{renderLogout("header")}</div>
         </nav>
       </header>
 
@@ -30,7 +35,7 @@ export function AppShell({ children }: Readonly<{ children: React.ReactNode }>) 
         aria-label="Hauptnavigation"
         className="bg-card border-line flex items-stretch gap-1 border-t p-1 md:hidden"
       >
-        <MoreSheet />
+        <MoreSheet logout={renderLogout("sheet")} />
         {BOTTOM_ITEMS.map((item) => (
           <NavLink key={item.href} {...item} variant="bottom" />
         ))}

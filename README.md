@@ -19,6 +19,7 @@ pnpm exec playwright install chromium   # einmalig, für die E2E-Tests
 pnpm db:start                           # startet die lokale Supabase in Docker
 pnpm db:status                          # zeigt URL, Keys und Connection String
 cp .env.example .env.local              # Werte aus `pnpm db:status` eintragen
+pnpm db:seed                            # legt den Platzhalter-User an (bis M2)
 ```
 
 ## Start
@@ -50,6 +51,7 @@ Sie werden beim Start und beim Build mit Zod geprüft. Fehlt eine, bricht die Ap
 | `SUPABASE_PUBLISHABLE_KEY` | Publishable Key (früher „anon“) |
 | `SUPABASE_SECRET_KEY` | Secret Key (früher „service_role“), nur serverseitig |
 | `DATABASE_URL` | Postgres-Verbindung, in der Cloud über den Transaction Pooler |
+| `PLACEHOLDER_USER_EMAIL`, `PLACEHOLDER_USER_PASSWORD` | Bis M2: Zugangsdaten des Platzhalter-Users, als der jede Anmeldung läuft. Anlegen mit `pnpm db:seed` |
 
 ## Architekturüberblick
 

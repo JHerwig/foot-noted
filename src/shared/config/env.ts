@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+const PLACEHOLDER_PASSWORD_MIN_LENGTH = 12;
+
 const requiredString = z.string().trim().min(1);
 
 const serverEnvSchema = z.object({
@@ -9,11 +11,20 @@ const serverEnvSchema = z.object({
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
 });
 
+// Temporary (M1): credentials of the seeded user that every login signs in as. Removed together
+// with the placeholder login once real authentication lands (M2). Kept apart from the server
+// schema so that it can disappear without touching the permanent configuration.
+const placeholderUserEnvSchema = z.object({
+  PLACEHOLDER_USER_EMAIL: z.email(),
+  PLACEHOLDER_USER_PASSWORD: z.string().min(PLACEHOLDER_PASSWORD_MIN_LENGTH),
+});
+
 // Only NEXT_PUBLIC_* variables belong here. None are needed so far.
 const clientEnvSchema = z.object({});
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
 export type ClientEnv = z.infer<typeof clientEnvSchema>;
+export type PlaceholderUserEnv = z.infer<typeof placeholderUserEnvSchema>;
 
 type RawEnv = Readonly<Record<string, string | undefined>>;
 
@@ -43,7 +54,12 @@ export function parseClientEnv(raw: RawEnv): ClientEnv {
   return parse(clientEnvSchema, raw);
 }
 
+export function parsePlaceholderUserEnv(raw: RawEnv): PlaceholderUserEnv {
+  return parse(placeholderUserEnvSchema, raw);
+}
+
 export function validateProcessEnv(): void {
   parseServerEnv(process.env);
   parseClientEnv(process.env);
+  parsePlaceholderUserEnv(process.env);
 }

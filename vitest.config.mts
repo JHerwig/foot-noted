@@ -1,5 +1,10 @@
+import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
+
+// Locally the integration tests read their connection settings from .env.local, in CI they come
+// from the job environment. Existing variables are not overridden.
+if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 
 const FULL_COVERAGE = { lines: 100, branches: 100, functions: 100, statements: 100 };
 
@@ -40,6 +45,9 @@ export default defineConfig({
         // Hooks wrap browser APIs (MutationObserver, matchMedia, localStorage). They are verified
         // end to end with Playwright; the pure logic they use lives in separately tested modules.
         "src/**/use-*.ts",
+        // Next.js delivery code (routes, actions, proxy) is covered by the integration and E2E tests.
+        "src/app/**",
+        "src/proxy.ts",
         // React components (.tsx) are not included at all: rendering and interaction are
         // verified end to end with Playwright. Logic worth unit testing lives in .ts files.
       ],

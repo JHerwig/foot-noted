@@ -11,6 +11,8 @@ Nichts wird ohne Rücksprache gebaut. Das gilt für alles: Features, Refactoring
 **Setup-Phase:** Bis zum Beginn von M0 brauchen Regeln, Doku, ADRs und Planung weder Issue noch Refinement. Ab M0 gelten alle Regeln ohne Ausnahme.
 
 1. **Issue.** Nichts geschieht ohne GitHub Issue. Existiert keines, wird es zuerst angelegt. Das gilt auch für Bugfixes, Refactorings, Doku und triviale Änderungen.
+   - **Nebenbefund im Review:** Fällt im Review ein Befund auf, der nicht zum bearbeiteten Issue gehört, wird dafür ein eigenes Issue angelegt und nicht im laufenden Branch behoben.
+   - **Befund zum Issue:** Gehört der Befund zum bearbeiteten Issue, wird ein Issue-Kommentar ergänzt und der Befund direkt bearbeitet. Der Commit erfolgt erst nach Freigabe durch den User.
 2. **Refinement.** Jedes Issue durchläuft vor Bearbeitung den Skill `issue-refine`. Umgesetzt wird nur, was danach `ready` ist.
 3. **Verstehen.** Anforderung und betroffenen Code lesen. Bei Unklarheiten fragen statt raten.
 4. **Planen.** Alles, was mehr als eine triviale Änderung ist, bekommt vorab einen Plan unter `.claude/plans/`.
@@ -145,4 +147,4 @@ Alle Befehle laufen mit pnpm. Eine laufende Docker-Runtime ist für `db:*`, `tes
 | Test (Unit und Integration) | `pnpm test`, einzeln `pnpm test:unit`, `pnpm test:integration` |
 | Coverage | `pnpm test:coverage` |
 | E2E | `pnpm test:e2e` |
-| Lokale Datenbank | `pnpm db:start`, `db:stop`, `db:reset`, `db:status`, `db:new <name>` |
+| Lokale Datenbank | `pnpm db:start`, `db:stop`, `db:reset`, `db:status`, `db:seed`, `db:new <name>` |

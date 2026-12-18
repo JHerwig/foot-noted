@@ -77,7 +77,7 @@ Popover über dem Eingabefeld. Pro Agent eine Zeile mit Gear-Button rechts, akti
 
 ### Profil
 
-Vier Karten: Darstellung (Dark/Light, auf Mobil zusätzlich im `⋮`-Sheet erreichbar), E-Mail-Adresse (mit deaktiviertem `E-Mail verifizieren`), Passwort ändern, Konto löschen. Sie stehen nebeneinander, soweit der Platz reicht (`auto-fit`), und auf Mobil untereinander.
+Vier Karten: Darstellung (Dark/Light, auf Mobil zusätzlich im `⋮`-Sheet erreichbar), E-Mail-Adresse (mit deaktiviertem `E-Mail verifizieren`), Passwort ändern, Konto löschen. Sie stehen als horizontal zentrierte Flex-Spalten (min 17,5 rem, max 32,5 rem, wachsen bis max) nebeneinander, soweit der Platz reicht, brechen in die nächste Zeile um und stehen auf Mobil untereinander.
 
 ## Design Tokens
 

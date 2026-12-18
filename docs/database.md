@@ -9,6 +9,10 @@ Lokal läuft Supabase über die Supabase CLI in Docker ([ADR 0012](adr/0012-envi
 | `pnpm db:reset` | Setzt die Datenbank auf den Stand aus `supabase/migrations` und `supabase/seed.sql` zurück |
 | `pnpm db:stop` | Stoppt die Container |
 
+## Platzhalter-User (bis M2)
+
+Jede Anmeldung läuft bis M2 als ein geseedeter Platzhalter-User, dessen Zugangsdaten aus `PLACEHOLDER_USER_EMAIL` und `PLACEHOLDER_USER_PASSWORD` kommen. `pnpm db:seed` legt ihn an oder setzt sein Passwort zurück. `pnpm db:reset` ruft es automatisch auf, weil ein Reset alle User löscht. Mit `.env.local` läuft der Seed gegen die dort konfigurierte Datenbank, also auch gegen die Preview-Datenbank, wenn `SUPABASE_URL` darauf zeigt.
+
 ## Neue Migration
 
 1. `pnpm db:new <name_in_snake_case>` legt `supabase/migrations/<timestamp>_<name>.sql` an.
