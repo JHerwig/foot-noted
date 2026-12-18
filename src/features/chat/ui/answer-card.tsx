@@ -1,3 +1,6 @@
+"use client";
+
+import { useViewer } from "@/shared/viewer/viewer-context";
 import type { Answer } from "../application/answer-question";
 
 // Everything from the model is rendered as plain text. There is no Markdown or HTML here, so an
@@ -14,26 +17,54 @@ export function AnswerCard({
   answer,
   deletedSourceIds = NO_DELETED_SOURCES,
 }: Readonly<AnswerCardProps>) {
+  const { open } = useViewer();
+
   return (
     <article className="border-line bg-card flex flex-col gap-3 rounded-lg border p-3">
       <p className="text-sm whitespace-pre-wrap">{answer.text}</p>
       <ul aria-label="Belege" className="flex flex-col gap-2">
-        {answer.citations.map((citation) => (
-          <li
-            key={`${citation.sourceId}:${citation.pageNumber}:${citation.quote}`}
-            className="border-line flex flex-col gap-1 border-l-2 pl-3 text-xs"
-          >
+        {answer.citations.map((citation) => {
+          const deleted = deletedSourceIds.has(citation.sourceId);
+          const label = (
             <span
-              className={`text-muted-foreground font-medium break-words ${deletedSourceIds.has(citation.sourceId) ? "line-through" : ""}`}
+              className={`text-muted-foreground font-medium break-words ${deleted ? "line-through" : ""}`}
             >
               {citation.sourceName}, Seite {citation.pageNumber}
-              {deletedSourceIds.has(citation.sourceId) ? (
-                <span className="sr-only"> (Quelle gelöscht)</span>
-              ) : null}
+              {deleted ? <span className="sr-only"> (Quelle gelöscht)</span> : null}
             </span>
-            <q className="break-words whitespace-pre-wrap">{citation.quote}</q>
-          </li>
-        ))}
+          );
+          const quote = <q className="break-words whitespace-pre-wrap">{citation.quote}</q>;
+
+          return (
+            <li
+              key={`${citation.sourceId}:${citation.pageNumber}:${citation.quote}`}
+              className="border-line border-l-2 pl-3 text-xs"
+            >
+              {deleted ? (
+                <div className="flex flex-col gap-1">
+                  {label}
+                  {quote}
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  className="focus-visible:ring-ring flex min-h-11 w-full flex-col gap-1 text-left focus-visible:ring-2 focus-visible:outline-none"
+                  onClick={() =>
+                    open({
+                      sourceId: citation.sourceId,
+                      name: citation.sourceName,
+                      page: citation.pageNumber,
+                      quote: citation.quote,
+                    })
+                  }
+                >
+                  {label}
+                  {quote}
+                </button>
+              )}
+            </li>
+          );
+        })}
       </ul>
     </article>
   );

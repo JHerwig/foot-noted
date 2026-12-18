@@ -108,3 +108,10 @@
     @apply font-heading font-semibold;
   }
 }
+
+/* The marked place of a quote in the PDF. The text layer itself is transparent. */
+.react-pdf__Page__textContent mark {
+  background: color-mix(in srgb, var(--highlight) 75%, transparent);
+  color: transparent;
+  border-radius: 2px;
+}
