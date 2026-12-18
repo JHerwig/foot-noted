@@ -51,3 +51,23 @@ export function failureMessage(reason: string | null): string {
 export function hasOpenSources(sources: SourceSummary[]): boolean {
   return sources.some((source) => source.status === "uploading" || source.status === "processing");
 }
+
+const MAX_LISTED_PAGES = 5;
+
+function joinGerman(items: string[]): string {
+  if (items.length <= 1) return items.join("");
+  return `${items.slice(0, -1).join(", ")} und ${items.at(-1)}`;
+}
+
+// Names the pages that cannot be searched or cited, and what to do about it. Nothing when every
+// page has text.
+export function unreadablePagesMessage(pages: number[] | undefined): string | null {
+  if (!pages || pages.length === 0) return null;
+
+  const listed = pages.slice(0, MAX_LISTED_PAGES).map(String);
+  const rest = pages.length - listed.length;
+  const names = rest > 0 ? `${listed.join(", ")} und ${rest} weitere` : joinGerman(listed);
+  const label = pages.length === 1 ? "Seite" : "Seiten";
+  const verb = pages.length === 1 ? "enthält" : "enthalten";
+  return `${label} ${names} ${verb} keinen lesbaren Text, etwa weil sie gescannt sind. Sie lassen sich nicht durchsuchen oder zitieren. Lade bei Bedarf ein PDF mit digitalem Text hoch.`;
+}

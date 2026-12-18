@@ -3,6 +3,9 @@ export type PdfOptions = {
   infoCreationDate?: string;
   // ISO date as found in the XMP metadata, e.g. "2023-05-06T07:08:09Z".
   xmpCreateDate?: string;
+  // Adds an encryption dictionary whose password check fails for the empty password, so that
+  // readers ask for a password. The content is not actually encrypted.
+  passwordProtected?: boolean;
 };
 
 function escapeText(text: string): string {
@@ -45,6 +48,13 @@ export function makePdf(pages: string[], options: PdfOptions = {}): Uint8Array {
     infoEntry = ` /Info ${infoNumber} 0 R`;
   }
 
+  let encryptEntry = "";
+  if (options.passwordProtected) {
+    const hex = "ab".repeat(32);
+    const encryptNumber = add(`<< /Filter /Standard /V 1 /R 2 /O <${hex}> /U <${hex}> /P -4 >>`);
+    encryptEntry = ` /Encrypt ${encryptNumber} 0 R /ID [<00112233445566778899aabbccddeeff> <00112233445566778899aabbccddeeff>]`;
+  }
+
   objects[catalogNumber - 1] = `<< /Type /Catalog /Pages ${pagesNumber} 0 R${metadataEntry} >>`;
   objects[pagesNumber - 1] =
     `<< /Type /Pages /Kids [${kids.map((kid) => `${kid} 0 R`).join(" ")}] /Count ${kids.length} >>`;
@@ -61,7 +71,7 @@ export function makePdf(pages: string[], options: PdfOptions = {}): Uint8Array {
   const xrefOffset = body.length;
   const entries = offsets.map((offset) => `${String(offset).padStart(10, "0")} 00000 n \n`);
   body += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n${entries.join("")}`;
-  body += `trailer\n<< /Size ${objects.length + 1} /Root ${catalogNumber} 0 R${infoEntry} >>\nstartxref\n${xrefOffset}\n%%EOF\n`;
+  body += `trailer\n<< /Size ${objects.length + 1} /Root ${catalogNumber} 0 R${infoEntry}${encryptEntry} >>\nstartxref\n${xrefOffset}\n%%EOF\n`;
 
   // Latin-1: one character is one byte, so offsets and lengths above are byte positions.
   return Uint8Array.from(body, (character) => character.charCodeAt(0) & 0xff);
