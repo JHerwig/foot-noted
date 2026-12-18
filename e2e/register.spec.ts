@@ -49,10 +49,28 @@ test("a username that is taken is refused", async ({ browser, page }) => {
   await other.context().close();
 });
 
-test("the login screen links to the registration", async ({ page }) => {
-  await page.goto("/login");
+for (const name of ["Registrieren", "Passwort zurücksetzen"]) {
+  test(`"${name}" is disabled on the login screen and explains why`, async ({ page }) => {
+    await page.goto("/login");
+    const button = page.getByRole("button", { name });
 
-  await page.getByRole("link", { name: "Registrieren" }).click();
+    await expect(button).toHaveAttribute("aria-disabled", "true");
+    await expect(button).toHaveCSS("opacity", "0.5");
+    await expect(button).toHaveCSS("cursor", "not-allowed");
 
-  await expect(page).toHaveURL(/\/register$/);
-});
+    await button.focus();
+    await expect(page.getByRole("tooltip")).toHaveText("In Entwicklung...");
+
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("tooltip")).toBeHidden();
+
+    const backgroundBefore = await button.evaluate((el) => getComputedStyle(el).backgroundColor);
+    await button.hover();
+    await expect(page.getByRole("tooltip")).toBeVisible();
+    const backgroundHovered = await button.evaluate((el) => getComputedStyle(el).backgroundColor);
+    expect(backgroundHovered).toBe(backgroundBefore);
+
+    await button.click({ force: true });
+    await expect(page).toHaveURL(/\/login$/);
+  });
+}

@@ -1,9 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useActionState } from "react";
-import { ROUTES } from "@/shared/config/routes";
 import { Button } from "@/shared/ui/button";
+import { Tooltip } from "@/shared/ui/tooltip";
 import { AuthCard, Field, FormMessage } from "./auth-form-parts";
 import type { AuthFormState } from "./auth-form-state";
 
@@ -12,6 +11,19 @@ type LoginFormProps = {
 };
 
 const initialState: AuthFormState = {};
+
+// Password reset and registration are not part of the current scope, see #68.
+const UNAVAILABLE_HINT = "In Entwicklung...";
+
+function UnavailableButton({ children }: Readonly<{ children: React.ReactNode }>) {
+  return (
+    <Tooltip content={UNAVAILABLE_HINT}>
+      <Button type="button" variant="ghost" disabled focusableWhenDisabled>
+        {children}
+      </Button>
+    </Tooltip>
+  );
+}
 
 export function LoginForm({ action }: Readonly<LoginFormProps>) {
   const [state, formAction, isPending] = useActionState(action, initialState);
@@ -38,12 +50,8 @@ export function LoginForm({ action }: Readonly<LoginFormProps>) {
           {isPending ? "Anmelden …" : "Anmelden"}
         </Button>
         <div className="flex flex-wrap justify-between gap-2">
-          <Button type="button" variant="ghost" disabled>
-            Passwort zurücksetzen
-          </Button>
-          <Button variant="ghost" render={<Link href={ROUTES.register} />}>
-            Registrieren
-          </Button>
+          <UnavailableButton>Passwort zurücksetzen</UnavailableButton>
+          <UnavailableButton>Registrieren</UnavailableButton>
         </div>
       </form>
     </AuthCard>
