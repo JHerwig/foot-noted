@@ -5,7 +5,7 @@ import { z } from "zod";
 import {
   completeMessage,
   completeUpload,
-  processSource,
+  processAndIndexSource,
   startMessage,
   startUpload,
   type UploadActionResult,
@@ -43,7 +43,7 @@ export async function completeUploadAction(sourceId: unknown): Promise<UploadAct
   const result = await completeUpload(sourceId, getUploadContext(user.id));
   if (result.status === "processing") {
     // The response must not wait for the extraction, which can take up to its time limit.
-    after(() => processSource(sourceId, getProcessingContext(user.id)));
+    after(() => processAndIndexSource(sourceId, getProcessingContext(user.id)));
     return { ok: true };
   }
   return { ok: false, message: completeMessage(result, getMaxFileMb()) };
