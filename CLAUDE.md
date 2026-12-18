@@ -80,6 +80,7 @@ Abweichungen vom Stack nur nach Rücksprache und mit neuem ADR. Stackspezifische
 - Jeder Bugfix beginnt mit einem fehlschlagenden Test.
 - Tests werden nie abgeschwächt, übersprungen oder gelöscht, um einen Build grün zu bekommen.
 - Neue Testcases dürfen ohne Genehmigung angelegt werden. Ein bestehender Testcase wird nie ohne ausdrückliche Genehmigung des Users geändert. Jede Änderung wird vorab per GitHub Issue mit Begründung angefragt.
+- Imports in Tests dürfen jederzeit angepasst werden, etwa bei Verschiebungen oder Umbenennungen von Modulen. Testfunktionen, Testnamen, Setup und Assertions bleiben davon ausgenommen und unterliegen der Regel oben.
 
 ## Sicherheit
 
