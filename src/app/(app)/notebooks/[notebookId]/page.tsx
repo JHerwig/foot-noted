@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getNotebook, NotebookWorkspace } from "@/features/notebooks";
 import { ChatPanel, createSupabaseHistoryReader, forDisplay, loadHistory } from "@/features/chat";
-import { listSources, SourcesPanel } from "@/features/sources";
+import { listSources, SourcesPanel, ViewerPane } from "@/features/sources";
 import { Page } from "@/shared/layout/page";
 import { LoadError } from "@/shared/ui/load-error";
 import { getNotebookRepository } from "../../../_lib/notebooks";
@@ -59,6 +59,7 @@ export default async function NotebookPage({
     <NotebookWorkspace
       name={result.notebook.name}
       sourceCount={sources.sources.length}
+      viewer={<ViewerPane />}
       chat={
         <ChatPanel
           sources={sources.sources.map(({ id, name }) => ({ id, name }))}

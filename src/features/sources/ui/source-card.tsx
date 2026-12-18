@@ -7,6 +7,7 @@ import {
   formatPageCount,
   unreadablePagesMessage,
 } from "./source-display";
+import { OpenSourceButton } from "./open-source-button";
 import { SourceDate } from "./source-date";
 import { statusLabel } from "./source-status";
 
@@ -23,7 +24,11 @@ export function SourceCard({ source, remove }: Readonly<SourceCardProps>) {
   return (
     <li className="border-line bg-card flex flex-col gap-1 rounded-lg border p-3">
       <div className="flex items-start justify-between gap-2">
-        <span className="font-medium break-words">{source.name}</span>
+        <OpenSourceButton
+          sourceId={source.id}
+          name={source.name}
+          openable={source.status === "ready"}
+        />
         <DeleteSourceDialog sourceId={source.id} name={source.name} remove={remove} />
       </div>
       <span className="text-muted-foreground flex flex-wrap items-center gap-x-3 text-xs">
