@@ -1,21 +1,27 @@
 import type { Metadata } from "next";
+import { EmailForm, PasswordForm } from "@/features/auth";
 import { Page } from "@/shared/layout/page";
 import { ThemeSwitch } from "@/shared/theme/theme-switch";
 import { Button } from "@/shared/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
+import { DisabledButton } from "@/shared/ui/disabled-button";
+import { getProfileGateway, protectPrivateArea } from "../../_lib/session";
+import { changePasswordAction, updateEmailAction } from "./actions";
 
 export const metadata: Metadata = { title: "Profil" };
 
 // Min and max width follow the "Token-Kontingent, Profil" row in docs/design.md.
 const PROFILE_CARD_CLASS = "min-w-[min(100%,17.5rem)] max-w-[32.5rem] flex-[1_1_17.5rem]";
 
-const PLANNED_CARDS = [
-  { title: "E-Mail-Adresse", action: "E-Mail verifizieren" },
-  { title: "Passwort ändern", action: "Passwort ändern" },
-  { title: "Konto löschen", action: "Konto löschen" },
-];
+const NOT_AVAILABLE_YET = "Diese Funktion ist noch nicht verfügbar.";
 
-export default function ProfilePage() {
+export default async function ProfilePage() {
+  await protectPrivateArea();
+  const details = (await (await getProfileGateway()).getDetails()) ?? {
+    email: null,
+    isProtected: false,
+  };
+
   return (
     <Page title="Profil">
       <div className="flex flex-wrap justify-center gap-4">
@@ -27,18 +33,38 @@ export default function ProfilePage() {
             <ThemeSwitch />
           </CardContent>
         </Card>
-        {PLANNED_CARDS.map(({ title, action }) => (
-          <Card key={title} className={PROFILE_CARD_CLASS}>
-            <CardHeader>
-              <CardTitle>{title}</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <Button variant="outline" disabled>
-                {action}
-              </Button>
-            </CardContent>
-          </Card>
-        ))}
+        <Card className={PROFILE_CARD_CLASS}>
+          <CardHeader>
+            <CardTitle>E-Mail-Adresse</CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-4">
+            <EmailForm
+              action={updateEmailAction}
+              email={details.email}
+              isProtected={details.isProtected}
+            />
+            <DisabledButton reason={NOT_AVAILABLE_YET}>E-Mail verifizieren</DisabledButton>
+          </CardContent>
+        </Card>
+        <Card className={PROFILE_CARD_CLASS}>
+          <CardHeader>
+            <CardTitle>Passwort ändern</CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-4">
+            <PasswordForm action={changePasswordAction} isProtected={details.isProtected} />
+            <DisabledButton reason={NOT_AVAILABLE_YET}>Passwort zurücksetzen</DisabledButton>
+          </CardContent>
+        </Card>
+        <Card className={PROFILE_CARD_CLASS}>
+          <CardHeader>
+            <CardTitle>Konto löschen</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <Button variant="outline" disabled>
+              Konto löschen
+            </Button>
+          </CardContent>
+        </Card>
       </div>
     </Page>
   );

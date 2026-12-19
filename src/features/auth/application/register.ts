@@ -2,6 +2,7 @@ import { z } from "zod";
 import { checkPassword } from "../domain/password";
 import { loginIdentity, parseUsername, type UsernameFailure } from "../domain/username";
 import type { LoginFieldErrors } from "./login-logout";
+import { PASSWORD_MESSAGES } from "./password-messages";
 import type { SessionGateway } from "./session";
 
 export type CreateAccountOutcome = "created" | "username-taken" | "limit-reached" | "unavailable";
@@ -26,10 +27,6 @@ const USERNAME_MESSAGES: Record<UsernameFailure, string> = {
   "invalid-characters":
     "Erlaubt sind Kleinbuchstaben, Ziffern, Punkt, Unterstrich und Bindestrich.",
 };
-const PASSWORD_MESSAGES = {
-  "too-short": "Das Passwort braucht mindestens 8 Zeichen.",
-  "too-long": "Das Passwort darf höchstens 72 Bytes lang sein.",
-} as const;
 const USERNAME_TAKEN_MESSAGE = "Dieser Benutzername ist bereits vergeben.";
 
 const inputSchema = z.object({ username: z.string().catch(""), password: z.string().catch("") });

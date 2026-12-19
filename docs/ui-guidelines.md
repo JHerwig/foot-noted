@@ -35,6 +35,13 @@ Abweichungen nur nach Rücksprache.
 - Touch-Ziele sind mindestens 44 × 44 px (WCAG 2.2 verlangt auf AA mindestens 24 × 24).
 - Hover ist nie der einzige Weg zu einer Information oder Funktion.
 
+## Eingabefelder
+
+- Jedes Textfeld mit Anforderungen (Länge, erlaubte Zeichen, Format, optional oder Pflicht) hat einen Info-Button innerhalb des Feldes: rechts, bei mehrzeiligen Feldern rechts oben.
+- Der Info-Button zeigt die Anforderungen als Tooltip bei Hover, Fokus sowie Klick und Tap. Anders als bei anderen Tooltips braucht es auf Touch keinen Longpress. Er hat ein Touch-Ziel von mindestens 44 × 44 px und einen zugänglichen Namen (`aria-label`).
+- Die Anforderungen stehen zusätzlich als für Screenreader lesbarer Text am Feld (`aria-describedby`), damit sie auch ohne den Button zu erreichen sind.
+- Unter dem Feld steht nur eine Warnung oder Fehlermeldung, in aller Kürze und ohne Fachbegriffe. Dauerhafte Hinweistexte unter dem Feld gibt es nicht, sie gehören in den Tooltip.
+
 ## Icons und Tooltips
 
 - Icons mit Tooltip statt ausgeschriebener Beschriftung, wo das Icon eindeutig ist.
