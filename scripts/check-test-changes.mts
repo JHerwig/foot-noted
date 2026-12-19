@@ -1,5 +1,5 @@
-// Fails if existing test files were modified, renamed or deleted since the given base, unless the
-// only difference is in import statements. Runs with plain `node` (type stripping), so it uses
+// Fails if existing test cases were changed or deleted since the given base. Added test cases and
+// changed import statements are allowed. Runs with plain `node` (type stripping), so it uses
 // erasable TypeScript syntax only and has no imports besides Node built-ins.
 import { execFileSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
@@ -32,14 +32,24 @@ export function stripImports(source: string): string {
   return source.replace(MODULE_STATEMENT, "");
 }
 
-function normalize(source: string): string {
+function significantLines(source: string): string[] {
   return stripImports(source.replaceAll("\r\n", "\n"))
-    .replace(/\n{3,}/g, "\n\n")
-    .trim();
+    .split("\n")
+    .map((line) => line.trimEnd())
+    .filter((line) => line.trim() !== "");
 }
 
-export function isImportOnlyChange(before: string, after: string): boolean {
-  return normalize(before) === normalize(after);
+// True if `after` only adds lines to `before` (ignoring imports and blank lines). Any changed or
+// removed line fails. Known limit: a line added inside an existing test case is not detected.
+export function isAdditiveChange(before: string, after: string): boolean {
+  const remaining = significantLines(after);
+  let position = 0;
+  for (const line of significantLines(before)) {
+    const found = remaining.indexOf(line, position);
+    if (found === -1) return false;
+    position = found + 1;
+  }
+  return true;
 }
 
 // Reads `git diff --name-status -M -z` output: status, then one path (two for renames).
@@ -67,11 +77,11 @@ export function findDisallowedTestChanges(changes: FileChange[]): string[] {
     if (change.status === "A" || !isTestFile(original)) continue;
 
     const removed = change.status === "D" || !isTestFile(change.path);
-    const onlyImports =
+    const onlyAdditions =
       change.before !== undefined &&
       change.after !== undefined &&
-      isImportOnlyChange(change.before, change.after);
-    if (removed || !onlyImports) flagged.add(original);
+      isAdditiveChange(change.before, change.after);
+    if (removed || !onlyAdditions) flagged.add(original);
   }
   return [...flagged];
 }
@@ -99,11 +109,11 @@ function main(base: string | undefined): number {
   }
   const flagged = findDisallowedTestChanges(readChanges(base));
   if (flagged.length === 0) {
-    console.log("No existing test files changed beyond imports.");
+    console.log("No existing test cases changed or deleted.");
     return 0;
   }
   console.log(
-    "Existing test files were changed beyond imports. This needs an approved issue and the label 'test-change-approved':",
+    "Existing test cases were changed or deleted. This needs an approved issue and the label 'test-change-approved':",
   );
   console.log(flagged.join("\n"));
   return 1;

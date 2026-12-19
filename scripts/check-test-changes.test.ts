@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   findDisallowedTestChanges,
-  isImportOnlyChange,
+  isAdditiveChange,
   isTestFile,
   parseNameStatus,
   stripImports,
@@ -64,11 +64,11 @@ const kept = 1;
   });
 });
 
-describe("isImportOnlyChange", () => {
+describe("isAdditiveChange", () => {
   it("accepts a changed import path", () => {
     const after = before.replace('"./session"', '"./login-logout"');
 
-    expect(isImportOnlyChange(before, after)).toBe(true);
+    expect(isAdditiveChange(before, after)).toBe(true);
   });
 
   it("accepts a split import", () => {
@@ -77,15 +77,15 @@ describe("isImportOnlyChange", () => {
       'import { login } from "./login-logout";\nimport { other } from "./session";',
     );
 
-    expect(isImportOnlyChange(before, after)).toBe(true);
+    expect(isAdditiveChange(before, after)).toBe(true);
   });
 
   it("rejects a changed assertion", () => {
-    expect(isImportOnlyChange(before, before.replace("toBe(true)", "toBe(false)"))).toBe(false);
+    expect(isAdditiveChange(before, before.replace("toBe(true)", "toBe(false)"))).toBe(false);
   });
 
   it("rejects a changed test name", () => {
-    expect(isImportOnlyChange(before, before.replace('"works"', '"still works"'))).toBe(false);
+    expect(isAdditiveChange(before, before.replace('"works"', '"still works"'))).toBe(false);
   });
 
   it("rejects an import change combined with a behavior change", () => {
@@ -93,11 +93,27 @@ describe("isImportOnlyChange", () => {
       .replace('"./session"', '"./login-logout"')
       .replace("toBe(true)", "toBe(1)");
 
-    expect(isImportOnlyChange(before, after)).toBe(false);
+    expect(isAdditiveChange(before, after)).toBe(false);
   });
 
-  it("rejects an added test case", () => {
-    expect(isImportOnlyChange(before, `${before}\nit("new", () => {});\n`)).toBe(false);
+  it("accepts an added test case", () => {
+    expect(isAdditiveChange(before, `${before}\nit("new", () => {});\n`)).toBe(true);
+  });
+
+  it("accepts an added test case together with a changed import", () => {
+    const after = `${before.replace('"./session"', '"./login-logout"')}\nit("new", () => {});\n`;
+
+    expect(isAdditiveChange(before, after)).toBe(true);
+  });
+
+  it("rejects a deleted test case", () => {
+    expect(isAdditiveChange(`${before}\nit("old", () => {});\n`, before)).toBe(false);
+  });
+
+  it("rejects a changed test case next to an added one", () => {
+    const after = `${before.replace("toBe(true)", "toBe(false)")}\nit("new", () => {});\n`;
+
+    expect(isAdditiveChange(before, after)).toBe(false);
   });
 });
 
@@ -142,6 +158,10 @@ describe("findDisallowedTestChanges", () => {
     expect(
       findDisallowedTestChanges([modified(before.replace('"./session"', '"./login-logout"'))]),
     ).toEqual([]);
+  });
+
+  it("allows an added test case in an existing test file", () => {
+    expect(findDisallowedTestChanges([modified(`${before}\nit("new", () => {});\n`)])).toEqual([]);
   });
 
   it("flags a modification of a test function", () => {
