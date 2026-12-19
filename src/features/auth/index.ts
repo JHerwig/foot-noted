@@ -16,3 +16,7 @@ export { isSecureRequest, sessionCookieOptions } from "./infrastructure/session-
 export { LoginForm } from "./ui/login-form";
 export type { AuthFormState } from "./ui/auth-form-state";
 export { LogoutButton } from "./ui/logout-button";
+export { checkLoginAttempt, checkRegistrationAttempt } from "./application/rate-limit";
+export { clientIpFrom } from "./domain/client-ip";
+export { createSupabaseRateLimitStore } from "./infrastructure/supabase-rate-limit-store";
+export { rateLimitMessage } from "./ui/rate-limit-message";

@@ -26,12 +26,19 @@ const registrationEnvSchema = z.object({
   MAX_ACCOUNTS: z.coerce.number().int().min(1).default(DEFAULT_MAX_ACCOUNTS),
 });
 
+// Multiplies the rate limits. Only the test setups raise it, because the E2E suite signs in far
+// more often from one IP than a person would.
+const rateLimitEnvSchema = z.object({
+  RATE_LIMIT_SCALE: z.coerce.number().int().min(1).default(1),
+});
+
 // Only NEXT_PUBLIC_* variables belong here. None are needed so far.
 const clientEnvSchema = z.object({});
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
 export type ClientEnv = z.infer<typeof clientEnvSchema>;
 export type RegistrationEnv = z.infer<typeof registrationEnvSchema>;
+export type RateLimitEnv = z.infer<typeof rateLimitEnvSchema>;
 export type PlaceholderUserEnv = z.infer<typeof placeholderUserEnvSchema>;
 
 type RawEnv = Readonly<Record<string, string | undefined>>;
@@ -71,9 +78,14 @@ export function parseRegistrationEnv(raw: RawEnv): RegistrationEnv {
   return parse(registrationEnvSchema, { MAX_ACCOUNTS: raw.MAX_ACCOUNTS || undefined });
 }
 
+export function parseRateLimitEnv(raw: RawEnv): RateLimitEnv {
+  return parse(rateLimitEnvSchema, { RATE_LIMIT_SCALE: raw.RATE_LIMIT_SCALE || undefined });
+}
+
 export function validateProcessEnv(): void {
   parseServerEnv(process.env);
   parseClientEnv(process.env);
   parsePlaceholderUserEnv(process.env);
   parseRegistrationEnv(process.env);
+  parseRateLimitEnv(process.env);
 }
