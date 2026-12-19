@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { createSessionClient, type SupabaseSessionConfig } from "@/features/auth";
 import type { Notebook, NotebookRepository } from "../application/notebooks";
+import type { NotebookRemover } from "../application/delete-notebook";
 import type { NotebookRenamer } from "../application/rename-notebook";
 
 const rowSchema = z.object({ id: z.uuid(), name: z.string() });
@@ -14,7 +15,7 @@ function toNotebook(row: unknown): Notebook {
 // Acts as the signed-in user: RLS decides which rows exist for them (ADR 0006).
 export function createSupabaseNotebookRepository(
   config: SupabaseSessionConfig,
-): NotebookRepository & NotebookRenamer {
+): NotebookRepository & NotebookRenamer & NotebookRemover {
   const supabase = createSessionClient(config);
 
   return {
@@ -46,6 +47,12 @@ export function createSupabaseNotebookRepository(
         .maybeSingle();
       if (error) throw new Error(`Renaming a notebook failed: ${error.message}`);
       return data ? toNotebook(data) : null;
+    },
+
+    async remove(id) {
+      const { data, error } = await supabase.from("notebooks").delete().eq("id", id).select("id");
+      if (error) throw new Error(`Deleting a notebook failed: ${error.message}`);
+      return data.length > 0;
     },
 
     async find(id) {

@@ -4,6 +4,7 @@ export { NotebookEmptyState } from "./ui/notebook-empty-state";
 export { CreateNotebookDialog } from "./ui/create-notebook-dialog";
 export type { NotebookFormState } from "./ui/notebook-form-state";
 export { createNotebook, getNotebook, listNotebooks } from "./application/notebooks";
+export { deleteNotebook } from "./application/delete-notebook";
 export { renameNotebook } from "./application/rename-notebook";
 export type { Notebook } from "./application/notebooks";
 export { createSupabaseNotebookRepository } from "./infrastructure/supabase-notebook-repository";
