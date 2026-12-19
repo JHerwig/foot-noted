@@ -1,5 +1,5 @@
+import { formatMegabytes } from "@/shared/lib/megabytes";
 import type { CompleteUploadResult, StartUploadResult } from "../application/upload-source";
-import { formatMegabytes } from "../domain/storage-quota";
 
 const UNAVAILABLE =
   "Der Upload hat gerade nicht geklappt. Bitte versuche es in einem Moment erneut.";
