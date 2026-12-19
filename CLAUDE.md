@@ -81,6 +81,7 @@ Abweichungen vom Stack nur nach Rücksprache und mit neuem ADR. Stackspezifische
 - Tests werden nie abgeschwächt, übersprungen oder gelöscht, um einen Build grün zu bekommen.
 - Neue Testcases dürfen ohne Genehmigung angelegt werden. Ein bestehender Testcase wird nie ohne ausdrückliche Genehmigung des Users geändert. Jede Änderung wird vorab per GitHub Issue mit Begründung angefragt.
 - Imports in Tests dürfen jederzeit angepasst werden, etwa bei Verschiebungen oder Umbenennungen von Modulen. Testfunktionen, Testnamen, Setup und Assertions bleiben davon ausgenommen und unterliegen der Regel oben.
+- Der Test-Change-Guard in der CI schlägt nur bei geänderten oder gelöschten Testcases an. Neue Testcases (auch in bestehenden Dateien) und Import-Änderungen lässt er durch. Er erkennt Zeilenänderungen, eine zusätzliche Zeile innerhalb eines bestehenden Testcases erkennt er nicht, das bleibt verboten.
 - Schlägt die Regel „bestehende Tests nicht ändern“ fehl, etwa weil der Test-Change-Guard in der CI anschlägt, werden nicht eigenmächtig neue Testcases oder Testdateien angelegt, um sie zu umgehen. Stattdessen wird beim User nachgefragt, wie vorgegangen werden soll.
 
 ## Sicherheit
