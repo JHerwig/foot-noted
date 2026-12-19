@@ -48,6 +48,38 @@ describe("notebook repository against a real Supabase", () => {
     expect(await stranger.find(notebook.id)).toBeNull();
   });
 
+  it("counts the sources of each notebook, in every status, and only the owner's", async () => {
+    const owner = await createTestUser();
+    const stranger = await createTestUser();
+    const repository = await repositoryFor(owner);
+    const empty = await repository.create("Leer");
+    const filled = await repository.create("Gefüllt");
+    const foreign = await (await repositoryFor(stranger)).create("Fremd");
+    const row = (notebookId: string, index: number, status: string) => ({
+      notebook_id: notebookId,
+      name: `Quelle ${index}.pdf`,
+      storage_path: `${notebookId}/filler-${index}.pdf`,
+      size_bytes: 10,
+      status,
+    });
+    const { error } = await adminClient()
+      .from("sources")
+      .insert([
+        row(filled.id, 1, "uploading"),
+        row(filled.id, 2, "processing"),
+        row(filled.id, 3, "ready"),
+        row(filled.id, 4, "failed"),
+        row(foreign.id, 5, "ready"),
+      ]);
+    if (error) throw error;
+
+    const listed = await repository.list();
+
+    expect(listed.find((notebook) => notebook.id === empty.id)?.sourceCount).toBe(0);
+    expect(listed.find((notebook) => notebook.id === filled.id)?.sourceCount).toBe(4);
+    expect((await repository.find(filled.id))?.sourceCount).toBe(4);
+  });
+
   it("rejects names the database does not allow", async () => {
     const repository = await repositoryFor(await createTestUser());
 

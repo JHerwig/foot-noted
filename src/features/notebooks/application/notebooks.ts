@@ -3,8 +3,8 @@ import { isNotebookId, parseNameInput, type NotebookFieldErrors } from "./notebo
 export type Notebook = {
   id: string;
   name: string;
-  // Zero until sources (M4) and questions (M5) exist.
   sourceCount: number;
+  // Zero until questions (M5) exist.
   questionCount: number;
 };
 
