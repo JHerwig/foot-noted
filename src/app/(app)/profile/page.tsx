@@ -1,12 +1,17 @@
 import type { Metadata } from "next";
-import { EmailForm, PasswordForm } from "@/features/auth";
+import {
+  ADMIN_DELETE_REASON,
+  DeleteAccountDialog,
+  EmailForm,
+  PasswordForm,
+  PROTECTED_DELETE_REASON,
+} from "@/features/auth";
 import { Page } from "@/shared/layout/page";
 import { ThemeSwitch } from "@/shared/theme/theme-switch";
-import { Button } from "@/shared/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 import { DisabledButton } from "@/shared/ui/disabled-button";
 import { getProfileGateway, protectPrivateArea } from "../../_lib/session";
-import { changePasswordAction, updateEmailAction } from "./actions";
+import { changePasswordAction, deleteAccountAction, updateEmailAction } from "./actions";
 
 export const metadata: Metadata = { title: "Profil" };
 
@@ -16,7 +21,7 @@ const PROFILE_CARD_CLASS = "min-w-[min(100%,17.5rem)] max-w-[32.5rem] flex-[1_1_
 const NOT_AVAILABLE_YET = "Diese Funktion ist noch nicht verfügbar.";
 
 export default async function ProfilePage() {
-  await protectPrivateArea();
+  const user = await protectPrivateArea();
   const details = (await (await getProfileGateway()).getDetails()) ?? {
     email: null,
     isProtected: false,
@@ -60,9 +65,16 @@ export default async function ProfilePage() {
             <CardTitle>Konto löschen</CardTitle>
           </CardHeader>
           <CardContent>
-            <Button variant="outline" disabled>
-              Konto löschen
-            </Button>
+            <DeleteAccountDialog
+              action={deleteAccountAction}
+              blockedReason={
+                user.role === "admin"
+                  ? ADMIN_DELETE_REASON
+                  : details.isProtected
+                    ? PROTECTED_DELETE_REASON
+                    : undefined
+              }
+            />
           </CardContent>
         </Card>
       </div>
