@@ -3,6 +3,7 @@ import { checkPassword } from "../domain/password";
 import { parseOptionalEmail } from "../domain/email";
 import { loginIdentity } from "../domain/username";
 import type { PasswordAuthenticator, UserGateway } from "./authenticate";
+import { PASSWORD_MESSAGES } from "./password-messages";
 
 export type ProfileDetails = { email: string | null; isProtected: boolean };
 
@@ -35,10 +36,6 @@ const EMAIL_INVALID = "Bitte gib eine gültige E-Mail-Adresse ein.";
 const CURRENT_REQUIRED = "Bitte gib dein aktuelles Passwort ein.";
 const NEW_PASSWORD_UNCHANGED = "Das neue Passwort muss sich vom aktuellen unterscheiden.";
 const CURRENT_WRONG = "Das aktuelle Passwort stimmt nicht.";
-const NEW_PASSWORD_MESSAGES = {
-  "too-short": "Das Passwort braucht mindestens 8 Zeichen.",
-  "too-long": "Das Passwort darf höchstens 72 Bytes lang sein.",
-} as const;
 
 const emailInput = z.object({ email: z.string().catch("") });
 const passwordInput = z.object({
@@ -80,7 +77,7 @@ export async function changePassword(
       status: "invalid-input",
       fieldErrors: {
         currentPassword: currentPassword === "" ? CURRENT_REQUIRED : undefined,
-        newPassword: newCheck.ok ? undefined : NEW_PASSWORD_MESSAGES[newCheck.reason],
+        newPassword: newCheck.ok ? undefined : PASSWORD_MESSAGES[newCheck.reason],
       },
     };
   }

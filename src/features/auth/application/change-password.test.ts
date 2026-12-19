@@ -88,7 +88,7 @@ describe("changePassword", () => {
     });
     expect(tooLong).toEqual({
       status: "invalid-input",
-      fieldErrors: { newPassword: "Das Passwort darf höchstens 72 Bytes lang sein." },
+      fieldErrors: { newPassword: "Das Passwort ist zu lang." },
     });
     expect(ctx.credentials.changePassword).not.toHaveBeenCalled();
   });
