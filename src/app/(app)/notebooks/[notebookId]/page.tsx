@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getNotebook, NotebookWorkspace } from "@/features/notebooks";
-import { listSources, SourcesPanel } from "@/features/sources";
+import { getStorageUsage, listSources, SourcesPanel } from "@/features/sources";
 import { Page } from "@/shared/layout/page";
 import { LoadError } from "@/shared/ui/load-error";
 import { getNotebookRepository } from "../../../_lib/notebooks";
 import { protectPrivateArea } from "../../../_lib/session";
-import { getSourceReader } from "../../../_lib/sources";
+import { getSourceReader, getUploadContext } from "../../../_lib/sources";
 import { completeUploadAction, startUploadAction } from "./actions";
 
 export const metadata: Metadata = { title: "Notebook" };
@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: "Notebook" };
 export default async function NotebookPage({
   params,
 }: Readonly<{ params: Promise<{ notebookId: string }> }>) {
-  await protectPrivateArea();
+  const user = await protectPrivateArea();
   const { notebookId } = await params;
   const result = await getNotebook(notebookId, { notebooks: await getNotebookRepository() });
 
@@ -35,6 +35,8 @@ export default async function NotebookPage({
     );
   }
 
+  const usage = await getStorageUsage(user.id, getUploadContext(user.id));
+
   return (
     <NotebookWorkspace
       name={result.notebook.name}
@@ -43,6 +45,7 @@ export default async function NotebookPage({
         <SourcesPanel
           notebookId={notebookId}
           sources={sources.sources}
+          usage={usage}
           start={startUploadAction}
           complete={completeUploadAction}
         />

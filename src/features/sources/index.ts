@@ -2,6 +2,8 @@ export { SourcesPanel } from "./ui/sources-panel";
 export type { UploadActionResult } from "./ui/upload-source";
 export { listSources } from "./application/list-sources";
 export type { SourceSummary } from "./application/list-sources";
+export { getStorageUsage } from "./application/storage-usage";
+export type { StorageUsageResult } from "./application/storage-usage";
 export { completeUpload, startUpload } from "./application/upload-source";
 export type { UploadLimits } from "./application/upload-source";
 export { megabytesToBytes } from "./domain/source-file";
