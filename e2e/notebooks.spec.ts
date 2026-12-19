@@ -98,3 +98,26 @@ test("something that is not an id is not found, too", async ({ page }) => {
 
   await expect(page.getByRole("heading", { name: "Nicht gefunden" })).toBeVisible();
 });
+
+test("a notebook card shows how many sources the notebook has", async ({ page }) => {
+  const user = await createTestUser();
+  const { data, error } = await adminClient()
+    .from("notebooks")
+    .insert({ name: "Mit Quellen", owner_id: user.id })
+    .select("id")
+    .single();
+  if (error) throw error;
+  const rows = [1, 2].map((index) => ({
+    notebook_id: data.id as string,
+    name: `Quelle ${index}.pdf`,
+    storage_path: `${user.id}/${data.id as string}/filler-${index}.pdf`,
+    size_bytes: 10,
+    status: "ready",
+  }));
+  const inserted = await adminClient().from("sources").insert(rows);
+  if (inserted.error) throw inserted.error;
+
+  await signInAs(page, user);
+
+  await expect(page.getByText("2 Quellen · 0 Fragen")).toBeVisible();
+});
