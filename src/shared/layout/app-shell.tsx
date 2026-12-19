@@ -44,7 +44,7 @@ export function AppShell({ isAdmin, renderLogout, children }: Readonly<AppShellP
 
       <nav
         aria-label="Hauptnavigation"
-        className="bg-card border-line flex items-stretch gap-1 border-t p-1 md:hidden"
+        className="bg-card border-line flex h-(--footer-height) items-stretch gap-1 border-t p-1 md:hidden"
       >
         <MoreSheet title="Mehr" triggerIcon={<EllipsisVertical aria-hidden className="size-5" />}>
           <div className="px-2">

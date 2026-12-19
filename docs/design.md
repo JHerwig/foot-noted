@@ -16,6 +16,7 @@ Klickbares Mockup: https://claude.ai/artifact/A9rREWJ88GRsRNaheFV4Zt (privat). D
 - **Mobil:** Header nur mit App-Name. Navigation am unteren Rand, mit dem Daumen erreichbar:
   - links `⋮` mit fester Breite, daneben Profil und Notebooks als Icon-Buttons, die sich den restlichen Platz teilen
   - `⋮` öffnet ein Bottom Sheet: Dark/Light-Switch, `User` (nur Admin), `Abmelden`
+  - Das Sheet endet am oberen Rand der Navigation und deckt sie nicht ab. Die Navigation bleibt bedienbar: `⋮` schaltet das Sheet um, ein anderer Eintrag navigiert und schließt es. So trifft ein zweiter Tipp an der Stelle von `⋮` nie `Abmelden`.
 
 ## Card-Größen
 
