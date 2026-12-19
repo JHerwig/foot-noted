@@ -77,3 +77,16 @@ for (const [label, options, reason] of [
     expect(data).toHaveLength(1);
   });
 }
+
+test("the delete button sits in its own danger zone below the cards", async ({ page }) => {
+  const user = await createTestUser();
+  await signInAs(page, user);
+
+  const dangerZone = page.getByRole("region", { name: "Danger Zone" });
+  await expect(dangerZone).toContainText("unwiderruflich gelöscht");
+  await expect(dangerZone.getByRole("button", { name: "Konto löschen" })).toBeVisible();
+
+  const cardsBottom = (await page.getByText("Passwort ändern").first().boundingBox())?.y ?? 0;
+  const zoneTop = (await dangerZone.boundingBox())?.y ?? 0;
+  expect(zoneTop).toBeGreaterThan(cardsBottom);
+});
