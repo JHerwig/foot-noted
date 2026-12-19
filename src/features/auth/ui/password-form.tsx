@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { Button } from "@/shared/ui/button";
 import { DisabledButton } from "@/shared/ui/disabled-button";
+import { PASSWORD_REQUIREMENTS } from "./field-requirements";
 import { Field, FormMessage, FormNotice } from "./auth-form-parts";
 import type { ProfileFormState } from "./profile-form-state";
 
@@ -39,7 +40,7 @@ export function PasswordForm({ action, isProtected }: Readonly<PasswordFormProps
         label="Neues Passwort"
         type="password"
         autoComplete="new-password"
-        hint="Mindestens 8 Zeichen."
+        requirements={PASSWORD_REQUIREMENTS}
         error={state.fieldErrors?.newPassword}
         disabled={isProtected}
       />

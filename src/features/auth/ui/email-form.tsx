@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { Button } from "@/shared/ui/button";
 import { DisabledButton } from "@/shared/ui/disabled-button";
+import { EMAIL_REQUIREMENTS } from "./field-requirements";
 import { Field, FormMessage, FormNotice } from "./auth-form-parts";
 import type { ProfileFormState } from "./profile-form-state";
 
@@ -30,7 +31,7 @@ export function EmailForm({ action, email, isProtected }: Readonly<EmailFormProp
         label="E-Mail-Adresse"
         type="email"
         autoComplete="email"
-        hint="Optional. Sie wird später für das Zurücksetzen des Passworts gebraucht."
+        requirements={EMAIL_REQUIREMENTS}
         error={state.fieldErrors?.email}
         defaultValue={email ?? ""}
         disabled={isProtected}

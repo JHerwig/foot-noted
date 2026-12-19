@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { ROUTES } from "@/shared/config/routes";
 import { Button } from "@/shared/ui/button";
 import { ButtonLink } from "@/shared/ui/button-link";
+import { PASSWORD_REQUIREMENTS, USERNAME_REQUIREMENTS } from "./field-requirements";
 import { AuthCard, Field, FormMessage } from "./auth-form-parts";
 import type { AuthFormState } from "./auth-form-state";
 
@@ -23,7 +24,7 @@ export function RegisterForm({ action }: Readonly<RegisterFormProps>) {
           name="username"
           label="Benutzername"
           autoComplete="username"
-          hint="3 bis 32 Zeichen: Kleinbuchstaben, Ziffern, Punkt, Unterstrich, Bindestrich."
+          requirements={USERNAME_REQUIREMENTS}
           error={state.fieldErrors?.username}
           defaultValue={state.username}
         />
@@ -32,7 +33,7 @@ export function RegisterForm({ action }: Readonly<RegisterFormProps>) {
           label="Passwort"
           type="password"
           autoComplete="new-password"
-          hint="Mindestens 8 Zeichen."
+          requirements={PASSWORD_REQUIREMENTS}
           error={state.fieldErrors?.password}
         />
         {state.formError && <FormMessage>{state.formError}</FormMessage>}
