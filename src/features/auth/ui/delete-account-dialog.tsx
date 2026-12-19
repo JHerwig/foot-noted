@@ -1,5 +1,6 @@
 "use client";
 
+import { Trash2 } from "lucide-react";
 import { useActionState } from "react";
 import {
   AlertDialog,
@@ -26,15 +27,29 @@ type DeleteAccountDialogProps = {
 
 const initialState: DeleteState = {};
 
+function DeleteAccountLabel() {
+  return (
+    <>
+      <Trash2 aria-hidden />
+      Konto löschen
+    </>
+  );
+}
+
 export function DeleteAccountDialog({ action, blockedReason }: Readonly<DeleteAccountDialogProps>) {
   const [state, formAction, isPending] = useActionState(action, initialState);
 
-  if (blockedReason) return <DisabledButton reason={blockedReason}>Konto löschen</DisabledButton>;
+  if (blockedReason)
+    return (
+      <DisabledButton reason={blockedReason}>
+        <DeleteAccountLabel />
+      </DisabledButton>
+    );
 
   return (
     <AlertDialog>
       <AlertDialogTrigger render={<Button variant="destructive" />}>
-        Konto löschen
+        <DeleteAccountLabel />
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogTitle>Konto löschen?</AlertDialogTitle>
