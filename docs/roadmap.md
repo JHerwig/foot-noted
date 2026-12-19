@@ -61,6 +61,12 @@ Die Oberfläche steht als klickbares, deploytes Gerüst analog zum Mockup (siehe
 Details stehen in [features.md](features.md). Persistenz, Fehlerfälle und Mobile haben keinen eigenen Meilenstein, sie gehören in jeden davon.
 
 - [ ] M2: Authentifizierung (F1)
+  - [x] Registrierung mit Account-Limit, Login und Logout mit geschützten Routen
+  - [x] Rate Limiting auf Login und Registrierung
+  - [x] Profiltabelle mit Rollen, RLS und Admin-Seeding, Protected User
+  - [x] Profil: Passwort und E-Mail ändern, Konto löschen
+  - [ ] Platzhalter-Login und seine Tests entfernen (#120)
+  - [ ] Aufräumen des Rate Limits in dev und preview prüfen (#178)
 - [ ] M3: Notebooks (F2), ohne Demo-Notebook
 - [ ] M4: Quellen (F3)
 - [ ] M5: Fragen und Antworten (F4), mit erster echter API-Verbindung über Cloudflare Workers AI ([ADR 0011](adr/0011-free-tier-cloudflare-with-groq-fallback.md))
