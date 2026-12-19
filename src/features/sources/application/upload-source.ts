@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { checkFileSize, displayNameFor, hasPdfSignature } from "../domain/source-file";
+import { quotaShortfallBytes } from "../domain/storage-quota";
 
 export type SourceStatus = "uploading" | "processing" | "ready" | "failed";
 
@@ -12,20 +13,23 @@ export type SourceRecord = {
   storagePath: string;
 };
 
-export type UploadLimits = { maxFileBytes: number; maxSourcesPerNotebook: number };
+export type UploadLimits = { maxFileBytes: number; maxUserStorageBytes: number };
 
 export type CreateSourceOutcome =
   | { status: "created"; id: string; storagePath: string }
-  | { status: "limit-reached" }
+  | { status: "quota-exceeded" }
   | { status: "notebook-not-found" };
 
 // Implemented by the infrastructure layer with elevated rights, faked in tests. Ownership and the
-// source limit are enforced by the database, not only here. Throws when the database fails.
+// storage quota are enforced by the database, not only here. Creating a source reserves its
+// announced size; removing it frees the space. Throws when the database fails.
 export type SourceRepository = {
-  createWithinLimit(
+  createWithinQuota(
     input: { ownerId: string; notebookId: string; name: string; sizeBytes: number },
-    maxSources: number,
+    maxBytes: number,
   ): Promise<CreateSourceOutcome>;
+  // Bytes the user's sources occupy across all notebooks, including uploads in progress.
+  usedBytes(ownerId: string): Promise<number>;
   findOwned(sourceId: string, ownerId: string): Promise<SourceRecord | null>;
   markProcessing(sourceId: string): Promise<void>;
   remove(sourceId: string): Promise<void>;
@@ -51,13 +55,13 @@ type UploadContext = {
 export type StartUploadResult =
   | { status: "ready-to-upload"; sourceId: string; uploadUrl: string }
   | { status: "invalid-file"; reason: "empty" | "too-large" }
-  | { status: "limit-reached"; max: number }
+  | { status: "quota-exceeded"; usedBytes: number; maxBytes: number; missingBytes: number }
   | { status: "notebook-not-found" }
   | { status: "unavailable" };
 
 export type CompleteUploadResult =
   | { status: "processing" }
-  | { status: "rejected"; reason: "not-a-pdf" | "too-large" | "missing" }
+  | { status: "rejected"; reason: "not-a-pdf" | "too-large" | "missing" | "size-mismatch" }
   | { status: "not-found" }
   | { status: "unavailable" };
 
@@ -74,21 +78,19 @@ export async function startUpload(
 
   let created: CreateSourceOutcome;
   try {
-    created = await ctx.sources.createWithinLimit(
+    created = await ctx.sources.createWithinQuota(
       {
         ownerId: ctx.ownerId,
         notebookId: input.notebookId,
         name: displayNameFor(input.fileName),
         sizeBytes: input.sizeBytes,
       },
-      ctx.limits.maxSourcesPerNotebook,
+      ctx.limits.maxUserStorageBytes,
     );
   } catch {
     return { status: "unavailable" };
   }
-  if (created.status === "limit-reached") {
-    return { status: "limit-reached", max: ctx.limits.maxSourcesPerNotebook };
-  }
+  if (created.status === "quota-exceeded") return quotaExceeded(input.sizeBytes, ctx);
   if (created.status === "notebook-not-found") return created;
 
   try {
@@ -97,6 +99,21 @@ export async function startUpload(
   } catch {
     // No upload can follow, so the source would stay in "uploading" forever.
     await ctx.sources.remove(created.id).catch(() => undefined);
+    return { status: "unavailable" };
+  }
+}
+
+async function quotaExceeded(sizeBytes: number, ctx: UploadContext): Promise<StartUploadResult> {
+  const maxBytes = ctx.limits.maxUserStorageBytes;
+  try {
+    const usedBytes = await ctx.sources.usedBytes(ctx.ownerId);
+    return {
+      status: "quota-exceeded",
+      usedBytes,
+      maxBytes,
+      missingBytes: quotaShortfallBytes(usedBytes, sizeBytes, maxBytes),
+    };
+  } catch {
     return { status: "unavailable" };
   }
 }
@@ -113,7 +130,7 @@ export async function completeUpload(
     if (source.status !== "uploading") return { status: "processing" };
 
     const stored = await ctx.storage.inspect(source.storagePath);
-    const rejection = rejectionFor(stored, ctx.limits);
+    const rejection = rejectionFor(stored, ctx.limits, source.sizeBytes);
     if (rejection) {
       await ctx.storage.remove(source.storagePath);
       await ctx.sources.remove(source.id);
@@ -127,13 +144,16 @@ export async function completeUpload(
   }
 }
 
-// Checked against what actually arrived: the announced size and type come from the client.
+// Checked against what actually arrived: the announced size and type come from the client. The
+// quota was reserved for the announced size, so a different real size must not stay.
 function rejectionFor(
   stored: StoredObject | null,
   limits: UploadLimits,
-): "not-a-pdf" | "too-large" | "missing" | null {
+  announcedBytes: number,
+): "not-a-pdf" | "too-large" | "missing" | "size-mismatch" | null {
   if (!stored) return "missing";
   if (stored.sizeBytes > limits.maxFileBytes) return "too-large";
   if (!hasPdfSignature(stored.head)) return "not-a-pdf";
+  if (stored.sizeBytes !== announcedBytes) return "size-mismatch";
   return null;
 }

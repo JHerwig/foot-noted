@@ -14,9 +14,15 @@ describe("startMessage", () => {
     );
   });
 
-  it("names the source limit and what to do", () => {
-    expect(startMessage({ status: "limit-reached", max: 20 }, 20)).toBe(
-      "Dieses Notebook hat bereits 20 Quellen. Lösche eine Quelle, um eine neue hinzuzufügen.",
+  it("names what is missing, what is used and how to make room", () => {
+    const MB = 1024 * 1024;
+    expect(
+      startMessage(
+        { status: "quota-exceeded", usedBytes: 90 * MB, maxBytes: 100 * MB, missingBytes: 5 * MB },
+        20,
+      ),
+    ).toBe(
+      "Dafür fehlen 5 MB Speicher (90 von 100 MB belegt). Lösche Quellen, um Platz zu schaffen.",
     );
   });
 
@@ -40,6 +46,9 @@ describe("completeMessage", () => {
     );
     expect(completeMessage({ status: "rejected", reason: "missing" }, 20)).toBe(
       "Die Datei ist nicht angekommen. Bitte versuche es erneut.",
+    );
+    expect(completeMessage({ status: "rejected", reason: "size-mismatch" }, 20)).toBe(
+      "Die Datei ist nicht vollständig angekommen. Bitte versuche es erneut.",
     );
   });
 

@@ -34,7 +34,7 @@ const rateLimitEnvSchema = z.object({
 
 const DEFAULT_MAX_FILE_MB = 20;
 const DEFAULT_MAX_PAGES = 300;
-const DEFAULT_MAX_SOURCES_PER_NOTEBOOK = 20;
+const DEFAULT_MAX_USER_STORAGE_MB = 100;
 
 const positiveInt = (fallback: number) => z.coerce.number().int().min(1).default(fallback);
 
@@ -43,7 +43,7 @@ const positiveInt = (fallback: number) => z.coerce.number().int().min(1).default
 const uploadLimitsEnvSchema = z.object({
   MAX_FILE_MB: positiveInt(DEFAULT_MAX_FILE_MB),
   MAX_PAGES: positiveInt(DEFAULT_MAX_PAGES),
-  MAX_SOURCES_PER_NOTEBOOK: positiveInt(DEFAULT_MAX_SOURCES_PER_NOTEBOOK),
+  MAX_USER_STORAGE_MB: positiveInt(DEFAULT_MAX_USER_STORAGE_MB),
 });
 
 // Only NEXT_PUBLIC_* variables belong here. None are needed so far.
@@ -102,7 +102,7 @@ export function parseUploadLimitsEnv(raw: RawEnv): UploadLimitsEnv {
   return parse(uploadLimitsEnvSchema, {
     MAX_FILE_MB: raw.MAX_FILE_MB || undefined,
     MAX_PAGES: raw.MAX_PAGES || undefined,
-    MAX_SOURCES_PER_NOTEBOOK: raw.MAX_SOURCES_PER_NOTEBOOK || undefined,
+    MAX_USER_STORAGE_MB: raw.MAX_USER_STORAGE_MB || undefined,
   });
 }
 

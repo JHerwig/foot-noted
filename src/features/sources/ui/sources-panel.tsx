@@ -1,11 +1,14 @@
 import { Button } from "@/shared/ui/button";
 import type { SourceSummary } from "../application/list-sources";
+import type { StorageUsageResult } from "../application/storage-usage";
+import { formatMegabytes } from "../domain/storage-quota";
 import { statusLabel } from "./source-status";
 import { UploadSource, type UploadActionResult } from "./upload-source";
 
 type SourcesPanelProps = {
   notebookId: string;
   sources: SourceSummary[];
+  usage: StorageUsageResult;
   start: Parameters<typeof UploadSource>[0]["start"];
   complete: (sourceId: string) => Promise<UploadActionResult<object>>;
 };
@@ -13,6 +16,7 @@ type SourcesPanelProps = {
 export function SourcesPanel({
   notebookId,
   sources,
+  usage,
   start,
   complete,
 }: Readonly<SourcesPanelProps>) {
@@ -32,6 +36,11 @@ export function SourcesPanel({
             </li>
           ))}
         </ul>
+      )}
+      {usage.status === "ok" && (
+        <p className="text-muted-foreground text-xs">
+          {formatMegabytes(usage.usedBytes)} MB von {formatMegabytes(usage.maxBytes)} MB belegt
+        </p>
       )}
       <UploadSource notebookId={notebookId} start={start} complete={complete} />
       <Button variant="outline" disabled>

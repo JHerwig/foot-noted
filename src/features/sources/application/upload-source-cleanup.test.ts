@@ -7,7 +7,7 @@ const SOURCE = "5c2d9e0a-1b3f-4a6c-8d7e-9f0a1b2c3d4e";
 describe("startUpload when the cleanup after a failed upload URL fails too", () => {
   it("still reports the database or storage as unavailable", async () => {
     const sources = {
-      createWithinLimit: () =>
+      createWithinQuota: () =>
         Promise.resolve({ status: "created" as const, id: SOURCE, storagePath: "p" }),
       remove: () => Promise.reject(new Error("db down")),
     } as unknown as SourceRepository;
@@ -21,7 +21,7 @@ describe("startUpload when the cleanup after a failed upload URL fails too", () 
         ownerId: "owner",
         sources,
         storage,
-        limits: { maxFileBytes: 1000, maxSourcesPerNotebook: 3 },
+        limits: { maxFileBytes: 1000, maxUserStorageBytes: 5000 },
       },
     );
 

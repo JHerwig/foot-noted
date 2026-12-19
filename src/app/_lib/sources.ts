@@ -23,7 +23,7 @@ export function getUploadContext(ownerId: string) {
     storage: createSupabaseSourceStorage(admin),
     limits: {
       maxFileBytes: megabytesToBytes(limits.MAX_FILE_MB),
-      maxSourcesPerNotebook: limits.MAX_SOURCES_PER_NOTEBOOK,
+      maxUserStorageBytes: megabytesToBytes(limits.MAX_USER_STORAGE_MB),
     },
   };
 }
