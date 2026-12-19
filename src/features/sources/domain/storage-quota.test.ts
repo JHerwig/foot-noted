@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { formatMegabytes, quotaShortfallBytes } from "./storage-quota";
+import { formatMegabytes } from "@/shared/lib/megabytes";
+import { quotaShortfallBytes } from "./storage-quota";
 
 const MB = 1024 * 1024;
 

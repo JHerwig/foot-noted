@@ -121,3 +121,30 @@ test("a notebook card shows how many sources the notebook has", async ({ page })
 
   await expect(page.getByText("2 Quellen · 0 Fragen")).toBeVisible();
 });
+
+test("a notebook card shows the storage its sources occupy", async ({ page }) => {
+  const user = await createTestUser();
+  const withSources = await adminClient()
+    .from("notebooks")
+    .insert({ name: "Gross", owner_id: user.id })
+    .select("id")
+    .single();
+  if (withSources.error) throw withSources.error;
+  const empty = await adminClient().from("notebooks").insert({ name: "Leer", owner_id: user.id });
+  if (empty.error) throw empty.error;
+  const megabyte = 1024 * 1024;
+  const rows = [3 * megabyte, megabyte / 2].map((sizeBytes, index) => ({
+    notebook_id: withSources.data.id as string,
+    name: `Quelle ${index}.pdf`,
+    storage_path: `${user.id}/${withSources.data.id as string}/storage-${index}.pdf`,
+    size_bytes: sizeBytes,
+    status: "ready",
+  }));
+  const inserted = await adminClient().from("sources").insert(rows);
+  if (inserted.error) throw inserted.error;
+
+  await signInAs(page, user);
+
+  await expect(page.getByText("3,5 MB", { exact: true })).toBeVisible();
+  await expect(page.getByText("0 MB", { exact: true })).toBeVisible();
+});

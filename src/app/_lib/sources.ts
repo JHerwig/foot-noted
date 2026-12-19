@@ -2,6 +2,7 @@ import "server-only";
 import {
   createSupabaseSourceReader,
   createSupabaseSourceRepository,
+  createSupabaseSourceSizeReader,
   createSupabaseSourceStorage,
   megabytesToBytes,
 } from "@/features/sources";
@@ -26,6 +27,10 @@ export function getUploadContext(ownerId: string) {
       maxUserStorageBytes: megabytesToBytes(limits.MAX_USER_STORAGE_MB),
     },
   };
+}
+
+export async function getSourceSizeReader() {
+  return createSupabaseSourceSizeReader(await sessionConfig());
 }
 
 export async function getSourceReader() {

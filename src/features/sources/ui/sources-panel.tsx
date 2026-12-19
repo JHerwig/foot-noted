@@ -1,7 +1,8 @@
+import { formatMegabytes } from "@/shared/lib/megabytes";
 import { Button } from "@/shared/ui/button";
 import type { SourceSummary } from "../application/list-sources";
+import type { SourceSizesResult } from "../application/source-sizes";
 import type { StorageUsageResult } from "../application/storage-usage";
-import { formatMegabytes } from "../domain/storage-quota";
 import { statusLabel } from "./source-status";
 import { UploadSource, type UploadActionResult } from "./upload-source";
 
@@ -9,6 +10,8 @@ type SourcesPanelProps = {
   notebookId: string;
   sources: SourceSummary[];
   usage: StorageUsageResult;
+  // Missing when the sizes could not be read, then no size is shown.
+  sizes: SourceSizesResult;
   start: Parameters<typeof UploadSource>[0]["start"];
   complete: (sourceId: string) => Promise<UploadActionResult<object>>;
 };
@@ -17,6 +20,7 @@ export function SourcesPanel({
   notebookId,
   sources,
   usage,
+  sizes,
   start,
   complete,
 }: Readonly<SourcesPanelProps>) {
@@ -32,7 +36,11 @@ export function SourcesPanel({
               className="border-line bg-card flex flex-col gap-1 rounded-lg border p-3"
             >
               <span className="font-medium break-words">{source.name}</span>
-              <span className="text-muted-foreground text-xs">{statusLabel(source.status)}</span>
+              <span className="text-muted-foreground text-xs">
+                {statusLabel(source.status)}
+                {sizes.status === "ok" &&
+                  ` · ${formatMegabytes(sizes.bytesBySourceId[source.id] ?? 0)} MB`}
+              </span>
             </li>
           ))}
         </ul>

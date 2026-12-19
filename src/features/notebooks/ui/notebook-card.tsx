@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { ROUTES } from "@/shared/config/routes";
+import { formatMegabytes } from "@/shared/lib/megabytes";
 import { Button } from "@/shared/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
+import { Card, CardContent, CardTitle } from "@/shared/ui/card";
 import type { Notebook } from "../application/notebooks";
 import type { NotebookFormState } from "./notebook-form-state";
 import { DeleteNotebookDialog } from "./delete-notebook-dialog";
@@ -10,24 +11,32 @@ import { RenameNotebookDialog } from "./rename-notebook-dialog";
 
 type NotebookCardProps = {
   notebook: Notebook;
+  // Bytes the sources of the notebook occupy. Missing when they could not be read.
+  storageBytes?: number;
   renameAction: (previous: NotebookFormState, formData: FormData) => Promise<NotebookFormState>;
   deleteAction: (previous: NotebookFormState) => Promise<NotebookFormState>;
 };
 
 export function NotebookCard({
   notebook,
+  storageBytes,
   renameAction,
   deleteAction,
 }: Readonly<NotebookCardProps>) {
   return (
     <Card>
-      <CardHeader>
-        <CardTitle className="break-words">{notebook.name}</CardTitle>
-      </CardHeader>
       <CardContent className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-muted-foreground text-sm">
-          {notebook.sourceCount} Quellen · {notebook.questionCount} Fragen
-        </p>
+        <div className="flex min-w-0 flex-col gap-1">
+          <div>
+            <CardTitle className="break-words">{notebook.name}</CardTitle>
+            {storageBytes !== undefined && (
+              <p className="text-muted-foreground text-xs">{formatMegabytes(storageBytes)} MB</p>
+            )}
+          </div>
+          <p className="text-muted-foreground text-sm">
+            {notebook.sourceCount} Quellen · {notebook.questionCount} Fragen
+          </p>
+        </div>
         <div className="flex gap-2">
           <RenameNotebookDialog name={notebook.name} action={renameAction} />
           <DeleteNotebookDialog name={notebook.name} action={deleteAction} />
