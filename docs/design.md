@@ -78,7 +78,9 @@ Popover über dem Eingabefeld. Pro Agent eine Zeile mit Gear-Button rechts, akti
 
 ### Profil
 
-Vier Karten: Darstellung (Dark/Light, auf Mobil zusätzlich im `⋮`-Sheet erreichbar), E-Mail-Adresse (mit deaktiviertem `E-Mail verifizieren`), Passwort ändern, Konto löschen. Sie stehen als horizontal zentrierte Flex-Spalten (min 17,5 rem, max 32,5 rem, wachsen bis max) nebeneinander, soweit der Platz reicht, brechen in die nächste Zeile um und stehen auf Mobil untereinander.
+Drei Karten: Darstellung (Dark/Light, auf Mobil zusätzlich im `⋮`-Sheet erreichbar), E-Mail-Adresse (mit deaktiviertem `E-Mail verifizieren`), Passwort ändern. Sie stehen als horizontal zentrierte Flex-Spalten (min 17,5 rem, max 32,5 rem, wachsen bis max) nebeneinander, soweit der Platz reicht, brechen in die nächste Zeile um und stehen auf Mobil untereinander.
+
+Darunter steht „Konto löschen“ als eigene Danger Zone, nicht als vierte Karte: ein abgesetzter Abschnitt mit Rahmen und Titel in `danger` (max 32,5 rem, zentriert), einem Text zu den Folgen und dem Button `Konto löschen` mit Mülleimer-Icon. Bei einem Admin- oder geschützten Konto bleibt der Abschnitt sichtbar, der Button ist dann deaktiviert und erklärt den Grund.
 
 ## Design Tokens
 

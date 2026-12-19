@@ -60,24 +60,29 @@ export default async function ProfilePage() {
             <DisabledButton reason={NOT_AVAILABLE_YET}>Passwort zurücksetzen</DisabledButton>
           </CardContent>
         </Card>
-        <Card className={PROFILE_CARD_CLASS}>
-          <CardHeader>
-            <CardTitle>Konto löschen</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <DeleteAccountDialog
-              action={deleteAccountAction}
-              blockedReason={
-                user.role === "admin"
-                  ? ADMIN_DELETE_REASON
-                  : details.isProtected
-                    ? PROTECTED_DELETE_REASON
-                    : undefined
-              }
-            />
-          </CardContent>
-        </Card>
       </div>
+      <section
+        aria-labelledby="danger-zone-title"
+        className="mx-auto flex w-full max-w-[32.5rem] flex-col items-start gap-4 rounded-xl border border-danger p-4"
+      >
+        <h2 id="danger-zone-title" className="font-heading text-base font-medium text-danger">
+          Danger Zone
+        </h2>
+        <p className="text-sm text-muted-foreground">
+          Beim Löschen deines Kontos werden Notebooks, Quellen, Dateien, Verlauf und hinterlegte
+          Schlüssel unwiderruflich gelöscht. Dein Benutzername wird danach wieder frei.
+        </p>
+        <DeleteAccountDialog
+          action={deleteAccountAction}
+          blockedReason={
+            user.role === "admin"
+              ? ADMIN_DELETE_REASON
+              : details.isProtected
+                ? PROTECTED_DELETE_REASON
+                : undefined
+          }
+        />
+      </section>
     </Page>
   );
 }
