@@ -1,0 +1,87 @@
+import { afterAll, describe, expect, it } from "vitest";
+import { createSessionClient } from "@/features/auth";
+import { adminClient, createTestUser, deleteCreatedUsers } from "@/test-support/supabase";
+import { emptySessionConfig, signedInSessionConfig } from "@/test-support/session";
+import { createSupabaseNotebookRepository } from "./supabase-notebook-repository";
+
+afterAll(deleteCreatedUsers);
+
+async function repositoryFor(user: Awaited<ReturnType<typeof createTestUser>>) {
+  return createSupabaseNotebookRepository(await signedInSessionConfig(user));
+}
+
+describe("notebook repository against a real Supabase", () => {
+  it("creates a notebook that the owner can list and find, newest first", async () => {
+    const repository = await repositoryFor(await createTestUser());
+
+    const first = await repository.create("Erstes");
+    const second = await repository.create("Zweites");
+
+    expect(first).toMatchObject({ name: "Erstes", sourceCount: 0, questionCount: 0 });
+    expect((await repository.list()).map((notebook) => notebook.name)).toEqual([
+      "Zweites",
+      "Erstes",
+    ]);
+    expect(await repository.find(second.id)).toEqual(second);
+  });
+
+  it("stores the owner the database knows, not one the client names", async () => {
+    const user = await createTestUser();
+    const repository = await repositoryFor(user);
+
+    const notebook = await repository.create("Meins");
+
+    const { data } = await adminClient()
+      .from("notebooks")
+      .select("owner_id")
+      .eq("id", notebook.id)
+      .single();
+    expect(data?.owner_id).toBe(user.id);
+  });
+
+  it("does not show notebooks of other users, neither listed nor by id", async () => {
+    const owner = await repositoryFor(await createTestUser());
+    const stranger = await repositoryFor(await createTestUser());
+    const notebook = await owner.create("Privat");
+
+    expect(await stranger.list()).toEqual([]);
+    expect(await stranger.find(notebook.id)).toBeNull();
+  });
+
+  it("rejects names the database does not allow", async () => {
+    const repository = await repositoryFor(await createTestUser());
+
+    await expect(repository.create("")).rejects.toThrow();
+    await expect(repository.create("  padded ")).rejects.toThrow();
+    await expect(repository.create("a".repeat(81))).rejects.toThrow();
+  });
+
+  it("refuses a request that names another owner", async () => {
+    const owner = await createTestUser();
+    const intruder = await createTestUser();
+    const config = await signedInSessionConfig(intruder);
+
+    const { error } = await createSessionClient(config)
+      .from("notebooks")
+      .insert({ name: "Untergeschoben", owner_id: owner.id });
+
+    expect(error).not.toBeNull();
+  });
+
+  it("is unavailable without a session", async () => {
+    const repository = createSupabaseNotebookRepository(emptySessionConfig());
+
+    await expect(repository.list()).rejects.toThrow();
+    await expect(repository.create("Ohne Anmeldung")).rejects.toThrow();
+  });
+
+  it("removes a user's notebooks together with the user", async () => {
+    const user = await createTestUser();
+    const notebook = await (await repositoryFor(user)).create("Weg damit");
+
+    await adminClient().auth.admin.deleteUser(user.id);
+
+    const { data } = await adminClient().from("notebooks").select("id").eq("id", notebook.id);
+    expect(data).toEqual([]);
+  });
+});

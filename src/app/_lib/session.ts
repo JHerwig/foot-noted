@@ -14,7 +14,7 @@ import {
 import { ROUTES } from "@/shared/config/routes";
 import { getServerEnv } from "@/shared/config/server-env";
 
-async function sessionConfig() {
+export async function sessionConfig() {
   const [cookieStore, headerList] = await Promise.all([cookies(), headers()]);
   const env = getServerEnv();
 
