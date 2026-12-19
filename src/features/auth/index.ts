@@ -2,8 +2,14 @@ export { login, logout } from "./application/login-logout";
 export type { LoginResult } from "./application/login-logout";
 export { getCurrentUserId } from "./application/session";
 export type { SessionGateway } from "./application/session";
+export { authenticate, getCurrentUser } from "./application/authenticate";
+export type { CurrentUser, UserRole } from "./application/authenticate";
 export { register } from "./application/register";
 export { createSupabaseAccountGateway } from "./infrastructure/supabase-account-gateway";
+export {
+  createSupabasePasswordAuthenticator,
+  createSupabaseUserGateway,
+} from "./infrastructure/supabase-authenticator";
 export { RegisterForm } from "./ui/register-form";
 export { createSupabaseSessionGateway } from "./infrastructure/supabase-session-gateway";
 export { isSecureRequest, sessionCookieOptions } from "./infrastructure/session-cookies";
