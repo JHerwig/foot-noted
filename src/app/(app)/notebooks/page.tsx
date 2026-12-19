@@ -9,7 +9,7 @@ import { Page } from "@/shared/layout/page";
 import { LoadError } from "@/shared/ui/load-error";
 import { getNotebookRepository } from "../../_lib/notebooks";
 import { protectPrivateArea } from "../../_lib/session";
-import { createNotebookAction } from "./actions";
+import { createNotebookAction, renameNotebookAction } from "./actions";
 
 export const metadata: Metadata = { title: "Notebooks" };
 
@@ -32,7 +32,11 @@ export default async function NotebooksPage() {
       ) : (
         <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,16rem),22.5rem))] gap-4">
           {result.notebooks.map((notebook) => (
-            <NotebookCard key={notebook.id} notebook={notebook} />
+            <NotebookCard
+              key={notebook.id}
+              notebook={notebook}
+              renameAction={renameNotebookAction.bind(null, notebook.id)}
+            />
           ))}
         </div>
       )}
