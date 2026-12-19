@@ -11,7 +11,7 @@ import {
 const OWNER = "owner-1";
 const NOTEBOOK = "0b1a7a2e-6a4f-4c52-9d0e-6f1b7c2b9a10";
 const SOURCE = "5c2d9e0a-1b3f-4a6c-8d7e-9f0a1b2c3d4e";
-const LIMITS: UploadLimits = { maxFileBytes: 1000, maxSourcesPerNotebook: 3 };
+const LIMITS: UploadLimits = { maxFileBytes: 1000, maxUserStorageBytes: 5000 };
 const PATH = `${OWNER}/${NOTEBOOK}/${SOURCE}.pdf`;
 
 const RECORD: SourceRecord = {
@@ -25,9 +25,10 @@ const RECORD: SourceRecord = {
 
 function sources(overrides: Partial<SourceRepository> = {}): SourceRepository {
   return {
-    createWithinLimit: vi
+    createWithinQuota: vi
       .fn()
       .mockResolvedValue({ status: "created", id: SOURCE, storagePath: PATH }),
+    usedBytes: vi.fn().mockResolvedValue(4500),
     findOwned: vi.fn().mockResolvedValue(RECORD),
     markProcessing: vi.fn().mockResolvedValue(undefined),
     remove: vi.fn().mockResolvedValue(undefined),
@@ -59,9 +60,9 @@ describe("startUpload", () => {
       sourceId: SOURCE,
       uploadUrl: "https://storage.example/upload",
     });
-    expect(ctx.sources.createWithinLimit).toHaveBeenCalledWith(
+    expect(ctx.sources.createWithinQuota).toHaveBeenCalledWith(
       { ownerId: OWNER, notebookId: NOTEBOOK, name: "Vertrag.pdf", sizeBytes: 100 },
-      LIMITS.maxSourcesPerNotebook,
+      LIMITS.maxUserStorageBytes,
     );
     expect(ctx.storage.createSignedUpload).toHaveBeenCalledWith(PATH);
   });
@@ -78,7 +79,7 @@ describe("startUpload", () => {
         status: "invalid-file",
         reason,
       });
-      expect(ctx.sources.createWithinLimit).not.toHaveBeenCalled();
+      expect(ctx.sources.createWithinQuota).not.toHaveBeenCalled();
     });
   }
 
@@ -88,28 +89,48 @@ describe("startUpload", () => {
     expect(await startUpload({ ...request, notebookId: "beispiel" }, ctx)).toEqual({
       status: "notebook-not-found",
     });
-    expect(ctx.sources.createWithinLimit).not.toHaveBeenCalled();
+    expect(ctx.sources.createWithinQuota).not.toHaveBeenCalled();
   });
 
-  it("reports a full notebook", async () => {
+  it("reports an exceeded storage quota with what is used and what is missing", async () => {
     const ctx = {
       ownerId: OWNER,
       sources: sources({
-        createWithinLimit: vi.fn().mockResolvedValue({ status: "limit-reached" }),
+        createWithinQuota: vi.fn().mockResolvedValue({ status: "quota-exceeded" }),
       }),
       storage: storage(),
       limits: LIMITS,
     };
 
-    expect(await startUpload(request, ctx)).toEqual({ status: "limit-reached", max: 3 });
+    expect(await startUpload({ ...request, sizeBytes: 600 }, ctx)).toEqual({
+      status: "quota-exceeded",
+      usedBytes: 4500,
+      maxBytes: 5000,
+      missingBytes: 100,
+    });
+    expect(ctx.sources.usedBytes).toHaveBeenCalledWith(OWNER);
     expect(ctx.storage.createSignedUpload).not.toHaveBeenCalled();
+  });
+
+  it("is unavailable when the used storage cannot be read after a refusal", async () => {
+    const ctx = {
+      ownerId: OWNER,
+      sources: sources({
+        createWithinQuota: vi.fn().mockResolvedValue({ status: "quota-exceeded" }),
+        usedBytes: vi.fn().mockRejectedValue(new Error("down")),
+      }),
+      storage: storage(),
+      limits: LIMITS,
+    };
+
+    expect(await startUpload(request, ctx)).toEqual({ status: "unavailable" });
   });
 
   it("reports a notebook that is not the user's", async () => {
     const ctx = {
       ownerId: OWNER,
       sources: sources({
-        createWithinLimit: vi.fn().mockResolvedValue({ status: "notebook-not-found" }),
+        createWithinQuota: vi.fn().mockResolvedValue({ status: "notebook-not-found" }),
       }),
       storage: storage(),
       limits: LIMITS,
@@ -121,7 +142,7 @@ describe("startUpload", () => {
   it("is unavailable when the source cannot be created", async () => {
     const ctx = {
       ownerId: OWNER,
-      sources: sources({ createWithinLimit: vi.fn().mockRejectedValue(new Error("down")) }),
+      sources: sources({ createWithinQuota: vi.fn().mockRejectedValue(new Error("down")) }),
       storage: storage(),
       limits: LIMITS,
     };
@@ -178,6 +199,22 @@ describe("completeUpload", () => {
     };
 
     expect(await completeUpload(SOURCE, ctx)).toEqual({ status: "rejected", reason: "too-large" });
+    expect(ctx.storage.remove).toHaveBeenCalledWith(PATH);
+    expect(ctx.sources.remove).toHaveBeenCalledWith(SOURCE);
+  });
+
+  it("rejects a file whose real size differs from the announced one and frees its space", async () => {
+    const ctx = {
+      ownerId: OWNER,
+      sources: sources(),
+      storage: storage({ inspect: vi.fn().mockResolvedValue({ sizeBytes: 101, head: pdfHead }) }),
+      limits: LIMITS,
+    };
+
+    expect(await completeUpload(SOURCE, ctx)).toEqual({
+      status: "rejected",
+      reason: "size-mismatch",
+    });
     expect(ctx.storage.remove).toHaveBeenCalledWith(PATH);
     expect(ctx.sources.remove).toHaveBeenCalledWith(SOURCE);
   });

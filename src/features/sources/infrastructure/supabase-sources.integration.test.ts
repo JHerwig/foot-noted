@@ -14,19 +14,24 @@ afterAll(async () => {
   await deleteCreatedUsers();
 });
 
-const LIMITS: UploadLimits = { maxFileBytes: 2000, maxSourcesPerNotebook: 2 };
+const QUOTA_BYTES = 1000;
+const LIMITS: UploadLimits = { maxFileBytes: 2000, maxUserStorageBytes: QUOTA_BYTES };
 const sources = createSupabaseSourceRepository(adminClient());
 const storage = createSupabaseSourceStorage(adminClient());
 
-async function userWithNotebook() {
-  const user = await createTestUser();
+async function addNotebook(ownerId: string): Promise<string> {
   const { data, error } = await adminClient()
     .from("notebooks")
-    .insert({ name: "Test", owner_id: user.id })
+    .insert({ name: "Test", owner_id: ownerId })
     .select("id")
     .single();
   if (error) throw error;
-  return { user, notebookId: data.id as string };
+  return data.id as string;
+}
+
+async function userWithNotebook() {
+  const user = await createTestUser();
+  return { user, notebookId: await addNotebook(user.id) };
 }
 
 function context(ownerId: string) {
@@ -105,37 +110,106 @@ describe("uploading sources against a real Supabase", () => {
     });
   });
 
-  it("stops at the source limit of the notebook", async () => {
+  it("counts the storage of all notebooks of a user and stops at the exact quota", async () => {
     const { user, notebookId } = await userWithNotebook();
+    const secondNotebookId = await addNotebook(user.id);
     const ctx = context(user.id);
 
-    for (let index = 0; index < LIMITS.maxSourcesPerNotebook; index += 1) {
-      const result = await startUpload(
-        { notebookId, fileName: `${index}.pdf`, sizeBytes: 10 },
-        ctx,
-      );
-      expect(result.status).toBe("ready-to-upload");
-    }
+    const first = await startUpload({ notebookId, fileName: "a.pdf", sizeBytes: 600 }, ctx);
+    const second = await startUpload(
+      { notebookId: secondNotebookId, fileName: "b.pdf", sizeBytes: 400 },
+      ctx,
+    );
+    const tooMuch = await startUpload({ notebookId, fileName: "c.pdf", sizeBytes: 1 }, ctx);
 
-    expect(
-      await startUpload({ notebookId, fileName: "one-too-many.pdf", sizeBytes: 10 }, ctx),
-    ).toEqual({
-      status: "limit-reached",
-      max: 2,
+    expect(first.status).toBe("ready-to-upload");
+    expect(second.status).toBe("ready-to-upload");
+    expect(tooMuch).toEqual({
+      status: "quota-exceeded",
+      usedBytes: QUOTA_BYTES,
+      maxBytes: QUOTA_BYTES,
+      missingBytes: 1,
     });
   });
 
-  it("lets at most the limit through when uploads are started at the same time", async () => {
+  it("accepts any number of small files as long as the sum fits", async () => {
     const { user, notebookId } = await userWithNotebook();
     const ctx = context(user.id);
 
+    for (let index = 0; index < 25; index += 1) {
+      const result = await startUpload({ notebookId, fileName: `${index}.pdf`, sizeBytes: 4 }, ctx);
+      expect(result.status).toBe("ready-to-upload");
+    }
+  });
+
+  it("lets only as many parallel uploads through as fit into the quota", async () => {
+    const { user, notebookId } = await userWithNotebook();
+    const secondNotebookId = await addNotebook(user.id);
+    const ctx = context(user.id);
+
     const results = await Promise.all(
-      Array.from({ length: 6 }, (_, index) =>
-        startUpload({ notebookId, fileName: `${index}.pdf`, sizeBytes: 10 }, ctx),
+      Array.from({ length: 8 }, (_, index) =>
+        startUpload(
+          {
+            notebookId: index % 2 === 0 ? notebookId : secondNotebookId,
+            fileName: `${index}.pdf`,
+            sizeBytes: 300,
+          },
+          ctx,
+        ),
       ),
     );
 
-    expect(results.filter((result) => result.status === "ready-to-upload")).toHaveLength(2);
+    expect(results.filter((result) => result.status === "ready-to-upload")).toHaveLength(3);
+    expect(results.filter((result) => result.status === "quota-exceeded")).toHaveLength(5);
+  });
+
+  it("does not let the storage of another user count", async () => {
+    const full = await userWithNotebook();
+    const other = await userWithNotebook();
+
+    await startUpload(
+      { notebookId: full.notebookId, fileName: "big.pdf", sizeBytes: QUOTA_BYTES },
+      context(full.user.id),
+    );
+    const result = await startUpload(
+      { notebookId: other.notebookId, fileName: "mine.pdf", sizeBytes: QUOTA_BYTES },
+      context(other.user.id),
+    );
+
+    expect(result.status).toBe("ready-to-upload");
+  });
+
+  it("gives the space back when an upload fails", async () => {
+    const { user, notebookId } = await userWithNotebook();
+    const ctx = context(user.id);
+    const started = await startUpload(
+      { notebookId, fileName: "gone.pdf", sizeBytes: QUOTA_BYTES },
+      ctx,
+    );
+    if (started.status !== "ready-to-upload") throw new Error(`unexpected ${started.status}`);
+
+    expect((await completeUpload(started.sourceId, ctx)).status).toBe("rejected");
+
+    expect(await sources.usedBytes(user.id)).toBe(0);
+    expect(
+      (await startUpload({ notebookId, fileName: "again.pdf", sizeBytes: QUOTA_BYTES }, ctx))
+        .status,
+    ).toBe("ready-to-upload");
+  });
+
+  it("discards a file whose real size differs from the announced one", async () => {
+    const { user, notebookId } = await userWithNotebook();
+    const ctx = context(user.id);
+    const started = await startUpload({ notebookId, fileName: "liar.pdf", sizeBytes: 10 }, ctx);
+    if (started.status !== "ready-to-upload") throw new Error(`unexpected ${started.status}`);
+    expect((await upload(started.uploadUrl, pdfBytes())).ok).toBe(true);
+
+    expect(await completeUpload(started.sourceId, ctx)).toEqual({
+      status: "rejected",
+      reason: "size-mismatch",
+    });
+    expect(await sources.usedBytes(user.id)).toBe(0);
   });
 
   it("does not let a user fill or finish the sources of someone else's notebook", async () => {
