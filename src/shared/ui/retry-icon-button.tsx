@@ -8,9 +8,10 @@ export const RETRY_LABEL = "Erneut versuchen";
 export function RetryIconButton({
   onClick,
   disabled,
-}: Readonly<{ onClick: () => void; disabled: boolean }>) {
+  label = RETRY_LABEL,
+}: Readonly<{ onClick: () => void; disabled: boolean; label?: string }>) {
   return (
-    <Tooltip content={RETRY_LABEL}>
+    <Tooltip content={label}>
       <Button
         type="button"
         variant="outline"
@@ -19,7 +20,7 @@ export function RetryIconButton({
         // snapping on dense screens still leave 44 px to tap (docs/ui-guidelines.md). The card keeps
         // more than 8 px between this button and the badge, so that the two never overlap.
         className="relative -my-2 size-9 rounded-full after:absolute after:-inset-2 after:content-['']"
-        aria-label={RETRY_LABEL}
+        aria-label={label}
         disabled={disabled}
         onClick={onClick}
       >

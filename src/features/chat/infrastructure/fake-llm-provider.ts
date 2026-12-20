@@ -9,6 +9,12 @@ const QUOTE_MAX_CHARS = 120;
 // sources disagreed.
 const CONTRADICTION_HINT = /widerspruch/i;
 
+// Phrases in a question that make the fake fail, so that the tests can reach the error paths: the
+// first always, the second only the first time it sees the same prompt.
+const ALWAYS_TIMEOUT = "[Timeout]";
+const LIMIT_ONCE = "[Einmal-Limit]";
+const limitedOnce = new Set<string>();
+
 export type FakeLlmOptions = { delayMs: number };
 
 function unescapeText(value: string): string {
@@ -69,6 +75,11 @@ export function createFakeLlmProvider(options: FakeLlmOptions): LlmProvider {
     async generate<T>(request: LlmRequest<T>): Promise<LlmResult<T>> {
       if (options.delayMs > 0) {
         await new Promise((resolve) => setTimeout(resolve, options.delayMs));
+      }
+      if (request.prompt.includes(ALWAYS_TIMEOUT)) return { status: "timeout" };
+      if (request.prompt.includes(LIMIT_ONCE) && !limitedOnce.has(request.prompt)) {
+        limitedOnce.add(request.prompt);
+        return { status: "rate-limited" };
       }
       for (const candidate of candidates(request.prompt)) {
         const parsed = request.schema.safeParse(candidate);
