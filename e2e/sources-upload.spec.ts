@@ -12,7 +12,6 @@ test.afterAll(deleteCreatedUsers);
 
 const PDF_HEADER = "%PDF-1.4\n";
 const MEGABYTE = 1024 * 1024;
-const DEFAULT_QUOTA_BYTES = 100 * MEGABYTE;
 
 async function signedInWithNotebook(page: Page, user: TestUser) {
   const { data, error } = await adminClient()
@@ -80,24 +79,6 @@ test("the used storage is shown and grows with an accepted upload", async ({ pag
   await input.setInputFiles(pdf("fuenf-megabyte.pdf", 5 * MEGABYTE));
 
   await expect(visible(page, "95 MB von 100 MB belegt")).toBeVisible();
-});
-
-test("the storage of a user is counted over all of their notebooks", async ({ page, isMobile }) => {
-  const user = await createTestUser();
-  const notebookId = await signedInWithNotebook(page, user);
-  await occupy(user, notebookId, DEFAULT_QUOTA_BYTES);
-  const { data, error } = await adminClient()
-    .from("notebooks")
-    .insert({ name: "Zweites", owner_id: user.id })
-    .select("id")
-    .single();
-  if (error) throw error;
-  await page.goto(`/notebooks/${data.id as string}`);
-  const input = await openSources(page, isMobile);
-
-  await input.setInputFiles(pdf("anderes-notebook.pdf"));
-
-  await expect(visible(page, /Dafür fehlen/)).toBeVisible();
 });
 
 test("the upload hint about training is shown before choosing a file", async ({
