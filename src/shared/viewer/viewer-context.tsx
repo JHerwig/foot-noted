@@ -12,7 +12,7 @@ export type ViewerTarget = {
   requestId: number;
 };
 
-type OpenRequest = Omit<ViewerTarget, "requestId">;
+export type OpenRequest = Omit<ViewerTarget, "requestId">;
 
 type ViewerContextValue = {
   target: ViewerTarget | null;

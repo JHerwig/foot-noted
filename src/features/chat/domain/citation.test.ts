@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { MIN_QUOTE_CHARS, normalizeForQuote, quoteAppearsOnPage } from "./citation";
+import { MIN_QUOTE_CHARS, normalizeForQuote } from "@/shared/quote/quote-text";
+import { quoteAppearsOnPage } from "./citation";
 
 const PAGE =
   "Die Kündigungsfrist beträgt drei Monate zum Monatsende. Eine Kündi-\ngungsfrist von weniger Zeit ist unwirksam.";
