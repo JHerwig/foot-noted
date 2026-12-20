@@ -1,7 +1,9 @@
 "use client";
 
-import { ArrowLeft, Trash2 } from "lucide-react";
+import { ArrowLeft, Pencil, Save, Trash2 } from "lucide-react";
+import { useState } from "react";
 import { ROUTES } from "@/shared/config/routes";
+import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
 import { ButtonLink } from "@/shared/ui/button-link";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/shared/ui/sheet";
@@ -9,8 +11,10 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/sh
 type NotebookWorkspaceProps = {
   name: string;
   sourceCount: number;
-  // The sources panel is built on the server and shown in the column and in the mobile sheet.
-  sources: React.ReactNode;
+  // The sources panel is built on the server in both modes. The column shows the one of the chosen
+  // mode, the mobile sheet always the edit one.
+  sourcesEdit: React.ReactNode;
+  sourcesView: React.ReactNode;
   // The history and the question form, built on the server.
   chat: React.ReactNode;
 };
@@ -18,17 +22,34 @@ type NotebookWorkspaceProps = {
 export function NotebookWorkspace({
   name,
   sourceCount,
-  sources,
+  sourcesEdit,
+  sourcesView,
   chat,
 }: Readonly<NotebookWorkspaceProps>) {
+  // Only the first load decides the mode, later uploads or deletions do not switch it.
+  const [editing, setEditing] = useState(sourceCount === 0);
+
   return (
-    <div className="grid h-full grid-cols-1 md:grid-cols-[clamp(var(--sources-column-min),25vw,var(--sources-column-max))_minmax(0,1fr)_minmax(0,1fr)]">
+    <div className="grid h-full grid-cols-1 grid-rows-[minmax(0,1fr)] md:grid-cols-[clamp(var(--sources-column-min),25vw,var(--sources-column-max))_minmax(0,1fr)_minmax(0,1fr)]">
       <aside
         aria-label="Quellen"
-        className="border-line bg-card hidden flex-col gap-3 overflow-y-auto border-r p-4 md:flex"
+        // `relative` keeps the visually hidden file input of the upload inside the scrolling column.
+        className="border-line bg-card relative hidden flex-col gap-3 overflow-y-auto border-r p-4 md:flex"
       >
-        <h2 className="text-lg">Quellen</h2>
-        {sources}
+        <div className="flex items-center gap-2">
+          <h2 className="text-lg">Quellen</h2>
+          <Badge>{sourceCount}</Badge>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="ml-auto"
+            aria-label={editing ? "Bearbeiten beenden" : "Quellen bearbeiten"}
+            onClick={() => setEditing((current) => !current)}
+          >
+            {editing ? <Save aria-hidden /> : <Pencil aria-hidden />}
+          </Button>
+        </div>
+        {editing ? sourcesEdit : sourcesView}
       </aside>
 
       <section aria-label="Verlauf" className="flex min-h-0 flex-col">
@@ -56,13 +77,14 @@ export function NotebookWorkspace({
         <div className="border-line flex border-b p-2 md:hidden">
           <Sheet>
             <SheetTrigger render={<Button variant="outline" className="w-full" />}>
-              #Quellen ({sourceCount})
+              #Quellen <Badge>{sourceCount}</Badge>
+              <Pencil aria-hidden className="ml-auto" />
             </SheetTrigger>
             <SheetContent side="bottom" className="rounded-t-2xl">
               <SheetHeader>
                 <SheetTitle>Quellen</SheetTitle>
               </SheetHeader>
-              <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4">{sources}</div>
+              <div className="relative min-h-0 flex-1 overflow-y-auto px-4 pb-4">{sourcesEdit}</div>
             </SheetContent>
           </Sheet>
         </div>

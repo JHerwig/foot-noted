@@ -16,13 +16,21 @@ type SourceCardProps = {
   source: SourceSummary;
   // Missing when the sizes could not be read, then no size is shown.
   sizeBytes?: number;
+  // The view mode shows the card without delete and retry.
+  editable: boolean;
   retry: (sourceId: string) => Promise<UploadActionResult<object>>;
   remove: (sourceId: string) => Promise<ConfirmDeleteState>;
 };
 
 type DetailItem = { key: string; node: ReactNode };
 
-export function SourceCard({ source, sizeBytes, retry, remove }: Readonly<SourceCardProps>) {
+export function SourceCard({
+  source,
+  sizeBytes,
+  editable,
+  retry,
+  remove,
+}: Readonly<SourceCardProps>) {
   const pages = formatPageCount(source.pageCount);
   const date = dateDisplay(source);
 
@@ -38,7 +46,7 @@ export function SourceCard({ source, sizeBytes, retry, remove }: Readonly<Source
             failureReason={source.failureReason}
             unreadablePages={source.unreadablePages}
           />
-          {source.status === "failed" && isRetryable(source.failureReason) ? (
+          {editable && source.status === "failed" && isRetryable(source.failureReason) ? (
             <RetrySourceButton sourceId={source.id} retry={retry} />
           ) : null}
         </span>
@@ -60,7 +68,9 @@ export function SourceCard({ source, sizeBytes, retry, remove }: Readonly<Source
     <li className="border-line bg-card flex flex-col gap-1 rounded-lg border p-3">
       <div className="flex items-start justify-between gap-2">
         <SourceName name={source.name} />
-        <DeleteSourceDialog sourceId={source.id} name={source.name} remove={remove} />
+        {editable ? (
+          <DeleteSourceDialog sourceId={source.id} name={source.name} remove={remove} />
+        ) : null}
       </div>
       <span className="text-muted-foreground flex flex-wrap items-center gap-x-2 text-xs">
         {details.map((item, index) => (

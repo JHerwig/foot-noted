@@ -5,13 +5,17 @@ import type { SourceSummary } from "../application/list-sources";
 import type { SourceSizesResult } from "../application/source-sizes";
 import type { StorageUsageResult } from "../application/storage-usage";
 import { hasOpenSources } from "./source-display";
+import { groupSources, viewableSources } from "./source-groups";
 import { SourceCard } from "./source-card";
 import { SourcesRefresher } from "./sources-refresher";
 import { UploadSource, type UploadActionResult } from "./upload-source";
 
+export type SourcesMode = "edit" | "view";
+
 type SourcesPanelProps = {
   notebookId: string;
   sources: SourceSummary[];
+  mode: SourcesMode;
   usage: StorageUsageResult;
   // Missing when the sizes could not be read, then no size is shown.
   sizes: SourceSizesResult;
@@ -24,6 +28,7 @@ type SourcesPanelProps = {
 export function SourcesPanel({
   notebookId,
   sources,
+  mode,
   usage,
   sizes,
   start,
@@ -31,35 +36,67 @@ export function SourcesPanel({
   retry,
   remove,
 }: Readonly<SourcesPanelProps>) {
-  return (
-    <div className="flex flex-col gap-3">
-      <SourcesRefresher active={hasOpenSources(sources)} />
-      {sources.length === 0 ? (
-        <p className="text-muted-foreground text-sm">Noch keine Quellen.</p>
-      ) : (
+  const editable = mode === "edit";
+
+  function renderList(list: SourceSummary[], label?: string) {
+    return (
+      <section aria-label={label} className="flex flex-col gap-2">
+        {label ? <h3 className="text-muted-foreground text-sm font-medium">{label}</h3> : null}
         <ul className="flex flex-col gap-2">
-          {sources.map((source) => (
+          {list.map((source) => (
             <SourceCard
               key={source.id}
               source={source}
               sizeBytes={
                 sizes.status === "ok" ? (sizes.bytesBySourceId[source.id] ?? 0) : undefined
               }
+              editable={editable}
               retry={retry}
               remove={remove}
             />
           ))}
         </ul>
-      )}
+      </section>
+    );
+  }
+
+  function renderSources() {
+    if (sources.length === 0) {
+      return <p className="text-muted-foreground text-sm">Noch keine Quellen.</p>;
+    }
+    if (!editable) {
+      const viewable = viewableSources(sources);
+      if (viewable.length === 0) {
+        return <p className="text-muted-foreground text-sm">Keine fehlerfreien Quellen.</p>;
+      }
+      return renderList(viewable);
+    }
+    const groups = groupSources(sources);
+    return (
+      <>
+        {groups.ready.length > 0 ? renderList(groups.ready, "Bereit") : null}
+        {groups.failed.length > 0 ? renderList(groups.failed, "Fehlerhaft") : null}
+      </>
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-3">
+      <SourcesRefresher active={hasOpenSources(sources)} />
+      {renderSources()}
       {usage.status === "ok" && (
         <p className="text-muted-foreground text-xs">
           {formatMegabytes(usage.usedBytes)} MB von {formatMegabytes(usage.maxBytes)} MB belegt
         </p>
       )}
-      <UploadSource notebookId={notebookId} start={start} complete={complete} />
-      <Button variant="outline" disabled>
-        + URL hinzufügen
-      </Button>
+      {editable ? (
+        <>
+          <UploadSource notebookId={notebookId} start={start} complete={complete} />
+          <Button variant="outline" disabled>
+            + URL hinzufügen
+          </Button>
+        </>
+      ) : null}
     </div>
   );
 }
