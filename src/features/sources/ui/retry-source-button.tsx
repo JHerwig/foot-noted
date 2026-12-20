@@ -38,9 +38,10 @@ export function RetrySourceButton({ sourceId, retry }: Readonly<RetrySourceButto
           type="button"
           variant="outline"
           size="icon"
-          // The pseudo-element grows the touch target to 44 px (docs/ui-guidelines.md) around the 36 px
-          // button.
-          className="relative -my-2 size-9 rounded-full after:absolute after:-inset-1 after:content-['']"
+          // The pseudo-element reaches 8 px beyond each edge, so that the 1 px border and the pixel
+          // snapping on dense screens still leave 44 px to tap (docs/ui-guidelines.md). The card keeps
+          // more than 8 px between this button and the badge, so that the two never overlap.
+          className="relative -my-2 size-9 rounded-full after:absolute after:-inset-2 after:content-['']"
           aria-label={RETRY_LABEL}
           disabled={pending}
           onClick={run}

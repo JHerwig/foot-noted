@@ -39,10 +39,15 @@ export async function insertSource(
   return data.id as string;
 }
 
-// On mobile the sources live in a sheet, on desktop in a column.
+// On mobile the sources live in a sheet, on desktop in a column. The sheet slides in, so the
+// position of its content is only stable once the animations have finished.
 export async function openSources(page: Page, isMobile: boolean) {
   await page.waitForLoadState("networkidle");
-  if (isMobile) await page.getByRole("button", { name: /#Quellen/ }).click();
+  if (!isMobile) return;
+  await page.getByRole("button", { name: /#Quellen/ }).click();
+  await page.waitForFunction(() =>
+    document.getAnimations().every((animation) => animation.playState === "finished"),
+  );
 }
 
 // The same panel sits in the column and the sheet, only one of them is visible.

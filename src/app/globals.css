@@ -32,6 +32,8 @@
   --radius-citation: 11px;
   --radius-card: 14px;
   --radius-sheet: 20px;
+  --sources-column-min: 16.25rem;
+  --sources-column-max: 18.5rem;
 
   /* Bottom navigation: one 44px touch target, 4px padding on both sides and the 1px top border. The
      mobile sheet ends at this height so that it never covers the navigation. */

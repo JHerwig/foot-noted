@@ -1,5 +1,6 @@
 import { formatMegabytes } from "@/shared/lib/megabytes";
 import { Button } from "@/shared/ui/button";
+import type { ConfirmDeleteState } from "@/shared/ui/confirm-delete-dialog";
 import type { SourceSummary } from "../application/list-sources";
 import type { SourceSizesResult } from "../application/source-sizes";
 import type { StorageUsageResult } from "../application/storage-usage";
@@ -17,6 +18,7 @@ type SourcesPanelProps = {
   start: Parameters<typeof UploadSource>[0]["start"];
   complete: (sourceId: string) => Promise<UploadActionResult<object>>;
   retry: (sourceId: string) => Promise<UploadActionResult<object>>;
+  remove: (sourceId: string) => Promise<ConfirmDeleteState>;
 };
 
 export function SourcesPanel({
@@ -27,6 +29,7 @@ export function SourcesPanel({
   start,
   complete,
   retry,
+  remove,
 }: Readonly<SourcesPanelProps>) {
   return (
     <div className="flex flex-col gap-3">
@@ -43,6 +46,7 @@ export function SourcesPanel({
                 sizes.status === "ok" ? (sizes.bytesBySourceId[source.id] ?? 0) : undefined
               }
               retry={retry}
+              remove={remove}
             />
           ))}
         </ul>

@@ -47,9 +47,9 @@ Zentrierte Karte mit App-Name, Anmeldefeldern, `Anmelden`, `Passwort zurücksetz
 
 ### Notebook
 
-Desktop: drei feste Spalten, ohne Layoutsprünge.
+Desktop: drei Spalten, ohne Layoutsprünge. Die Quellen-Spalte wächst mit dem Viewport von 16,25 rem (260 px) auf höchstens 18,5 rem, ab dieser Breite steht die Statuszeile einer fehlgeschlagenen Quelle (Badge, Retry, Dateigröße) in einer Zeile. Beide Werte sind die Tokens `--sources-column-min` und `--sources-column-max`.
 
-| Quellen (260 px) | Verlauf | PDF-Viewer |
+| Quellen (16,25 bis 18,5 rem) | Verlauf | PDF-Viewer |
 | --- | --- | --- |
 | Karte pro Quelle: Name, Seitenzahl, Datum mit Tooltip, Status. Darunter `+ PDF hochladen` und `+ URL hinzufügen` (Preview) | Kopfzeile mit Zurück, Name und Verlauf leeren (Mülleimer, rot). Verlauf. Unten Eingabefeld, darunter Agentenauswahl und `Fragen` | Leer bis zum ersten Klick auf Zitat oder Quelle, danach Seite mit markierter Stelle |
 

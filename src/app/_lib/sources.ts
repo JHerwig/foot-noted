@@ -2,7 +2,9 @@ import "server-only";
 import { join } from "node:path";
 import {
   createPdfExtractor,
+  createSupabaseFileRemover,
   createSupabaseIndexStore,
+  createSupabaseNotebookFiles,
   createSupabaseProcessingStore,
   createSupabaseRetryStore,
   createSupabaseSourceDownloader,
@@ -73,5 +75,13 @@ export function getRetryContext(ownerId: string) {
     ownerId,
     sources: createSupabaseSourceRepository(getAdminClient()),
     retry: createSupabaseRetryStore(getAdminClient()),
+  };
+}
+
+export function getNotebookFileServices() {
+  const admin = getAdminClient();
+  return {
+    lister: createSupabaseNotebookFiles(admin),
+    remover: createSupabaseFileRemover(admin),
   };
 }

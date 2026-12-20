@@ -1,12 +1,15 @@
 import { Fragment, type ReactNode } from "react";
 import { formatMegabytes } from "@/shared/lib/megabytes";
+import type { ConfirmDeleteState } from "@/shared/ui/confirm-delete-dialog";
 import type { SourceSummary } from "../application/list-sources";
 import { isRetryable } from "../domain/failure-reason";
 import type { UploadActionResult } from "./upload-source";
+import { DeleteSourceDialog } from "./delete-source-dialog";
 import { dateDisplay, formatPageCount } from "./source-display";
 import { SourceDate } from "./source-date";
 import { showsStatusBadge } from "./source-status";
 import { RetrySourceButton } from "./retry-source-button";
+import { SourceName } from "./source-name";
 import { SourceStatusBadge } from "./source-status-badge";
 
 type SourceCardProps = {
@@ -14,11 +17,12 @@ type SourceCardProps = {
   // Missing when the sizes could not be read, then no size is shown.
   sizeBytes?: number;
   retry: (sourceId: string) => Promise<UploadActionResult<object>>;
+  remove: (sourceId: string) => Promise<ConfirmDeleteState>;
 };
 
 type DetailItem = { key: string; node: ReactNode };
 
-export function SourceCard({ source, sizeBytes, retry }: Readonly<SourceCardProps>) {
+export function SourceCard({ source, sizeBytes, retry, remove }: Readonly<SourceCardProps>) {
   const pages = formatPageCount(source.pageCount);
   const date = dateDisplay(source);
 
@@ -28,7 +32,7 @@ export function SourceCard({ source, sizeBytes, retry }: Readonly<SourceCardProp
     details.push({
       key: "status",
       node: (
-        <span className="inline-flex items-center gap-1">
+        <span className="inline-flex items-center gap-3">
           <SourceStatusBadge status={source.status} failureReason={source.failureReason} />
           {source.status === "failed" && isRetryable(source.failureReason) ? (
             <RetrySourceButton sourceId={source.id} retry={retry} />
@@ -50,7 +54,10 @@ export function SourceCard({ source, sizeBytes, retry }: Readonly<SourceCardProp
 
   return (
     <li className="border-line bg-card flex flex-col gap-1 rounded-lg border p-3">
-      <span className="font-medium break-words">{source.name}</span>
+      <div className="flex items-start justify-between gap-2">
+        <SourceName name={source.name} />
+        <DeleteSourceDialog sourceId={source.id} name={source.name} remove={remove} />
+      </div>
       <span className="text-muted-foreground flex flex-wrap items-center gap-x-2 text-xs">
         {details.map((item, index) => (
           <Fragment key={item.key}>
