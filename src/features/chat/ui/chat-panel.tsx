@@ -5,9 +5,10 @@ import { useId, useState } from "react";
 import { Button } from "@/shared/ui/button";
 import { Accordion } from "@/shared/ui/accordion";
 import { FormMessage } from "@/shared/ui/form-parts";
-import type { AnswerQuestionResult } from "../application/answer-question";
+import type { Answer, AnswerQuestionResult } from "../application/answer-question";
 import type { SourceSearchResult } from "../application/search-notebook";
 import { AnswerCard } from "./answer-card";
+import { ContradictingAnswers } from "./contradicting-answers";
 import { groupSearchResults, hasSearchGroups, type Contradiction } from "./search-groups";
 import {
   NOT_REWRITTEN_NOTICE,
@@ -121,9 +122,7 @@ function Outcome({ result }: Readonly<{ result: AnswerQuestionResult }>) {
       {result.rewritten ? null : (
         <p className="text-muted-foreground text-xs">{NOT_REWRITTEN_NOTICE}</p>
       )}
-      {result.status === "answered" && result.answers[0] ? (
-        <AnswerCard answer={result.answers[0]} />
-      ) : null}
+      {result.status === "answered" ? <Answers answers={result.answers} /> : null}
       {result.status === "no-answer" ? <FormMessage>{NO_ANSWER_MESSAGE}</FormMessage> : null}
       {result.status === "provider-error" ? (
         <FormMessage>{providerErrorMessage(result.reason)}</FormMessage>
@@ -150,6 +149,12 @@ function Outcome({ result }: Readonly<{ result: AnswerQuestionResult }>) {
       ) : null}
     </div>
   );
+}
+
+function Answers({ answers }: Readonly<{ answers: Answer[] }>) {
+  const [only, ...others] = answers;
+  if (others.length > 0) return <ContradictingAnswers answers={answers} />;
+  return only ? <AnswerCard answer={only} /> : null;
 }
 
 function SourceResults({ sources }: Readonly<{ sources: SourceSearchResult[] }>) {

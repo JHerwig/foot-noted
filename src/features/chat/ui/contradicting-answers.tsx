@@ -1,0 +1,23 @@
+import { TriangleAlert } from "lucide-react";
+import type { Answer } from "../application/answer-question";
+import { AnswerCard } from "./answer-card";
+import { CONTRADICTION_WARNING } from "./search-messages";
+
+// The warning comes first and covers every answer below it. None of them is a preferred one: the
+// order is the model's, and the warning says that no answer is marked as correct (ADR 0002).
+export function ContradictingAnswers({ answers }: Readonly<{ answers: Answer[] }>) {
+  return (
+    <section aria-label="Widersprüchliche Antworten" className="flex flex-col gap-3">
+      <p
+        role="status"
+        className="border-warn bg-warn-bg text-text flex items-start gap-2 rounded-lg border p-3 text-sm"
+      >
+        <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
+        <span>{CONTRADICTION_WARNING}</span>
+      </p>
+      {answers.map((answer) => (
+        <AnswerCard key={answer.text} answer={answer} />
+      ))}
+    </section>
+  );
+}
