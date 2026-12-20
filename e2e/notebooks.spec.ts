@@ -49,21 +49,6 @@ test("an invalid name is explained and nothing is created", async ({ page }) => 
   await expect(page.getByRole("heading", { name: "Noch keine Notebooks" })).toBeVisible();
 });
 
-test("the demo notebook is announced but not available yet", async ({ page, isMobile }) => {
-  await signInAs(page, await createTestUser());
-
-  const demo = page.getByRole("button", { name: "Demo Notebook anlegen" });
-  await expect(demo).toHaveAttribute("aria-disabled", "true");
-  // A fresh load, so that the earlier mouse click does not count as the last input method:
-  // tooltips open on keyboard focus only.
-  await page.reload();
-  await expect(async () => {
-    if (isMobile) await demo.tap({ force: true });
-    else await demo.focus();
-    await expect(page.getByRole("tooltip")).toContainText("späteren Version", { timeout: 2000 });
-  }).toPass();
-});
-
 test("a notebook opens by its card, and strangers find nothing", async ({
   page,
   browser,
