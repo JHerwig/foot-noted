@@ -26,13 +26,13 @@ Regeln, die erst durch Code oder CI wirken, sind als **Ziel** markiert und mit i
 - Standard ist nur das Projekt `desktop`. Zusätzlich auf `mobile` läuft ein Test, wenn er Responsive-Verhalten prüft: anderes Layout oder andere Bedienelemente auf kleinen Viewports (Sheets, Navigation), Touch-Targets, Geräte-Eingaben. Formular-, Session- und Dialoglogik zählt nicht dazu.
 - Der Hauptpfad läuft auf beiden Viewports.
 - Die manuelle Prüfung „Auf Mobile geprüft“ aus der Definition of Done bleibt unverändert und wird durch diese Regel nicht ersetzt.
-- Die Zuordnung steht zentral in `playwright.config.ts` (`DESKTOP_ONLY_SPECS`), nicht in `test.skip(isMobile)` in den Tests. Heute gilt das für ganze Spec-Dateien (#223). Gemischte Specs werden in #214 sortiert.
+- Die Zuordnung steht zentral in `playwright.config.ts`, nicht in `test.skip(isMobile)` in den Tests: `DESKTOP_ONLY_SPECS` für ganze Spec-Dateien (#223) und `DESKTOP_ONLY_CASES` für einzelne Fälle gemischter Specs, nach dem Anfang ihres Titels (#214). Ein neuer Fall ohne Eintrag läuft auf beiden Projekten, bis er begründet eingetragen wird.
 
 ## Aufbau und Stabilität
 
 - Jeder Test ist unabhängig, legt seine Daten selbst an (eigener Nutzer) und räumt sie auf. So bleibt Parallelität sicher, und nutzerbezogene Werte (Kontingent, fremde Quellen) bleiben prüfbar.
 - Vorbedingungen entstehen über Admin-Client oder API, nicht über UI-Schritte.
-- **Ziel (#222):** Der Login des Test-Nutzers läuft ohne Formular (Session-Injektion pro Test mit eigenem Nutzer), nur die Login-Specs loggen sich über die UI ein. Ein geteilter Login pro Worker (`storageState`) ist ausgeschlossen, weil er die Nutzer-Isolation aufweicht. Eingeführt wird es erst nach Messung des tatsächlichen Gewinns.
+- Der Login des Test-Nutzers läuft ohne Formular (`signInWithoutForm` in `e2e/support/session.ts`: Session-Injektion pro Test mit eigenem Nutzer, #222). Nur die Login-Specs loggen sich über die UI ein. Ein geteilter Login pro Worker (`storageState`) ist ausgeschlossen, weil er die Nutzer-Isolation aufweicht.
 - Keine festen Pausen, kein `networkidle` in neuen Tests. Gewartet wird auf sichtbaren Zustand.
 - Selektoren über Rolle, Label oder Text. CSS-Selektoren und `first()` nur mit Begründung.
 - Gemeinsame Helfer (Login, Nutzer, Notebook, Quelle) liegen in `e2e/support/` und werden nicht pro Spec neu geschrieben.
