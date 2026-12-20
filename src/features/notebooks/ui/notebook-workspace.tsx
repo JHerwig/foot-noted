@@ -19,7 +19,7 @@ export function NotebookWorkspace({
   sources,
 }: Readonly<NotebookWorkspaceProps>) {
   return (
-    <div className="grid h-full grid-cols-1 md:grid-cols-[260px_minmax(0,1fr)_minmax(0,1fr)]">
+    <div className="grid h-full grid-cols-1 md:grid-cols-[clamp(var(--sources-column-min),25vw,var(--sources-column-max))_minmax(0,1fr)_minmax(0,1fr)]">
       <aside
         aria-label="Quellen"
         className="border-line bg-card hidden flex-col gap-3 overflow-y-auto border-r p-4 md:flex"
