@@ -5,8 +5,8 @@ import { createNotebook, insertSource, openSources, signIn, visible } from "./su
 test.afterAll(deleteCreatedUsers);
 
 const MEGABYTE = 1024 * 1024;
-// 2,9 MB, shown rounded up to one decimal.
-const OTHER_NOTEBOOK_BYTES = Math.round(2.9 * MEGABYTE);
+// A size that is exact in binary, so the figures are not shifted by rounding up to one decimal.
+const OTHER_NOTEBOOK_BYTES = 2.5 * MEGABYTE;
 
 test("a notebook shows only its own storage and what is left of the quota for it", async ({
   page,
@@ -20,11 +20,11 @@ test("a notebook shows only its own storage and what is left of the quota for it
 
   await page.goto(`/notebooks/${second}`);
   await openSources(page, isMobile);
-  await expect(visible(page, "0 MB von 97,1 MB belegt")).toBeVisible();
+  await expect(visible(page, "0 MB von 97,5 MB belegt")).toBeVisible();
 
   await page.goto(`/notebooks/${first}`);
   await openSources(page, isMobile);
-  await expect(visible(page, "2,9 MB von 100 MB belegt")).toBeVisible();
+  await expect(visible(page, "2,5 MB von 100 MB belegt")).toBeVisible();
 });
 
 test("the notebooks of another user do not change the shown storage", async ({
