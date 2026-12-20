@@ -160,3 +160,42 @@ test("on a phone a swipe to the left or right turns the page", async ({ page, co
   await swipe(40, width - 40);
   await expect(viewer.getByText("Erste Seite mit dem Einleitungstext")).toBeVisible();
 });
+
+test("the zoom buttons and the slider enlarge the page, which then scrolls", async ({ page }) => {
+  await openNotebook(page);
+  if (test.info().project.name === "mobile") {
+    await page.getByRole("button", { name: /Quellen/ }).click();
+  }
+  await page.getByRole("button", { name: "Mietvertrag.pdf", exact: true }).click();
+  const viewer = page.getByRole("complementary", { name: "PDF-Viewer" });
+  const sheet = viewer.locator(".react-pdf__Page");
+  await expect(viewer.getByText("Erste Seite mit dem Einleitungstext")).toBeVisible();
+  const width = async () => (await sheet.boundingBox())?.width ?? 0;
+  const scrolls = () =>
+    sheet.evaluate((element) => {
+      const container = element.closest(".overflow-auto");
+      return container ? container.scrollWidth > container.clientWidth : false;
+    });
+  const base = await width();
+  await expect(viewer.getByText("100 %")).toBeVisible();
+  await expect(viewer.getByRole("button", { name: "Verkleinern" })).toBeDisabled();
+  expect(await scrolls()).toBe(false);
+
+  await viewer.getByRole("button", { name: "Vergrößern" }).click();
+  await viewer.getByRole("button", { name: "Vergrößern" }).click();
+
+  await expect(viewer.getByText("150 %")).toBeVisible();
+  await expect.poll(width).toBeGreaterThan(base * 1.45);
+  await expect.poll(width).toBeLessThan(base * 1.55);
+  expect(await scrolls()).toBe(true);
+
+  await viewer.getByRole("slider", { name: "Zoom" }).focus();
+  await viewer.getByRole("slider", { name: "Zoom" }).press("End");
+
+  await expect(viewer.getByText("300 %")).toBeVisible();
+  await expect(viewer.getByRole("button", { name: "Vergrößern" })).toBeDisabled();
+  await expect.poll(width).toBeGreaterThan(base * 2.9);
+
+  await viewer.getByRole("button", { name: "Verkleinern" }).click();
+  await expect(viewer.getByText("275 %")).toBeVisible();
+});
