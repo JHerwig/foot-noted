@@ -182,3 +182,26 @@ test("only a failed source offers a retry", async ({ page, isMobile }) => {
   await expect(visible(page, "Fertig.pdf")).toBeVisible();
   await expect(page.getByRole("button", { name: "Erneut versuchen" })).toHaveCount(0);
 });
+
+test("many sources scroll inside the sheet on mobile", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "The sheet only exists on mobile");
+  const user = await createTestUser();
+  const notebookId = await createNotebook(user);
+  for (let index = 0; index < 14; index++) {
+    await insertSource(user, notebookId, { name: `Quelle ${index}.pdf`, page_count: 2 });
+  }
+  await signIn(page, user);
+  await page.goto(`/notebooks/${notebookId}`);
+  await openSources(page, isMobile);
+
+  const sheet = page.locator('[data-slot="sheet-content"]');
+  const height = (await sheet.boundingBox())?.height ?? 0;
+  const viewport = page.viewportSize()?.height ?? 0;
+  expect(height).toBeLessThanOrEqual(viewport * 0.85 + 1);
+
+  await page.getByRole("button", { name: "Schließen" }).filter({ visible: true }).waitFor();
+  await page.getByText("Quelle 13.pdf").filter({ visible: true }).scrollIntoViewIfNeeded();
+  await expect(
+    page.getByRole("button", { name: /PDF hochladen/ }).filter({ visible: true }),
+  ).toBeVisible();
+});

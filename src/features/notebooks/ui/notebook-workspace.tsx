@@ -62,7 +62,7 @@ export function NotebookWorkspace({
               <SheetHeader>
                 <SheetTitle>Quellen</SheetTitle>
               </SheetHeader>
-              <div className="px-4 pb-4">{sources}</div>
+              <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4">{sources}</div>
             </SheetContent>
           </Sheet>
         </div>
