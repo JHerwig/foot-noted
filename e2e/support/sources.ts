@@ -43,7 +43,12 @@ export async function insertSource(
 // position of its content is only stable once the animations have finished.
 export async function openSources(page: Page, isMobile: boolean) {
   await page.waitForLoadState("networkidle");
-  if (!isMobile) return;
+  if (!isMobile) {
+    // From existing sources on, the column starts in view mode, without upload and delete buttons.
+    const edit = page.getByRole("button", { name: "Quellen bearbeiten" });
+    if (await edit.isVisible()) await edit.click();
+    return;
+  }
   await page.getByRole("button", { name: /#Quellen/ }).click();
   await page.waitForFunction(() =>
     document.getAnimations().every((animation) => animation.playState === "finished"),
