@@ -54,10 +54,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
-      - name: Start a fresh local Supabase
-        run: pnpm db:start
-      - name: Export its connection settings
-        run: pnpm exec supabase status -o json | node scripts/ci-supabase-env.mjs >> "$GITHUB_ENV"
+      - uses: ./.github/actions/start-supabase
       - name: Seed the placeholder user
         run: pnpm db:seed
       - name: Unit and integration tests with coverage
@@ -77,15 +74,27 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
-      - name: Start a fresh local Supabase
-        run: pnpm db:start
-      - name: Export its connection settings
-        run: pnpm exec supabase status -o json | node scripts/ci-supabase-env.mjs >> "$GITHUB_ENV"
+      - uses: ./.github/actions/start-supabase
       - name: Seed the placeholder user
         run: pnpm db:seed
       - name: Seed the account the E2E suite signs in with
         run: pnpm db:seed:e2e
-      - run: pnpm exec playwright install --with-deps chromium
+      - name: Read the Playwright version
+        id: playwright
+        run: echo "version=$(pnpm exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+      - name: Cache the Playwright browsers
+        id: playwright-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+      # System packages are not part of the cache and are always needed.
+      - name: Install the browser
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Install the system dependencies of the cached browser
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: pnpm exec playwright install-deps chromium
       - run: pnpm test:e2e
       - uses: actions/upload-artifact@v4
         if: failure()
