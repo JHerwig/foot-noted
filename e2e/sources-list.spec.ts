@@ -93,6 +93,11 @@ test("a failed source names the reason and what to do", async ({ page, isMobile 
   await openSources(page, isMobile);
 
   await expect(visible(page, "Fehlgeschlagen")).toBeVisible();
+  await expect(visible(page, /passwortgeschützt.*erneut hoch/)).toHaveCount(0);
+  await page
+    .getByRole("button", { name: /Fehlergrund anzeigen/ })
+    .filter({ visible: true })
+    .click();
   await expect(visible(page, /passwortgeschützt.*erneut hoch/)).toBeVisible();
 });
 
