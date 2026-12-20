@@ -227,3 +227,55 @@ test("the mouse wheel over the page zooms by one step around the pointer", async
   await page.mouse.wheel(0, 100);
   await expect(viewer.getByText("100 %")).toBeVisible();
 });
+
+test("a zoomed page is dragged with the pressed mouse button, a page at 100 % is not", async ({
+  page,
+}) => {
+  test.skip(test.info().project.name === "mobile", "mouse only");
+  await openNotebook(page);
+  await page.getByRole("button", { name: "Mietvertrag.pdf", exact: true }).click();
+  const viewer = page.getByRole("complementary", { name: "PDF-Viewer" });
+  const sheet = viewer.locator(".react-pdf__Page");
+  await expect(viewer.getByText("Erste Seite mit dem Einleitungstext")).toBeVisible();
+  const scroll = () =>
+    sheet.evaluate((element) => {
+      const container = element.closest(".overflow-auto");
+      return { left: container?.scrollLeft ?? 0, top: container?.scrollTop ?? 0 };
+    });
+  const cursor = () =>
+    sheet.evaluate((element) => getComputedStyle(element.closest(".overflow-auto")!).cursor);
+  const box = await sheet.boundingBox();
+  const start = { x: (box?.x ?? 0) + (box?.width ?? 0) * 0.6, y: (box?.y ?? 0) + 60 };
+
+  expect(await cursor()).not.toBe("grab");
+  await page.mouse.move(start.x, start.y);
+  await page.mouse.down();
+  await page.mouse.move(start.x - 60, start.y - 40, { steps: 4 });
+  await page.mouse.up();
+  expect(await scroll()).toEqual({ left: 0, top: 0 });
+
+  await viewer.getByRole("slider", { name: "Zoom" }).focus();
+  await viewer.getByRole("slider", { name: "Zoom" }).press("End");
+  await expect(viewer.getByText("300 %")).toBeVisible();
+  await expect.poll(cursor).toBe("grab");
+  // The scroll position of the zoom settles within a few frames, the drag starts after that.
+  await page.evaluate(async () => {
+    for (let frame = 0; frame < 30; frame += 1) {
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+    }
+  });
+  const before = await scroll();
+  await page.mouse.move(start.x, start.y);
+  await page.mouse.down();
+  await page.mouse.move(start.x - 60, start.y + 40, { steps: 4 });
+  expect(await cursor()).toBe("grabbing");
+  await page.mouse.up();
+
+  const after = await scroll();
+  expect(Math.round(after.left - before.left)).toBe(60);
+  expect(Math.round(before.top - after.top)).toBe(40);
+  await page.mouse.down();
+  await page.mouse.move(start.x + 1500, start.y + 1500, { steps: 4 });
+  await page.mouse.up();
+  expect(await scroll()).toEqual({ left: 0, top: 0 });
+});

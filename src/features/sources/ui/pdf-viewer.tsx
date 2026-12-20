@@ -1,13 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
 import { Document, Page, pdfjs } from "react-pdf";
 import "react-pdf/dist/Page/TextLayer.css";
 import { Button } from "@/shared/ui/button";
 import { FormMessage } from "@/shared/ui/form-parts";
 import type { ViewerTarget } from "@/shared/viewer/viewer-context";
-import { clampPage, showsPageNavigation, swipeDirection } from "./page-navigation";
+import { clampPage, showsPageNavigation } from "./page-navigation";
+import { useViewerPointers } from "./use-viewer-pointers";
 import { useViewerZoom } from "./use-viewer-zoom";
 import { MIN_ZOOM } from "./viewer-zoom";
 import { ZoomControls } from "./zoom-controls";
@@ -44,7 +45,11 @@ export function PdfViewer({ target }: Readonly<{ target: ViewerTarget }>) {
   const [failed, setFailed] = useState(false);
   const { containerRef, zoom, zoomTo, stepBy } = useViewerZoom();
   const width = useWidth(containerRef);
-  const swipeStart = useRef<{ x: number; y: number } | null>(null);
+  const { handlers, dragging } = useViewerPointers({
+    containerRef,
+    zoom,
+    onSwipe: (direction) => goTo(direction === "next" ? page + 1 : page - 1),
+  });
 
   function goTo(requested: number) {
     const next = clampPage(requested, pageCount);
@@ -102,25 +107,9 @@ export function PdfViewer({ target }: Readonly<{ target: ViewerTarget }>) {
       <div className="relative flex min-h-0 flex-1">
         <div
           ref={containerRef}
-          // `pan-y` leaves the vertical scrolling to the browser and delivers the horizontal swipe. A
-          // zoomed page is moved in both directions, so there the browser takes both.
-          className={`min-h-0 flex-1 overflow-auto p-2 ${
-            zoom > MIN_ZOOM ? "touch-pan-x touch-pan-y" : "touch-pan-y"
-          }`}
-          onPointerDown={(event) => {
-            swipeStart.current =
-              event.pointerType === "touch" ? { x: event.clientX, y: event.clientY } : null;
-          }}
-          onPointerCancel={() => {
-            swipeStart.current = null;
-          }}
-          onPointerUp={(event) => {
-            const start = swipeStart.current;
-            swipeStart.current = null;
-            if (!start || zoom > MIN_ZOOM) return;
-            const direction = swipeDirection(event.clientX - start.x, event.clientY - start.y);
-            if (direction) goTo(direction === "next" ? page + 1 : page - 1);
-          }}
+          // `pan-y` leaves the vertical scrolling to the browser and delivers the horizontal swipe.
+          className={`min-h-0 flex-1 overflow-auto p-2 ${zoomedClasses(zoom, dragging)}`}
+          {...handlers}
         >
           {failed ? (
             <div className="flex flex-col items-start gap-2">
@@ -169,6 +158,13 @@ export function PdfViewer({ target }: Readonly<{ target: ViewerTarget }>) {
       </div>
     </div>
   );
+}
+
+// A zoomed page is moved in both directions, a page at 100 % only up and down and its swipe turns
+// the page. The mouse drags the zoomed page, so its text cannot be selected there.
+function zoomedClasses(zoom: number, dragging: boolean): string {
+  if (zoom <= MIN_ZOOM) return "touch-pan-y";
+  return `touch-pan-x touch-pan-y select-none ${dragging ? "cursor-grabbing" : "cursor-grab"}`;
 }
 
 function Loading() {

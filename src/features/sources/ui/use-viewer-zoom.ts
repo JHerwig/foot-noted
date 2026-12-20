@@ -88,12 +88,18 @@ export function useViewerZoom() {
     }
     let frames = 0;
     let handle = 0;
+    let placed = { left: container.scrollLeft, top: container.scrollTop };
     const retry = () => {
       frames += 1;
-      if (apply() || frames >= SCROLL_RETRY_FRAMES) {
+      // Somebody else moved the page meanwhile, e.g. by dragging it. That wins.
+      const moved =
+        Math.abs(container.scrollLeft - placed.left) >= SCROLL_TOLERANCE_PX ||
+        Math.abs(container.scrollTop - placed.top) >= SCROLL_TOLERANCE_PX;
+      if (moved || apply() || frames >= SCROLL_RETRY_FRAMES) {
         pendingScroll.current = null;
         return;
       }
+      placed = { left: container.scrollLeft, top: container.scrollTop };
       handle = requestAnimationFrame(retry);
     };
     handle = requestAnimationFrame(retry);
