@@ -1,0 +1,10 @@
+name: Reserve the Supabase ports
+description: Keep the ports of the local Supabase out of the range the kernel hands to outgoing connections.
+runs:
+  using: composite
+  steps:
+    # Downloads that run in parallel to the start (build, browser, images) open many connections,
+    # and one of them can take a port like 54322 before the database container binds it.
+    - name: Reserve the ports of the local Supabase
+      run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
+      shell: bash
