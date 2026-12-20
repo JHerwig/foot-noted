@@ -111,7 +111,8 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: `pnpm build && pnpm start --port ${PORT}`,
+    // The CI job builds in parallel to the database start, see ci.yml.
+    command: isCi ? `pnpm start --port ${PORT}` : `pnpm build && pnpm start --port ${PORT}`,
     url: BASE_URL,
     reuseExistingServer: !isCi,
     // The suite signs in far more often from one IP than the real limits allow.
