@@ -1,5 +1,4 @@
-export { login, logout } from "./application/login-logout";
-export type { LoginResult } from "./application/login-logout";
+export { logout } from "./application/logout";
 export { getCurrentUserId } from "./application/session";
 export type { SessionGateway } from "./application/session";
 export { authenticate, getCurrentUser } from "./application/authenticate";

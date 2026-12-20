@@ -1,6 +1,5 @@
 import { expect, type Page } from "@playwright/test";
 
-// Until M2 any non-empty input signs in as the placeholder user.
 export async function signIn(page: Page): Promise<void> {
   await page.goto("/login");
   await page.getByLabel("Benutzername").fill("e2e");

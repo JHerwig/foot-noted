@@ -19,7 +19,8 @@ pnpm exec playwright install chromium   # einmalig, für die E2E-Tests
 pnpm db:start                           # startet die lokale Supabase in Docker
 pnpm db:status                          # zeigt URL, Keys und Connection String
 cp .env.example .env.local              # Werte aus `pnpm db:status` eintragen
-pnpm db:seed                            # legt den Platzhalter-User an (bis M2)
+pnpm db:seed                            # legt den Admin an
+pnpm db:seed:e2e                        # legt das Konto für E2E und Integrationstests an
 ```
 
 ## Start
@@ -57,7 +58,6 @@ Sie werden beim Start und beim Build mit Zod geprüft. Fehlt eine, bricht die Ap
 | `LLM_PROVIDER`, `LLM_FAKE_DELAY_MS` | Nur für Tests: `fake` ersetzt die KI durch eine deterministische Attrappe (E2E setzt es selbst). Auf einer Production-Umgebung wird der Wert abgelehnt |
 | `RATE_LIMIT_SCALE` | Vervielfacht die Limits für Login und Registrierung, Default 1. Nur für Testläufe erhöhen (E2E setzt es selbst) |
 | `ADMIN_USERNAME`, `ADMIN_PASSWORD` | Admin-Account, angelegt von `pnpm db:seed`. Geänderte Werte wirken erst nach `pnpm db:reset` |
-| `PLACEHOLDER_USER_EMAIL`, `PLACEHOLDER_USER_PASSWORD` | Bis M2: Zugangsdaten des Platzhalter-Users, als der jede Anmeldung läuft. Anlegen mit `pnpm db:seed` |
 
 ## Architekturüberblick
 

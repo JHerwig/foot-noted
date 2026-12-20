@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { checkPassword } from "../domain/password";
 import { loginIdentity, parseUsername, type UsernameFailure } from "../domain/username";
-import type { LoginFieldErrors } from "./login-logout";
+import type { LoginFieldErrors } from "./login-field-errors";
 import { PASSWORD_MESSAGES } from "./password-messages";
 import type { SessionGateway } from "./session";
 

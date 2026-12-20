@@ -65,7 +65,7 @@ Details stehen in [features.md](features.md). Persistenz, Fehlerfälle und Mobil
   - [x] Rate Limiting auf Login und Registrierung
   - [x] Profiltabelle mit Rollen, RLS und Admin-Seeding, Protected User
   - [x] Profil: Passwort und E-Mail ändern, Konto löschen
-  - [ ] Platzhalter-Login und seine Tests entfernen (#120)
+  - [x] Platzhalter-Login und seine Tests entfernen (#120)
   - [ ] Aufräumen des Rate Limits in dev und preview prüfen (#178)
 - [x] M3: Notebooks (F2), ohne Demo-Notebook
   - [x] Notebooks auflisten und anlegen (#75)

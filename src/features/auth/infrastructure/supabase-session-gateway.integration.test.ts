@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { loginIdentity } from "../domain/username";
 import { createSupabaseSessionGateway, type CookieJar } from "./supabase-session-gateway";
 
 type StoredCookie = { name: string; value: string; options: Record<string, unknown> };
@@ -29,16 +30,14 @@ function gatewayWith(secure: boolean) {
   return { gateway, store };
 }
 
-const placeholder = {
-  email: process.env.PLACEHOLDER_USER_EMAIL ?? "",
-  password: process.env.PLACEHOLDER_USER_PASSWORD ?? "",
-};
+// The account that `pnpm db:seed:e2e` creates. Its credentials are public.
+const seededAccount = { email: loginIdentity("e2e"), password: "e2e-password" };
 
 describe("supabase session gateway", () => {
   it("creates a session whose cookies are HttpOnly, SameSite=Lax and Secure over HTTPS", async () => {
     const { gateway, store } = gatewayWith(true);
 
-    expect(await gateway.signIn(placeholder)).toEqual({ ok: true });
+    expect(await gateway.signIn(seededAccount)).toEqual({ ok: true });
 
     expect(store.size).toBeGreaterThan(0);
     for (const { options } of store.values()) {
@@ -50,7 +49,7 @@ describe("supabase session gateway", () => {
   it("does not mark cookies Secure over plain HTTP", async () => {
     const { gateway, store } = gatewayWith(false);
 
-    await gateway.signIn(placeholder);
+    await gateway.signIn(seededAccount);
 
     for (const { options } of store.values()) expect(options).toMatchObject({ secure: false });
   });
@@ -58,7 +57,7 @@ describe("supabase session gateway", () => {
   it("rejects wrong credentials without creating a session", async () => {
     const { gateway, store } = gatewayWith(true);
 
-    const outcome = await gateway.signIn({ ...placeholder, password: "definitely-not-it-123" });
+    const outcome = await gateway.signIn({ ...seededAccount, password: "definitely-not-it-123" });
 
     expect(outcome).toEqual({ ok: false });
     expect(store.size).toBe(0);
@@ -72,7 +71,7 @@ describe("supabase session gateway", () => {
 
   it("ends the session on sign out and removes the cookies", async () => {
     const { gateway, store } = gatewayWith(true);
-    await gateway.signIn(placeholder);
+    await gateway.signIn(seededAccount);
 
     await gateway.signOut();
 
