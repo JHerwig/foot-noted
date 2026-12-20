@@ -32,7 +32,7 @@ function ok(sources: SourceSearchResult[]): AnswerQuestionResult {
   const searched = { understood: "Kündigung", rewritten: true, sources };
   return sources.some((source) => source.status === "found")
     ? { status: "answered", answers: [{ text: "Antwort", citations: [] }], ...searched }
-    : { status: "no-answer", ...searched };
+    : { status: "no-answer", reason: "no-passage", ...searched };
 }
 
 async function askWith(result: AnswerQuestionResult, sources = [{ id: "a", name: "A.pdf" }]) {

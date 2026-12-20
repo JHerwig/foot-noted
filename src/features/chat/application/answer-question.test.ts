@@ -325,3 +325,17 @@ describe("selectPassages", () => {
     expect(passages.map((passage) => passage.text)).toEqual(["b1", "kurz"]);
   });
 });
+
+describe("answerQuestion, why there is no answer", () => {
+  it("says there was no passage when the search found nothing", async () => {
+    const { deps } = setup({ llm: [], hits: { rent: [] } });
+
+    expect(await ask(deps)).toMatchObject({ status: "no-answer", reason: "no-passage" });
+  });
+
+  it("says the answer is unconfirmed when passages were found but no citation holds", async () => {
+    const { deps } = setup({ llm: [{ answers: [] }] });
+
+    expect(await ask(deps)).toMatchObject({ status: "no-answer", reason: "unconfirmed" });
+  });
+});

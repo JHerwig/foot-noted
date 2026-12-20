@@ -64,14 +64,17 @@ export type Citation = {
 
 export type Answer = { text: string; citations: Citation[] };
 
+export type NoAnswerReason = "no-passage" | "unconfirmed";
+
 export type ProviderFailure = "rate-limited" | "timeout" | "unavailable" | "invalid-output";
 
 type Searched = { understood: string; rewritten: boolean; sources: SourceSearchResult[] };
 
 export type AnswerQuestionResult =
   | ({ status: "answered"; answers: Answer[] } & Searched)
-  // Nothing in the sources confirms an answer. Shown as "no matching passage found".
-  | ({ status: "no-answer" } & Searched)
+  // "no-passage": the search found nothing to ask the model about. "unconfirmed": passages were
+  // found, but no answer of the model survived the check against the sources.
+  | ({ status: "no-answer"; reason: NoAnswerReason } & Searched)
   | ({ status: "provider-error"; reason: ProviderFailure } & Searched)
   | Exclude<SearchNotebookResult, { status: "ok" }>;
 
@@ -187,7 +190,7 @@ export async function answerQuestion(
     sources: searched.sources,
   };
   const passages = selectPassages(searched.sources, MAX_PASSAGE_CHARS);
-  if (passages.length === 0) return { status: "no-answer", ...context };
+  if (passages.length === 0) return { status: "no-answer", reason: "no-passage", ...context };
 
   const generated = await deps.llm.generate({
     system: SYSTEM_PROMPT,
@@ -213,5 +216,5 @@ export async function answerQuestion(
   const answers = confirm(generated.value.answers, passages, pages, searched.sources);
   return answers.length > 0
     ? { status: "answered", answers, ...context }
-    : { status: "no-answer", ...context };
+    : { status: "no-answer", reason: "unconfirmed", ...context };
 }
