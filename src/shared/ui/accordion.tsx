@@ -3,12 +3,14 @@
 import { ChevronDown } from "lucide-react";
 import { useId, useState, type ReactNode } from "react";
 import { cn } from "@/shared/lib/utils";
-import { Badge } from "@/shared/ui/badge";
+import { Badge, type BadgeTone } from "@/shared/ui/badge";
 
 type AccordionProps = {
   title: string;
   // Shown as a badge next to the title, so it is known without opening the section.
   count: number;
+  // What the section says at a glance: success, warning or danger.
+  tone?: BadgeTone;
   defaultOpen?: boolean;
   children: ReactNode;
 };
@@ -16,6 +18,7 @@ type AccordionProps = {
 export function Accordion({
   title,
   count,
+  tone,
   defaultOpen = false,
   children,
 }: Readonly<AccordionProps>) {
@@ -34,7 +37,7 @@ export function Accordion({
         >
           <span className="flex items-center gap-2">
             {title}
-            <Badge>{count}</Badge>
+            <Badge tone={tone}>{count}</Badge>
           </span>
           <ChevronDown
             aria-hidden
