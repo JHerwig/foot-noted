@@ -1,18 +1,26 @@
-// The E2E suite creates and deletes accounts with the secret key and seeds an admin with public
-// credentials, so it must never run against a remote database. Shared by the Playwright config
-// and the seed script.
+// E2E and integration tests create and delete accounts with the secret key and seed an admin with
+// public credentials, so they must never run against a remote database. Shared by the Playwright
+// config, the Vitest setup and the seed script.
 const LOCAL_HOSTNAMES = new Set(["127.0.0.1", "localhost", "[::1]"]);
 
 // Returns an error message, or undefined if the URL points to the local machine. The message
 // never contains the URL, which may carry credentials.
-export function localDatabaseViolation(supabaseUrl) {
+export function localDatabaseViolation(url, name = "SUPABASE_URL") {
   const refusal =
-    "The E2E suite only runs against a local database (127.0.0.1, localhost or [::1])";
-  if (!supabaseUrl) return `SUPABASE_URL is not set. ${refusal}.`;
+    "E2E and integration tests only run against a local database (127.0.0.1, localhost or [::1])";
+  if (!url) return `${name} is not set. ${refusal}.`;
   try {
-    if (LOCAL_HOSTNAMES.has(new URL(supabaseUrl).hostname)) return undefined;
+    if (LOCAL_HOSTNAMES.has(new URL(url).hostname)) return undefined;
   } catch {
-    return `SUPABASE_URL is not a valid URL. ${refusal}.`;
+    return `${name} is not a valid URL. ${refusal}.`;
   }
-  return `SUPABASE_URL does not point to a local database. ${refusal}.`;
+  return `${name} does not point to a local database. ${refusal}.`;
+}
+
+// The tests reach the database through the Supabase API and directly through DATABASE_URL.
+export function testDatabaseViolation(env) {
+  return (
+    localDatabaseViolation(env.SUPABASE_URL) ??
+    (env.DATABASE_URL ? localDatabaseViolation(env.DATABASE_URL, "DATABASE_URL") : undefined)
+  );
 }

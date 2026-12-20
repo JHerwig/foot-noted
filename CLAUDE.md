@@ -138,7 +138,7 @@ Das README muss einer fremden Person ohne Vorwissen genügen: Was ist das, Vorau
 
 ## Befehle
 
-Alle Befehle laufen mit pnpm. Eine laufende Docker-Runtime ist für `db:*`, `test:coverage` mit Integrationstests und `test:e2e` nötig.
+Alle Befehle laufen mit pnpm. Eine laufende Docker-Runtime ist für `db:*`, `test`, `test:integration`, `test:coverage` und `test:e2e` nötig. Die Testbefehle nutzen immer die lokale Supabase und starten sie bei Bedarf ([ADR 0015](docs/adr/0015-tests-always-use-the-local-database.md)).
 
 | Zweck | Befehl |
 | --- | --- |

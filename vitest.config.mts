@@ -4,8 +4,8 @@ import tailwindcss from "@tailwindcss/vite";
 import { playwright } from "@vitest/browser-playwright";
 import { defineConfig } from "vitest/config";
 
-// Locally the integration tests read their connection settings from .env.local, in CI they come
-// from the job environment. Existing variables are not overridden.
+// Existing variables are not overridden: locally `pnpm test` provides the connection settings of the
+// local Supabase (ADR 0015), in CI they come from the job environment.
 if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 
 const FULL_COVERAGE = { lines: 100, branches: 100, functions: 100, statements: 100 };
@@ -36,6 +36,7 @@ export default defineConfig({
           // The files share one database. Tests that count rows (the account limit) would
           // otherwise see accounts that other files create and delete at the same time.
           fileParallelism: false,
+          globalSetup: ["./scripts/lib/require-local-database.mjs"],
         },
       },
       {

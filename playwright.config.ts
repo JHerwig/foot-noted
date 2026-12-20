@@ -1,11 +1,12 @@
 import { existsSync } from "node:fs";
 import { defineConfig, devices } from "@playwright/test";
-import { localDatabaseViolation } from "./scripts/lib/local-database.mjs";
+import { testDatabaseViolation } from "./scripts/lib/local-database.mjs";
 
-// Specs that clean up after themselves talk to Supabase, locally with the settings of .env.local.
+// Specs that clean up after themselves talk to Supabase. `pnpm test:e2e` provides the settings of
+// the local one (ADR 0015); .env.local only fills in what is still missing.
 if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 
-const remoteDatabase = localDatabaseViolation(process.env.SUPABASE_URL);
+const remoteDatabase = testDatabaseViolation(process.env);
 if (remoteDatabase) throw new Error(remoteDatabase);
 
 const PORT = 3100;
