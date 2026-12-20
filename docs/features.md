@@ -37,7 +37,7 @@ Registrierung, Login und Trennung der Nutzerdaten.
 - Login und Logout, Session in `HttpOnly`-, `Secure`-, `SameSite`-Cookie
 - CSRF-Schutz für alle zustandsändernden Requests
 - Rate Limiting auf Login und Registrierung, gegen Brute Force und Massenregistrierung
-- Geschützte Routen und serverseitige Ownership-Prüfung, getestet gegen Zugriff auf fremde Ressourcen. Keine Ausnahme für Admins.
+- Geschützte Routen und serverseitige Ownership-Prüfung, getestet gegen Zugriff auf fremde Ressourcen. Keine Ausnahme für Admins, bis auf das geteilte Demo-Notebook (siehe F2).
 - Platzhalter für „E-Mail verifizieren“ und „Passwort zurücksetzen“: sichtbar, aber deaktiviert, mit Tooltip, dass die Funktion noch nicht verfügbar ist. Der Tooltip ist auch per Tastatur und per Tap auf dem Handy erreichbar. Kein Backend dahinter.
 - Der Admin-Account wird beim Seeding angelegt, mit den Credentials aus `.env`. Eine nachträgliche Änderung der Credentials in `.env` wird erst mit einem DB-Reset wirksam. Dieser Hinweis steht auch in README und `.env.example`.
 - User-Profil mit „Passwort ändern“, abgesichert durch Eingabe des aktuellen Passworts
@@ -53,7 +53,16 @@ Verwaltung der eigenen Notebooks.
 - Auflisten (nur eigene, inkl. Empty State) und anlegen
 - Umbenennen, inkl. Validierung des Namens
 - Löschen mit Bestätigung. Entfernt auch Quellen, Dateien, Index und Verlauf.
-- Existieren keine Notebooks, erscheint der Button „Demo Notebook anlegen“. Das Demo-Notebook enthält drei PDFs, von denen eines den anderen beiden widerspricht, und einen fertigen Verlauf mit Antwort, Zitaten, markiertem Widerspruch und einer Folgefrage. Es funktioniert ohne API-Key. Die PDFs sind selbst geschrieben.
+
+### Demo-Notebook
+
+Ein Admin baut das Demo-Notebook in der App, User kopieren es. Siehe [ADR 0016](adr/0016-admin-crafted-demo-instead-of-generated.md).
+
+- Ein Notebook trägt die Markierung `demo_kind`: `shared` ist das Demo der Admins, `copy` die Kopie eines Users. Es gibt höchstens ein geteiltes Demo. Der Titel hat damit nichts zu tun. Die Markierung setzen nur Datenbankfunktionen, nie der Client.
+- Alle Admins teilen das geteilte Demo: Sie lesen es mit Quellen, Dateien und Verlauf, benennen es um, laden Quellen hoch oder löschen sie, stellen Fragen und löschen das Notebook, dort mit zusätzlicher Warnung. Alle anderen Notebooks eines Admins und alle Kopien bleiben privat. Dateien und Speicherkontingent gehören dem Besitzer.
+- Ein Admin legt es mit „+ Demo Notebook für alle anlegen“ an, solange es kein geteiltes Demo gibt. Das Notebook ist leer und heißt „Demo“. Im Dialog zum Umbenennen schaltet „Als Demo verwenden“ ein Notebook zum Demo oder nimmt es zurück, mit Bestätigung beim Tauschen und beim Ausschalten.
+- Ein User kopiert es mit „+ Demo Notebook kopieren“, solange ein geteiltes Demo existiert und er keine Kopie hat. Die Kopie enthält alle fertig verarbeiteten Quellen mit Dateien und den ganzen Verlauf, gehört nur dem User und zählt gegen sein Speicherkontingent. Das braucht keinen API-Key. Spätere Änderungen am Demo erreichen die Kopie nicht.
+- Demo-Notebooks tragen in der Liste das Badge „Demo“ und stehen an erster Stelle. Das geteilte Demo zeigt Admins im Header einen Hinweis.
 
 ## F3: Quellen
 
