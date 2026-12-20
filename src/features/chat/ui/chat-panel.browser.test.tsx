@@ -2,11 +2,12 @@ import "@/app/globals.css";
 import { describe, expect, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import type { SearchNotebookResult, SourceSearchResult } from "../application/search-notebook";
+import type { AnswerQuestionResult } from "../application/answer-question";
+import type { SourceSearchResult } from "../application/search-notebook";
 import { ChatPanel } from "./chat-panel";
 
 const TOUCH_TARGET_PX = 44;
-const NO_PASSAGE_HINT = "In keiner Quelle wurde eine passende Stelle gefunden.";
+const NO_ANSWER_TEXT = /Keine passende Stelle gefunden/;
 
 const found = (sourceName: string, pageNumber = 1): SourceSearchResult => ({
   sourceId: sourceName,
@@ -26,11 +27,15 @@ const processing = (sourceName: string): SourceSearchResult => ({
   reason: "processing",
 });
 
-function ok(sources: SourceSearchResult[]): SearchNotebookResult {
-  return { status: "ok", understood: "Kündigung", rewritten: true, sources };
+// The groups of hits belong to an answer, so a result with a hit stands for an answered question.
+function ok(sources: SourceSearchResult[]): AnswerQuestionResult {
+  const searched = { understood: "Kündigung", rewritten: true, sources };
+  return sources.some((source) => source.status === "found")
+    ? { status: "answered", answers: [{ text: "Antwort", citations: [] }], ...searched }
+    : { status: "no-answer", ...searched };
 }
 
-async function askWith(result: SearchNotebookResult, sources = [{ id: "a", name: "A.pdf" }]) {
+async function askWith(result: AnswerQuestionResult, sources = [{ id: "a", name: "A.pdf" }]) {
   const screen = await render(
     <div style={{ display: "flex", flexDirection: "column", height: 600 }}>
       <ChatPanel sources={sources} ask={vi.fn().mockResolvedValue(result)} />
@@ -127,10 +132,10 @@ describe("ChatPanel result groups", () => {
     );
   });
 
-  it("replaces the sections by a hint without a hit and without an error", async () => {
+  it("replaces the sections by the no-answer message without a hit and without an error", async () => {
     const screen = await askWith(ok([noMatch("Hausordnung.pdf")]));
 
-    await expect.element(screen.getByText(NO_PASSAGE_HINT)).toBeVisible();
+    await expect.element(screen.getByText(NO_ANSWER_TEXT)).toBeVisible();
     expect(screen.getByRole("button", { name: /Erfolgreiche Treffer/ }).elements()).toHaveLength(0);
     expect(screen.getByRole("button", { name: /Fehler/ }).elements()).toHaveLength(0);
     expect(screen.getByText("Hausordnung.pdf").elements()).toHaveLength(0);
