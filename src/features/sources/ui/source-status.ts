@@ -30,3 +30,11 @@ const BADGE_STATUSES: readonly SourceStatus[] = ["processing", "failed"];
 export function showsStatusBadge(status: SourceStatus): boolean {
   return BADGE_STATUSES.includes(status);
 }
+
+export const INCOMPLETE_LABEL = "Unvollständig";
+
+// A finished source with pages that have no text cannot be searched or cited as a whole. It stays
+// "ready", but the list calls it incomplete, so that the gap is not overlooked.
+export function isIncomplete(status: SourceStatus, unreadablePages: number[] | undefined): boolean {
+  return status === "ready" && (unreadablePages?.length ?? 0) > 0;
+}
