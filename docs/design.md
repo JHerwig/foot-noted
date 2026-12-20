@@ -62,6 +62,13 @@ Unter der Liste steht, wie viel Speicher das geöffnete Notebook belegt, z. B. `
 
 `+ PDF hochladen` nimmt mehrere PDFs auf einmal an, aus der Dateiauswahl und auf Desktop per Drag and Drop aus dem Explorer. Beim Darüberziehen von Dateien wird der Rahmen gestrichelt grün, der Button zeigt `PDFs hier ablegen`. Die Dateien werden nacheinander hochgeladen. Ein Fehler einer Datei nennt ihren Namen, die übrigen laufen weiter. Ist der Speicher voll, bricht der Upload ab und sagt, wie viele Dateien nicht hochgeladen wurden.
 
+**PDF-Viewer:** Kopf mit Name, darunter die Seitennavigation (Zurück, Seitenfeld, Weiter), darunter die Seite. Die Navigation entfällt bei einer einzigen Seite. Mobil steht die Seite oben, darunter die zentrierte Navigation und ganz unten Zurück-Pfeil und Name, damit alles mit dem Daumen erreichbar ist.
+
+- **Zoom:** unten rechts über der Seite eine Leiste mit Minus, Slider, Plus und der Anzeige in Prozent (100 % bis 300 %, Stufen von 25 %). Minus und Plus sind am Ende des Bereichs deaktiviert, alle Elemente haben ein Touch-Ziel von mindestens 44 px. Die Leiste liegt rechts neben den Scrollbalken der Seite.
+- **Mausrad:** über der Seite eine Stufe je Rastung, der Punkt unter dem Zeiger bleibt stehen. Das Mausrad scrollt die Seite dabei nicht.
+- **Zwei Finger (Handy):** stufenloser Zoom um die Mitte der Finger. Mit einem Finger scrollt die Seite nativ, bei 100 % blättert ein Wisch nach links oder rechts. Bei Zoom blättert der Wisch nicht.
+- **Verschieben (Desktop):** eine vergrößerte Seite folgt der Maus bei gedrückter Taste, der Cursor ist `grab` bzw. `grabbing`. Der Text ist dort nicht markierbar, das Verschieben hat Vorrang. Der Zoom startet je geöffneter Quelle bei 100 %.
+
 Mobil: Der Verlauf füllt den Screen. Quellen öffnen über den Button `#Quellen` mit Anzahl als Badge und rechtsbündigem Stift-Icon (beim Suchen `#Quellen ○ (2/3)`). Das Sheet zeigt die Quellen immer im Bearbeitenmodus, ohne Umschalter, das PDF öffnet im Vollbild mit `Zurück`.
 
 ### Verlauf

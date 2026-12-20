@@ -90,7 +90,8 @@ Chat über die Quellen eines Notebooks. Siehe [ADR 0002](adr/0002-generated-answ
 
 Vom Zitat zur Stelle in der Quelle. Siehe [ADR 0001](adr/0001-pdf-processing-and-citation-highlighting.md) und [ADR 0009](adr/0009-pdf-processing-stack.md).
 
-- PDF-Viewer in der App, Seiten sind gezielt ansteuerbar
+- PDF-Viewer in der App, Seiten sind gezielt ansteuerbar. Bei einer einzigen Seite entfällt die Seitennavigation. Mobil blättert ein Wisch nach links oder rechts.
+- Zoom von 100 % bis 300 %: Slider mit Plus und Minus (je eine Stufe von 25 %), Mausrad über der Seite, auf dem Handy zwei Finger. Eine vergrößerte Seite scrollt und lässt sich mit gedrückter Maustaste verschieben.
 - Klick auf ein Zitat öffnet die Quelle und markiert den Text exakt (digitale Seiten)
 
 ## F6: Persistenz
