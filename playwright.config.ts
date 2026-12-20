@@ -18,6 +18,15 @@ const E2E_LLM_DELAY_MS = 1500;
 const CI_WORKERS = 3;
 const isCi = Boolean(process.env.CI);
 
+// Specs without a responsive concern: forms and dialogs behave the same on every viewport, so
+// a second run on mobile would only repeat the first. Specs with mobile paths (sheets, taps,
+// touch targets) and mixed specs stay on both projects until their single cases are sorted.
+const DESKTOP_ONLY_SPECS = [
+  "**/register.spec.ts",
+  "**/delete-account.spec.ts",
+  "**/field-requirements.spec.ts",
+];
+
 export default defineConfig({
   testDir: "e2e",
   forbidOnly: isCi,
@@ -26,7 +35,7 @@ export default defineConfig({
   use: { baseURL: BASE_URL, trace: "retain-on-failure" },
   projects: [
     { name: "desktop", use: devices["Desktop Chrome"] },
-    { name: "mobile", use: devices["Pixel 7"] },
+    { name: "mobile", use: devices["Pixel 7"], testIgnore: DESKTOP_ONLY_SPECS },
   ],
   webServer: {
     command: `pnpm build && pnpm start --port ${PORT}`,
