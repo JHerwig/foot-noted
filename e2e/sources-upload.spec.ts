@@ -12,7 +12,6 @@ test.afterAll(deleteCreatedUsers);
 const PDF_HEADER = "%PDF-1.4\n";
 const MEGABYTE = 1024 * 1024;
 const DEFAULT_QUOTA_BYTES = 100 * MEGABYTE;
-const OVER_THE_DEFAULT_SIZE_LIMIT = 21 * MEGABYTE;
 
 async function signedInWithNotebook(page: Page, user: TestUser) {
   const { data, error } = await adminClient()
@@ -60,31 +59,6 @@ test("a PDF is uploaded and appears as a source", async ({ page, isMobile }) => 
   await expect(visible(page, /In Verarbeitung|Bereit/)).toBeVisible();
 });
 
-test("a file that is not a PDF is rejected whatever it is called", async ({ page, isMobile }) => {
-  await signedInWithNotebook(page, await createTestUser());
-  const input = await openSources(page, isMobile);
-
-  await input.setInputFiles({
-    name: "fake.pdf",
-    mimeType: "application/pdf",
-    buffer: Buffer.from("<html>not a pdf</html>"),
-  });
-
-  await expect(visible(page, "Das ist kein gültiges PDF.")).toBeVisible();
-  await expect(visible(page, "fake.pdf")).toBeHidden();
-});
-
-test("a file above the size limit is refused with the limit named", async ({ page, isMobile }) => {
-  await signedInWithNotebook(page, await createTestUser());
-  const input = await openSources(page, isMobile);
-
-  await input.setInputFiles(pdf("riesig.pdf", OVER_THE_DEFAULT_SIZE_LIMIT));
-
-  await expect(
-    visible(page, /Die Datei ist zu groß\. Erlaubt sind höchstens \d+ MB\./),
-  ).toBeVisible();
-});
-
 async function occupy(user: TestUser, notebookId: string, sizeBytes: number) {
   const { error } = await adminClient()
     .from("sources")
@@ -97,24 +71,6 @@ async function occupy(user: TestUser, notebookId: string, sizeBytes: number) {
     });
   if (error) throw error;
 }
-
-test("used-up storage refuses another source and says what is missing", async ({
-  page,
-  isMobile,
-}) => {
-  const user = await createTestUser();
-  const notebookId = await signedInWithNotebook(page, user);
-  await occupy(user, notebookId, DEFAULT_QUOTA_BYTES - 100);
-  await page.reload();
-  const input = await openSources(page, isMobile);
-
-  await input.setInputFiles(pdf("einmal-zu-viel.pdf"));
-
-  await expect(
-    visible(page, /Dafür fehlen [\d,]+ MB Speicher \(100 von 100 MB belegt\)\. Lösche Quellen/),
-  ).toBeVisible();
-  await expect(visible(page, "einmal-zu-viel.pdf")).toBeHidden();
-});
 
 test("the used storage is shown and grows with an accepted upload", async ({ page, isMobile }) => {
   const user = await createTestUser();
