@@ -25,7 +25,8 @@ F1 bis F10.
 ## Layout
 
 - **Desktop:** drei feste Spalten: Quellen, Verlauf, PDF-Viewer. Die rechte Spalte ist leer, solange nichts angeklickt wurde, damit es keine Layoutsprünge gibt.
-- **Mobil:** Quellen über den Header `#Quellen (4)`, während einer Suche mit Fortschritt `#Quellen ○ (2/4)`. Das PDF öffnet im Vollbild, mit Zurück-Button zum Verlauf.
+- **Quellen-Spalte:** Kopf mit Anzahl-Badge und Umschalter zwischen Ansichts- und Bearbeitenmodus (Start: Bearbeiten ohne Quellen, sonst Ansicht). Bearbeiten gruppiert nach „Bereit“ und „Fehlerhaft“ und bietet Upload, Löschen und Retry. Die Ansicht zeigt nur nicht fehlgeschlagene Quellen, ohne diese Knöpfe.
+- **Mobil:** Quellen über den Header `#Quellen` mit Anzahl-Badge und Stift-Icon, das Sheet zeigt immer den Bearbeitenmodus. Während einer Suche mit Fortschritt `#Quellen ○ (2/4)`. Das PDF öffnet im Vollbild, mit Zurück-Button zum Verlauf.
 
 ## F1: Authentifizierung
 

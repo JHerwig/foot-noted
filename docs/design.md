@@ -47,7 +47,12 @@ Zentrierte Karte mit App-Name, Anmeldefeldern, `Anmelden`, `Passwort zurücksetz
 
 ### Notebook
 
-Desktop: drei Spalten, ohne Layoutsprünge. Die Quellen-Spalte wächst mit dem Viewport von 16,25 rem (260 px) auf höchstens 18,5 rem, ab dieser Breite steht die Statuszeile einer fehlgeschlagenen Quelle (Badge, Retry, Dateigröße) in einer Zeile. Beide Werte sind die Tokens `--sources-column-min` und `--sources-column-max`.
+Desktop: drei Spalten, ohne Layoutsprünge. Die Quellen-Spalte wächst mit dem Viewport von 16,25 rem (260 px) auf höchstens 18,5 rem, ab dieser Breite steht die Statuszeile einer fehlgeschlagenen Quelle (Badge, Retry, Dateigröße) in einer Zeile. Beide Werte sind die Tokens `--sources-column-min` und `--sources-column-max`. Jede Spalte scrollt für sich, die Seite selbst scrollt nicht.
+
+Kopf der Quellen-Spalte: Titel „Quellen“, dahinter ein Badge mit der Anzahl aller Quellen, rechtsbündig ein Icon-Button. Er schaltet zwischen Ansichtsmodus (Stift-Icon, „Quellen bearbeiten“) und Bearbeitenmodus (Speichern-Icon, „Bearbeiten beenden“) um und speichert nichts. Startmodus beim Laden: ohne Quellen Bearbeiten, sonst Ansicht. Der Modus wechselt danach nicht von selbst und wird nicht gespeichert.
+
+- **Bearbeitenmodus:** Quellen gruppiert in „Bereit“ (inkl. Unvollständig, in Verarbeitung und im Upload) und „Fehlerhaft“, leere Gruppen entfallen. Upload-Knöpfe, Löschen und Retry sind vorhanden.
+- **Ansichtsmodus:** eine Liste ohne Gruppen, ohne Upload-, Lösch- und Retry-Knöpfe. Fehlgeschlagene Quellen werden nicht angezeigt, bei nur fehlgeschlagenen Quellen steht ein Empty-State da.
 
 | Quellen (16,25 bis 18,5 rem) | Verlauf | PDF-Viewer |
 | --- | --- | --- |
@@ -57,7 +62,7 @@ Unter der Liste steht, wie viel Speicher das geöffnete Notebook belegt, z. B. `
 
 `+ PDF hochladen` nimmt mehrere PDFs auf einmal an, aus der Dateiauswahl und auf Desktop per Drag and Drop aus dem Explorer. Beim Darüberziehen von Dateien wird der Rahmen gestrichelt grün, der Button zeigt `PDFs hier ablegen`. Die Dateien werden nacheinander hochgeladen. Ein Fehler einer Datei nennt ihren Namen, die übrigen laufen weiter. Ist der Speicher voll, bricht der Upload ab und sagt, wie viele Dateien nicht hochgeladen wurden.
 
-Mobil: Der Verlauf füllt den Screen. Quellen öffnen über `#Quellen (3)` (beim Suchen `#Quellen ○ (2/3)`), das PDF öffnet im Vollbild mit `Zurück`.
+Mobil: Der Verlauf füllt den Screen. Quellen öffnen über den Button `#Quellen` mit Anzahl als Badge und rechtsbündigem Stift-Icon (beim Suchen `#Quellen ○ (2/3)`). Das Sheet zeigt die Quellen immer im Bearbeitenmodus, ohne Umschalter, das PDF öffnet im Vollbild mit `Zurück`.
 
 ### Verlauf
 
