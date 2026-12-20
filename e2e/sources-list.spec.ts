@@ -31,7 +31,11 @@ test("a source shows its name, status, page count and date", async ({ page, isMo
   await openSources(page, isMobile);
 
   await expect(visible(page, "Mietvertrag.pdf")).toBeVisible();
-  await expect(visible(page, "Bereit")).toHaveCount(0);
+  const card = page
+    .getByRole("listitem")
+    .filter({ hasText: "Mietvertrag.pdf", visible: true })
+    .first();
+  await expect(card.getByText("Bereit")).toHaveCount(0);
   await expect(visible(page, "12 Seiten")).toBeVisible();
   await expect(visible(page, "06.05.2023")).toBeVisible();
 });
