@@ -32,7 +32,7 @@ export function SourceCard({ source, sizeBytes, retry, remove }: Readonly<Source
     details.push({
       key: "status",
       node: (
-        <span className="inline-flex items-center gap-1">
+        <span className="inline-flex items-center gap-3">
           <SourceStatusBadge status={source.status} failureReason={source.failureReason} />
           {source.status === "failed" && isRetryable(source.failureReason) ? (
             <RetrySourceButton sourceId={source.id} retry={retry} />
