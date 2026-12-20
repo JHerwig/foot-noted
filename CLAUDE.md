@@ -34,7 +34,7 @@ Nichts wird ohne Rücksprache gebaut. Das gilt für alles: Features, Refactoring
 | LLM | Claude; Free Tier über Cloudflare Workers AI mit Groq als Fallback; keine Subscription | [ADR 0007](docs/adr/0007-no-subscription-usage-free-tier-provider.md), [ADR 0011](docs/adr/0011-free-tier-cloudflare-with-groq-fallback.md) |
 | UI | Tailwind CSS v4, shadcn/ui | |
 | Validierung | Zod | |
-| Tests und CI | Vitest, Playwright, GitHub Actions | |
+| Tests und CI | Vitest (inkl. Browser Mode), Playwright, GitHub Actions | [ADR 0014](docs/adr/0014-component-tests-with-vitest-browser-mode.md) |
 | Tooling | pnpm, ESLint, Prettier | |
 
 Abweichungen vom Stack nur nach Rücksprache und mit neuem ADR. Stackspezifische Regeln stehen in [docs/best-practices.md](docs/best-practices.md).
@@ -72,7 +72,8 @@ Abweichungen vom Stack nur nach Rücksprache und mit neuem ADR. Stackspezifische
 
 - **Unit:** Domäne und Use Cases, ohne I/O.
 - **Integration:** API-Endpunkte, Repositories, Auth und Autorisierung.
-- **E2E:** Hauptpfad (Login → Notebook → Upload → Frage → Zitat → Sprung zur Quelle), Desktop und Mobile.
+- **Komponente:** Darstellung und Interaktion einzelner Komponenten im echten Browser, ohne Server und Datenbank, siehe [ADR 0014](docs/adr/0014-component-tests-with-vitest-browser-mode.md). Das Tooling ist noch einzurichten (#224).
+- **E2E:** Hauptpfad (Login → Notebook → Upload → Frage → Zitat → Sprung zur Quelle) auf Desktop und Mobile. Weitere Fälle nur, wenn sie keine günstigere Ebene haben, und auf Mobile nur bei Responsive-Bezug. Regeln in [docs/e2e-guidelines.md](docs/e2e-guidelines.md).
 - **Coverage:** mindestens 90 % Lines und 85 % Branches, in CI erzwungen. Domäne und Use Cases: 100 %. Ausschlüsse nur begründet.
 - Getestet wird Verhalten über öffentliche Interfaces, keine Implementierungsdetails.
 - Negativ- und Randfälle gehören dazu, insbesondere Zugriff auf fremde Ressourcen.
