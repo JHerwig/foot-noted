@@ -37,7 +37,10 @@ export function MoreSheet({ title, triggerIcon, children }: Readonly<MoreSheetPr
         <SheetHeader>
           <SheetTitle>{title}</SheetTitle>
         </SheetHeader>
-        <div className="flex flex-col gap-1 px-4 pb-4" onClick={closeWhenLinkIsFollowed}>
+        <div
+          className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-4 pb-4"
+          onClick={closeWhenLinkIsFollowed}
+        >
           {children}
         </div>
       </SheetContent>

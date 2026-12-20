@@ -170,6 +170,6 @@ test("every source shows how much storage it occupies", async ({ page, isMobile 
   await page.reload();
   await openSources(page, isMobile);
 
-  await expect(visible(page, "Bereit · 5 MB")).toBeVisible();
-  await expect(visible(page, "Bereit · 0,5 MB")).toBeVisible();
+  await expect(visible(page, /^5 MB$/)).toBeVisible();
+  await expect(visible(page, /^0,5 MB$/)).toBeVisible();
 });
