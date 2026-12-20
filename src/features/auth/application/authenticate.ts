@@ -1,5 +1,5 @@
 import { loginIdentity, parseUsername } from "../domain/username";
-import type { LoginFieldErrors } from "./login-logout";
+import type { LoginFieldErrors } from "./login-field-errors";
 
 export type AuthenticateOutcome = "signed-in" | "invalid-credentials" | "unavailable";
 

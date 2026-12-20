@@ -1,4 +1,4 @@
-import type { LoginFieldErrors } from "../application/login-logout";
+import type { LoginFieldErrors } from "../application/login-field-errors";
 
 export type AuthFormState = {
   fieldErrors?: LoginFieldErrors;

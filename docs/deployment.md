@@ -14,7 +14,7 @@ Grundlage sind [ADR 0008](adr/0008-hosting-vercel-and-supabase.md) und [ADR 0012
 
 | Variable | Wo | Scope |
 | --- | --- | --- |
-| `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `DATABASE_URL`, `PLACEHOLDER_USER_EMAIL`, `PLACEHOLDER_USER_PASSWORD` | Vercel | nur Preview, als Sensitive gesetzt |
+| `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `DATABASE_URL` | Vercel | nur Preview, als Sensitive gesetzt |
 
 `DATABASE_URL` zeigt im Preview auf den Transaction Pooler (Port 6543) von `foot-noted-dev`. Production-Variablen werden in M7 angelegt.
 

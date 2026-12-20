@@ -16,9 +16,6 @@ env:
   SUPABASE_PUBLISHABLE_KEY: ci-placeholder
   SUPABASE_SECRET_KEY: ci-placeholder
   DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
-  # Credentials of the throwaway placeholder user in the per-run local Supabase. Not secret.
-  PLACEHOLDER_USER_EMAIL: ci-placeholder@example.com
-  PLACEHOLDER_USER_PASSWORD: ci-placeholder-password-123
   MAX_ACCOUNTS: 100
   ADMIN_USERNAME: ci-admin
   ADMIN_PASSWORD: ci-admin-password-123
@@ -55,8 +52,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
       - uses: ./.github/actions/start-supabase
-      - name: Seed the placeholder user
+      - name: Seed the admin
         run: pnpm db:seed
+      - name: Seed the account the session gateway test signs in with
+        run: pnpm db:seed:e2e
       - name: Unit and integration tests with coverage
         run: pnpm test:coverage
 
@@ -75,7 +74,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
       - uses: ./.github/actions/start-supabase
-      - name: Seed the placeholder user
+      - name: Seed the admin
         run: pnpm db:seed
       - name: Seed the account the E2E suite signs in with
         run: pnpm db:seed:e2e

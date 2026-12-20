@@ -1,7 +1,5 @@
 import { z } from "zod";
 
-const PLACEHOLDER_PASSWORD_MIN_LENGTH = 12;
-
 const requiredString = z.string().trim().min(1);
 
 const serverEnvSchema = z.object({
@@ -9,14 +7,6 @@ const serverEnvSchema = z.object({
   SUPABASE_PUBLISHABLE_KEY: requiredString,
   SUPABASE_SECRET_KEY: requiredString,
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
-});
-
-// Temporary (M1): credentials of the seeded user that every login signs in as. Removed together
-// with the placeholder login once real authentication lands (M2). Kept apart from the server
-// schema so that it can disappear without touching the permanent configuration.
-const placeholderUserEnvSchema = z.object({
-  PLACEHOLDER_USER_EMAIL: z.email(),
-  PLACEHOLDER_USER_PASSWORD: z.string().min(PLACEHOLDER_PASSWORD_MIN_LENGTH),
 });
 
 const DEFAULT_MAX_ACCOUNTS = 10;
@@ -90,7 +80,6 @@ export type RateLimitEnv = z.infer<typeof rateLimitEnvSchema>;
 export type UploadLimitsEnv = z.infer<typeof uploadLimitsEnvSchema>;
 export type LlmEnv = z.infer<typeof llmEnvSchema>;
 export type LlmSelectionEnv = z.infer<typeof llmSelectionEnvSchema>;
-export type PlaceholderUserEnv = z.infer<typeof placeholderUserEnvSchema>;
 
 type RawEnv = Readonly<Record<string, string | undefined>>;
 
@@ -118,10 +107,6 @@ export function parseServerEnv(raw: RawEnv): ServerEnv {
 
 export function parseClientEnv(raw: RawEnv): ClientEnv {
   return parse(clientEnvSchema, raw);
-}
-
-export function parsePlaceholderUserEnv(raw: RawEnv): PlaceholderUserEnv {
-  return parse(placeholderUserEnvSchema, raw);
 }
 
 export function parseRegistrationEnv(raw: RawEnv): RegistrationEnv {
@@ -162,7 +147,6 @@ export function parseLlmSelectionEnv(raw: RawEnv): LlmSelectionEnv {
 export function validateProcessEnv(): void {
   parseServerEnv(process.env);
   parseClientEnv(process.env);
-  parsePlaceholderUserEnv(process.env);
   parseRegistrationEnv(process.env);
   parseRateLimitEnv(process.env);
   parseUploadLimitsEnv(process.env);
