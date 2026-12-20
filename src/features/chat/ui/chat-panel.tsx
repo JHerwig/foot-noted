@@ -22,10 +22,11 @@ export function ChatPanel({ sources, ask }: Readonly<ChatPanelProps>) {
   const [pending, setPending] = useState(false);
   const [result, setResult] = useState<SearchNotebookResult | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const hasNoSources = sources.length === 0;
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
-    if (pending || question.trim() === "") return;
+    if (pending || hasNoSources || question.trim() === "") return;
     setPending(true);
     setError(null);
     setResult(null);
@@ -46,7 +47,7 @@ export function ChatPanel({ sources, ask }: Readonly<ChatPanelProps>) {
         {!pending && error ? <FormMessage>{error}</FormMessage> : null}
         {!pending && !result && !error ? (
           <p className="text-muted-foreground text-sm">
-            {sources.length === 0
+            {hasNoSources
               ? "Lade ein PDF hoch, dann kannst du Fragen dazu stellen."
               : "Stelle eine Frage zu deinen Quellen."}
           </p>
@@ -69,7 +70,7 @@ export function ChatPanel({ sources, ask }: Readonly<ChatPanelProps>) {
           placeholder="Frage zu deinen Quellen"
           className="border-input bg-card min-h-11 flex-1 resize-none rounded-lg border px-3 py-2"
         />
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" disabled={pending || hasNoSources}>
           Fragen
         </Button>
       </form>
