@@ -4,16 +4,17 @@ import { Loader2 } from "lucide-react";
 import { useId, useState } from "react";
 import { Button } from "@/shared/ui/button";
 import { Accordion } from "@/shared/ui/accordion";
+import { RetryIconButton } from "@/shared/ui/retry-icon-button";
 import { FormMessage } from "@/shared/ui/form-parts";
 import type { Answer, AnswerQuestionResult } from "../application/answer-question";
 import type { SourceSearchResult } from "../application/search-notebook";
 import { AnswerCard } from "./answer-card";
 import { ContradictingAnswers } from "./contradicting-answers";
-import { groupSearchResults, hasSearchGroups, type Contradiction } from "./search-groups";
+import { groupResult, type ResultGroups } from "./result-groups";
 import {
   NOT_REWRITTEN_NOTICE,
-  NO_ANSWER_MESSAGE,
   describeSourceResult,
+  noAnswerMessage,
   providerErrorMessage,
   refusalMessage,
 } from "./search-messages";
@@ -23,6 +24,8 @@ type ChatPanelProps = {
   sources: { id: string; name: string }[];
   ask: (question: string) => Promise<AnswerQuestionResult>;
 };
+
+const noRetryYet = () => undefined;
 
 const ASK_FAILED =
   "Die Frage konnte gerade nicht gestellt werden. Bitte versuche es in einem Moment erneut.";
@@ -111,7 +114,7 @@ function Outcome({ result }: Readonly<{ result: AnswerQuestionResult }>) {
   ) {
     return <FormMessage>{refusalMessage(result.status)}</FormMessage>;
   }
-  const groups = groupSearchResults(result.sources);
+  const groups = groupResult(result);
 
   return (
     <div className="flex flex-col gap-3">
@@ -122,65 +125,78 @@ function Outcome({ result }: Readonly<{ result: AnswerQuestionResult }>) {
       {result.rewritten ? null : (
         <p className="text-muted-foreground text-xs">{NOT_REWRITTEN_NOTICE}</p>
       )}
-      {result.status === "answered" ? <Answers answers={result.answers} /> : null}
-      {result.status === "no-answer" ? <FormMessage>{NO_ANSWER_MESSAGE}</FormMessage> : null}
+      {result.status === "no-answer" ? (
+        <FormMessage>{noAnswerMessage(result.reason)}</FormMessage>
+      ) : null}
       {result.status === "provider-error" ? (
         <FormMessage>{providerErrorMessage(result.reason)}</FormMessage>
       ) : null}
-      {hasSearchGroups(groups) || result.status === "no-answer" ? null : (
-        <p className="text-muted-foreground text-sm">
-          In keiner Quelle wurde eine passende Stelle gefunden.
-        </p>
-      )}
-      {groups.hits.length > 0 ? (
-        <Accordion title="Erfolgreiche Treffer" count={groups.hits.length} defaultOpen>
-          <SourceResults sources={groups.hits} />
-        </Accordion>
-      ) : null}
-      {groups.contradictions.length > 0 ? (
-        <Accordion title="Widersprüche" count={groups.contradictions.length} defaultOpen>
-          <Contradictions contradictions={groups.contradictions} />
-        </Accordion>
-      ) : null}
-      {groups.errors.length > 0 ? (
-        <Accordion title="Fehler" count={groups.errors.length}>
-          <SourceResults sources={groups.errors} />
-        </Accordion>
-      ) : null}
+      <Groups groups={groups} open={result.status !== "answered"} />
     </div>
   );
 }
 
-function Answers({ answers }: Readonly<{ answers: Answer[] }>) {
-  const [only, ...others] = answers;
-  if (others.length > 0) return <ContradictingAnswers answers={answers} />;
-  return only ? <AnswerCard answer={only} /> : null;
-}
-
-function SourceResults({ sources }: Readonly<{ sources: SourceSearchResult[] }>) {
+function Groups({ groups, open }: Readonly<{ groups: ResultGroups; open: boolean }>) {
   return (
-    <ul className="flex flex-col gap-2">
-      {sources.map((source) => (
-        <li key={source.sourceId} className="text-sm">
-          <span className="font-medium break-words">{source.sourceName}</span>
-          <span className="text-muted-foreground block text-xs">
-            {describeSourceResult(source)}
-          </span>
-        </li>
-      ))}
-    </ul>
+    <>
+      {groups.successful.length > 0 ? (
+        <Accordion
+          title="Erfolgreiche Treffer"
+          count={groups.successful.length}
+          tone="success"
+          defaultOpen
+        >
+          <Answers answers={groups.successful} />
+        </Accordion>
+      ) : null}
+      {groups.contradicting.length > 0 ? (
+        <ContradictingAnswers answers={groups.contradicting} />
+      ) : null}
+      {groups.uncertain.length > 0 ? (
+        <Accordion
+          title="Unsichere Treffer"
+          count={groups.uncertain.length}
+          tone="warning"
+          defaultOpen={open}
+        >
+          <SourceResults sources={groups.uncertain} />
+        </Accordion>
+      ) : null}
+      {groups.errors.length > 0 ? (
+        <Accordion title="Fehler" count={groups.errors.length} tone="danger">
+          <SourceResults sources={groups.errors} withRetry />
+        </Accordion>
+      ) : null}
+    </>
   );
 }
 
-function Contradictions({ contradictions }: Readonly<{ contradictions: Contradiction[] }>) {
+function Answers({ answers }: Readonly<{ answers: Answer[] }>) {
+  return (
+    <div className="flex flex-col gap-3">
+      {answers.map((answer) => (
+        <AnswerCard key={answer.text} answer={answer} />
+      ))}
+    </div>
+  );
+}
+
+function SourceResults({
+  sources,
+  withRetry = false,
+}: Readonly<{ sources: SourceSearchResult[]; withRetry?: boolean }>) {
   return (
     <ul className="flex flex-col gap-2">
-      {contradictions.map((contradiction) => (
-        <li key={contradiction.id} className="text-sm">
-          <span className="break-words">{contradiction.statement}</span>
-          <span className="text-muted-foreground block text-xs">
-            {contradiction.sourceNames.join(", ")}
+      {sources.map((source) => (
+        <li key={source.sourceId} className="flex items-center justify-between gap-2 text-sm">
+          <span>
+            <span className="font-medium break-words">{source.sourceName}</span>
+            <span className="text-muted-foreground block text-xs">
+              {describeSourceResult(source)}
+            </span>
           </span>
+          {/* Placeholder until the retry arrives with #89: the button is shown, but cannot be used yet. */}
+          {withRetry ? <RetryIconButton onClick={noRetryYet} disabled /> : null}
         </li>
       ))}
     </ul>

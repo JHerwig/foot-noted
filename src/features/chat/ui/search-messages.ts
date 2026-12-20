@@ -1,4 +1,4 @@
-import type { ProviderFailure } from "../application/answer-question";
+import type { NoAnswerReason, ProviderFailure } from "../application/answer-question";
 import type { SearchNotebookResult, SourceSearchResult } from "../application/search-notebook";
 
 export function describeSourceResult(result: SourceSearchResult): string {
@@ -38,6 +38,13 @@ export const NOT_REWRITTEN_NOTICE =
 
 export const NO_ANSWER_MESSAGE =
   "Keine passende Stelle gefunden. Formuliere die Frage anders oder lade weitere Quellen hoch.";
+
+export const UNCONFIRMED_ANSWER_MESSAGE =
+  "In den gefundenen Stellen steht keine belegbare Antwort auf deine Frage. Formuliere die Frage anders oder lade weitere Quellen hoch.";
+
+export function noAnswerMessage(reason: NoAnswerReason): string {
+  return reason === "no-passage" ? NO_ANSWER_MESSAGE : UNCONFIRMED_ANSWER_MESSAGE;
+}
 
 const PROVIDER_MESSAGES: Record<ProviderFailure, string> = {
   "rate-limited":

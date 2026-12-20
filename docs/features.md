@@ -81,7 +81,7 @@ Chat über die Quellen eines Notebooks. Siehe [ADR 0002](adr/0002-generated-answ
 - Das Ergebnis ist eine generierte Antwort. Darunter stehen alle Quellen, die sie belegen, jeweils mit Seite und Zitat.
 - Zitate werden serverseitig gegen die Quelle validiert. Angezeigt werden nur bestätigte Zitate, eine Antwort ohne bestätigtes Zitat wird nicht angezeigt.
 - Kein Streaming: Bis das Ergebnis fertig und validiert ist, läuft ein Ladeindikator.
-- Widersprechen sich die Quellen, steht unter der Antwort mit einer Warnung die widersprüchliche Antwort, darunter wiederum alle ihre Quellen mit Zitaten. Keine Mehrheitslogik, keine Antwort gilt automatisch als richtig.
+- Widersprechen sich die Quellen, steht zuerst eine Warnung, darunter unter „Widersprüchliche Treffer“ alle Antworten mit ihren Quellen und Zitaten. Keine Mehrheitslogik, keine Antwort gilt automatisch als richtig.
 - Externe Bilder aus Modellausgaben werden nicht gerendert, gegen Exfiltration über Markdown
 - Ein Verlauf pro Notebook, persistiert, mit Clear-Funktion
 - Folgefragen nutzen den Verlauf als Kontext. Die verstandene Frage wird angezeigt, z. B. „Gesucht nach: Kündigungsfrist für den Vermieter“.
@@ -104,7 +104,7 @@ Nach dem Neuladen ist alles noch da.
 Verständliche Meldungen mit Handlungsoption.
 
 - Kaputte oder nicht lesbare PDFs, inkl. passwortgeschützter Dateien
-- Keine bestätigten Zitate: „Keine passende Stelle gefunden“
+- Keine Passage gefunden: „Keine passende Stelle gefunden“. Passagen gefunden, aber kein bestätigtes Zitat: Hinweis, dass die gefundenen Stellen keine belegbare Antwort enthalten, die Quellen stehen unter „Unsichere Treffer“
 - Suche scheitert bei einem Teil der Quellen (Timeout, Rate Limit, noch in Verarbeitung): Antwort und Zitate aus den übrigen Quellen werden angezeigt, die fehlenden Quellen mit Grund benannt, mit „Erneut versuchen“ pro Quelle. Nach dem Retry wird erneut auf Widersprüche geprüft.
 - Gescannte PDFs ohne verfügbare Texterkennung: reine Scans mit verständlicher Meldung ablehnen, gemischte PDFs annehmen und fehlende Seiten anzeigen (siehe [ADR 0001](adr/0001-pdf-processing-and-citation-highlighting.md))
 - Ausfälle des KI-Providers (Timeout, Rate Limit, nicht erreichbar), mit Möglichkeit zum erneuten Versuch
