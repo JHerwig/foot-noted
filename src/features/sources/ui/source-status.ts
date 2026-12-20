@@ -22,3 +22,11 @@ const TONES: Record<SourceStatus, BadgeTone> = {
 export function statusTone(status: SourceStatus): BadgeTone {
   return TONES[status];
 }
+
+// The usual state needs no highlight: a finished source shows no badge, and a running upload is
+// told apart by the upload button itself.
+const BADGE_STATUSES: readonly SourceStatus[] = ["processing", "failed"];
+
+export function showsStatusBadge(status: SourceStatus): boolean {
+  return BADGE_STATUSES.includes(status);
+}

@@ -2,6 +2,7 @@ import { formatMegabytes } from "@/shared/lib/megabytes";
 import type { SourceSummary } from "../application/list-sources";
 import { dateDisplay, failureMessage, formatPageCount } from "./source-display";
 import { SourceDate } from "./source-date";
+import { showsStatusBadge } from "./source-status";
 import { SourceStatusBadge } from "./source-status-badge";
 
 type SourceCardProps = {
@@ -20,7 +21,8 @@ export function SourceCard({ source, sizeBytes }: Readonly<SourceCardProps>) {
       <span className="text-muted-foreground flex flex-wrap items-center gap-x-3 text-xs">
         <span>
           <SourceStatusBadge status={source.status} />
-          {sizeBytes !== undefined && ` · ${formatMegabytes(sizeBytes)} MB`}
+          {sizeBytes !== undefined &&
+            `${showsStatusBadge(source.status) ? " · " : ""}${formatMegabytes(sizeBytes)} MB`}
         </span>
         {pages ? <span>{pages}</span> : null}
         {date ? <SourceDate text={date.text} explanation={date.explanation} /> : null}

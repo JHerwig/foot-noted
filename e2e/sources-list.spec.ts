@@ -30,7 +30,7 @@ test("a source shows its name, status, page count and date", async ({ page, isMo
   await openSources(page, isMobile);
 
   await expect(visible(page, "Mietvertrag.pdf")).toBeVisible();
-  await expect(visible(page, "Bereit")).toBeVisible();
+  await expect(visible(page, "Bereit")).toHaveCount(0);
   await expect(visible(page, "12 Seiten")).toBeVisible();
   await expect(visible(page, "06.05.2023")).toBeVisible();
 });
@@ -114,8 +114,8 @@ test("a status change appears without reloading", async ({ page, isMobile }) => 
     .eq("id", sourceId);
   if (error) throw error;
 
-  await expect(visible(page, "Bereit")).toBeVisible({ timeout: 15_000 });
-  await expect(visible(page, "4 Seiten")).toBeVisible();
+  await expect(visible(page, "4 Seiten")).toBeVisible({ timeout: 15_000 });
+  await expect(visible(page, "In Verarbeitung")).toHaveCount(0);
 });
 
 test("the sources of another user are never shown", async ({ page, isMobile }) => {
