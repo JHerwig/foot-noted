@@ -14,11 +14,14 @@ const BUILD_AND_START_TIMEOUT_MS = 180_000;
 const E2E_RATE_LIMIT_SCALE = 1000;
 // Long enough for the tests to see the progress of a question before its result replaces it.
 const E2E_LLM_DELAY_MS = 1500;
+// Measured in #218 against 2 (the default) and 4: 3 is as fast as 4 and leaves the app server room on a 4-core runner.
+const CI_WORKERS = 3;
 const isCi = Boolean(process.env.CI);
 
 export default defineConfig({
   testDir: "e2e",
   forbidOnly: isCi,
+  workers: isCi ? CI_WORKERS : undefined,
   reporter: isCi ? [["github"], ["html", { open: "never" }]] : "list",
   use: { baseURL: BASE_URL, trace: "retain-on-failure" },
   projects: [
