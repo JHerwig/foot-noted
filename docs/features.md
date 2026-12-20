@@ -59,7 +59,7 @@ Verwaltung der eigenen Notebooks.
 PDFs hochladen, verarbeiten und löschen. Siehe [ADR 0001](adr/0001-pdf-processing-and-citation-highlighting.md) und [ADR 0009](adr/0009-pdf-processing-stack.md).
 
 - Upload mit Prüfung per Magic Bytes und serverseitig generierten Dateinamen
-- Limits per `.env`, Defaults: 20 MB pro Datei, 300 Seiten pro PDF, 100 MB Speicher pro User über alle Notebooks
+- Limits per `.env`, Defaults: 20 MB pro Datei, 300 Seiten pro PDF, 100 MB Speicher pro User über alle Notebooks. Die Quellen-Spalte zeigt je Notebook nur dessen eigenen Verbrauch und als Obergrenze den Platz, den es noch nutzen kann (Kontingent abzüglich der anderen Notebooks des Users), z. B. `0 MB von 97,1 MB belegt`
 - Textextraktion für digitale Seiten: Text pro Seite inkl. Seitenzahl, Herkunft und Position
 - PDF-Parsing hat ein Zeit- und Speicherlimit, gegen Decompression Bombs
 - Chunking und Indexierung, der Bezug zur Fundstelle bleibt erhalten
