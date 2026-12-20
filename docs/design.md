@@ -62,6 +62,13 @@ Unter der Liste steht, wie viel Speicher das geöffnete Notebook belegt, z. B. `
 
 `+ PDF hochladen` nimmt mehrere PDFs auf einmal an, aus der Dateiauswahl und auf Desktop per Drag and Drop aus dem Explorer. Beim Darüberziehen von Dateien wird der Rahmen gestrichelt grün, der Button zeigt `PDFs hier ablegen`. Die Dateien werden nacheinander hochgeladen. Ein Fehler einer Datei nennt ihren Namen, die übrigen laufen weiter. Ist der Speicher voll, bricht der Upload ab und sagt, wie viele Dateien nicht hochgeladen wurden.
 
+**PDF-Viewer:** Kopf mit Name, darunter die Seitennavigation (Zurück, Seitenfeld, Weiter), darunter die Seite. Die Navigation entfällt bei einer einzigen Seite. Mobil steht die Seite oben, darunter die zentrierte Navigation und ganz unten Zurück-Pfeil und Name, damit alles mit dem Daumen erreichbar ist.
+
+- **Zoom (Desktop):** unten rechts über der Seite eine Leiste mit Minus, Slider, Plus und der Anzeige in Prozent (100 % bis 300 %, Stufen von 25 %). Minus und Plus sind am Ende des Bereichs deaktiviert, alle Elemente haben ein Touch-Ziel von mindestens 44 px. Die Leiste liegt rechts neben den Scrollbalken der Seite. Auf dem Handy gibt es sie nicht.
+- **Mausrad:** Das Mausrad allein scrollt die Seite. Mit Strg zoomt es über der Seite eine Stufe je Rastung, der Punkt unter dem Zeiger bleibt stehen. Ein Pinch auf dem Trackpad meldet der Browser als Strg und Mausrad, er zoomt ebenso. Auf dem Handy gibt es keine Maus-Bedienung.
+- **Zwei Finger (Handy):** freier Zoom zwischen 100 % und 300 %, nicht an die Stufen gebunden, um die Mitte der Finger. Während die Finger aufliegen skaliert nur eine Vorschau der Seite, beim Loslassen wird sie in der gewählten Größe neu gezeichnet. Mit einem Finger scrollt die Seite nativ, bei 100 % blättert ein Wisch nach links oder rechts. Zwei Finger, die ihren Abstand halten und seitlich gleiten, blättern auch bei Zoom, der Ausschnitt beginnt dann oben links. Ab etwa 10 px Abstandsänderung gilt die Geste als Zoom und blättert nicht.
+- **Verschieben (Desktop):** eine vergrößerte Seite folgt der Maus bei gedrückter Taste, der Cursor ist `grab` bzw. `grabbing`. Der Text ist dort nicht markierbar, das Verschieben hat Vorrang. Der Zoom startet je geöffneter Quelle bei 100 %.
+
 Mobil: Der Verlauf füllt den Screen. Quellen öffnen über den Button `#Quellen` mit Anzahl als Badge und rechtsbündigem Stift-Icon (beim Suchen `#Quellen ○ (2/3)`). Das Sheet zeigt die Quellen immer im Bearbeitenmodus, ohne Umschalter, das PDF öffnet im Vollbild mit `Zurück`.
 
 ### Verlauf
