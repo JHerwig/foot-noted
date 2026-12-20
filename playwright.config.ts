@@ -29,6 +29,10 @@ const DESKTOP_ONLY_SPECS = [
   "**/login.spec.ts",
 ];
 
+// Specs that create the one shared demo notebook of the database. They run alone, after all other
+// specs, because every admin of a parallel spec would see it (#258).
+const SINGLETON_SPECS = ["**/demo-notebook.spec.ts"];
+
 // The same for single cases of specs that otherwise have a responsive concern (#214). Each entry
 // is the start of the title of a case, so a renamed case shows up as a case that runs on mobile
 // again, never as one that silently disappears.
@@ -91,12 +95,18 @@ export default defineConfig({
   reporter: isCi ? [["github"], ["html", { open: "never" }]] : "list",
   use: { baseURL: BASE_URL, trace: "retain-on-failure" },
   projects: [
-    { name: "desktop", use: devices["Desktop Chrome"] },
+    { name: "desktop", use: devices["Desktop Chrome"], testIgnore: SINGLETON_SPECS },
     {
       name: "mobile",
       use: devices["Pixel 7"],
-      testIgnore: DESKTOP_ONLY_SPECS,
+      testIgnore: [...DESKTOP_ONLY_SPECS, ...SINGLETON_SPECS],
       grepInvert: desktopOnlyCases,
+    },
+    {
+      name: "singleton",
+      use: devices["Desktop Chrome"],
+      testMatch: SINGLETON_SPECS,
+      dependencies: ["desktop", "mobile"],
     },
   ],
   webServer: {
