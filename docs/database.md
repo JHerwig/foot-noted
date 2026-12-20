@@ -11,7 +11,7 @@ Lokal läuft Supabase über die Supabase CLI in Docker ([ADR 0012](adr/0012-envi
 
 ## Seed-Konten
 
-`pnpm db:seed` legt den Admin aus `ADMIN_USERNAME` und `ADMIN_PASSWORD` an oder setzt sein Passwort zurück. `pnpm db:reset` ruft es automatisch auf, weil ein Reset alle User löscht. `pnpm db:seed:e2e` legt das Konto `e2e` mit öffentlichen Zugangsdaten an, mit dem sich die E2E-Suite und der Integrationstest des Session-Gateways anmelden. Es läuft nur gegen eine lokale Datenbank. Mit `.env.local` läuft `db:seed` gegen die dort konfigurierte Datenbank, also auch gegen die Preview-Datenbank, wenn `SUPABASE_URL` darauf zeigt.
+`pnpm db:seed` legt den Admin aus `ADMIN_USERNAME` und `ADMIN_PASSWORD` an oder setzt sein Passwort zurück. `pnpm db:reset` ruft es automatisch auf, weil ein Reset alle User löscht. `pnpm db:seed:e2e` legt das Konto `e2e` mit öffentlichen Zugangsdaten an, mit dem sich die E2E-Suite und der Integrationstest des Session-Gateways anmelden. Es läuft nur gegen eine lokale Datenbank. Die Testbefehle rufen es selbst auf und nutzen immer die lokale Supabase ([ADR 0015](adr/0015-tests-always-use-the-local-database.md)). Mit `.env.local` läuft `db:seed` gegen die dort konfigurierte Datenbank, also auch gegen die Preview-Datenbank, wenn `SUPABASE_URL` darauf zeigt.
 
 ## Neue Migration
 

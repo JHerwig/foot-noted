@@ -20,7 +20,6 @@ pnpm db:start                           # startet die lokale Supabase in Docker
 pnpm db:status                          # zeigt URL, Keys und Connection String
 cp .env.example .env.local              # Werte aus `pnpm db:status` eintragen
 pnpm db:seed                            # legt den Admin an
-pnpm db:seed:e2e                        # legt das Konto für E2E und Integrationstests an
 ```
 
 ## Start
@@ -38,8 +37,10 @@ pnpm format:check && pnpm lint && pnpm typecheck
 pnpm test             # Unit-, Integrations- und Komponententests (Chromium nötig, siehe oben)
 pnpm test:components  # nur die Komponententests, im echten Browser ohne Datenbank
 pnpm test:coverage    # mit Coverage-Schwellen (läuft die Datenbank, siehe oben)
-pnpm test:e2e         # Playwright, Desktop und Mobil, baut und startet die App selbst, nur gegen eine lokale Datenbank
+pnpm test:e2e         # Playwright, Desktop und Mobil, baut und startet die App selbst
 ```
+
+`pnpm test`, `test:integration`, `test:coverage` und `test:e2e` laufen immer gegen die lokale Supabase, auch wenn `.env.local` auf ein Cloud-Projekt zeigt ([ADR 0015](docs/adr/0015-tests-always-use-the-local-database.md)). Docker muss laufen. Läuft die lokale Supabase noch nicht, startet der Testlauf sie und stoppt sie danach wieder. Die Zugangsdaten nimmt er aus `supabase status`, `.env.local` bleibt unverändert, und das Konto `e2e` legt er selbst an. Das gilt nur für diese Befehle: Wer `vitest` oder `playwright` direkt aufruft, braucht eine lokale `.env.local`, sonst bricht der Lauf ab.
 
 Alle Befehle stehen in [CLAUDE.md](CLAUDE.md#befehle). Die CI führt dieselben Schritte bei jedem Pull Request aus.
 
@@ -49,7 +50,7 @@ Sie werden beim Start und beim Build mit Zod geprüft. Fehlt eine, bricht die Ap
 
 | Variable | Bedeutung |
 | --- | --- |
-| `SUPABASE_URL` | URL der Supabase-API, lokal `http://127.0.0.1:54321`. `pnpm test:e2e` und `pnpm db:seed:e2e` brechen ab, wenn sie nicht auf `127.0.0.1`, `localhost` oder `[::1]` zeigt |
+| `SUPABASE_URL` | URL der Supabase-API, lokal `http://127.0.0.1:54321`. Darf für `pnpm dev` auf ein Cloud-Projekt zeigen. Die Testbefehle ersetzen sie und die drei folgenden Variablen durch die Werte der lokalen Supabase; `pnpm db:seed:e2e` bricht bei einer entfernten URL ab |
 | `SUPABASE_PUBLISHABLE_KEY` | Publishable Key (früher „anon“) |
 | `SUPABASE_SECRET_KEY` | Secret Key (früher „service_role“), nur serverseitig |
 | `DATABASE_URL` | Postgres-Verbindung, in der Cloud über den Transaction Pooler |

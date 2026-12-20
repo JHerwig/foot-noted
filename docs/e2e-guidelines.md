@@ -39,7 +39,7 @@ Regeln, die erst durch Code oder CI wirken, sind als **Ziel** markiert und mit i
 - Künstliche Verzögerungen (z. B. `LLM_FAKE_DELAY_MS`) gelten nur für Specs, die den Fortschritt prüfen.
 - Instabile Tests werden nicht mit Retries überdeckt. Ein instabiler Test wird sofort mit einem Issue behoben.
 - Neue Specs werden pro Feature gebündelt, nicht pro Issue.
-- Die Suite läuft nur gegen eine lokale Datenbank. `pnpm test:e2e` und `pnpm db:seed:e2e` brechen sonst ab.
+- Die Suite läuft nur gegen eine lokale Datenbank. `pnpm test:e2e` nutzt immer die lokale Supabase und startet sie bei Bedarf ([ADR 0015](adr/0015-tests-always-use-the-local-database.md)).
 
 ## Budget und Nachvollziehbarkeit
 
