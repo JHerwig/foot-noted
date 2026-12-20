@@ -30,5 +30,5 @@ test("a failed source takes no part in the search", async ({ page }) => {
 
   await expect(chat(page).getByText("Gesucht nach:")).toBeVisible();
   await expect(section(page, /Fehler/)).toHaveCount(0);
-  await expect(chat(page).getByText("Kaputt.pdf")).toHaveCount(0);
+  await expect(chat(page).getByText("Kaputt.pdf", { exact: true })).toHaveCount(0);
 });

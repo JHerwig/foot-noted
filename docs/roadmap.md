@@ -88,7 +88,7 @@ Details stehen in [features.md](features.md). Persistenz, Fehlerfälle und Mobil
   - [x] LLM-Interface mit Cloudflare-Adapter und Test-Fake (#84)
   - [x] Suche mit Query-Rewriting über alle Quellen (#85)
   - [x] Suchergebnisse in Bereiche gliedern: Treffer, Widersprüche, Fehler (#208)
-  - [ ] Antwort mit serverseitig validierten Zitaten (#86)
+  - [x] Antwort mit serverseitig validierten Zitaten (#86)
   - [ ] Widersprüchliche Quellen darstellen (#87)
   - [ ] Persistenter Verlauf mit Folgefragen (#88)
   - [ ] Teilausfälle und Providerfehler behandeln (#89)
