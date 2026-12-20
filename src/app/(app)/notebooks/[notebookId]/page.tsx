@@ -7,7 +7,7 @@ import { LoadError } from "@/shared/ui/load-error";
 import { getNotebookRepository } from "../../../_lib/notebooks";
 import { protectPrivateArea } from "../../../_lib/session";
 import { getSourceReader, getSourceSizeReader, getUploadContext } from "../../../_lib/sources";
-import { completeUploadAction, startUploadAction } from "./actions";
+import { completeUploadAction, retrySourceAction, startUploadAction } from "./actions";
 
 export const metadata: Metadata = { title: "Notebook" };
 
@@ -50,6 +50,7 @@ export default async function NotebookPage({
           sizes={sizes}
           start={startUploadAction}
           complete={completeUploadAction}
+          retry={retrySourceAction}
         />
       }
     />

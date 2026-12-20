@@ -16,6 +16,7 @@ type SourcesPanelProps = {
   sizes: SourceSizesResult;
   start: Parameters<typeof UploadSource>[0]["start"];
   complete: (sourceId: string) => Promise<UploadActionResult<object>>;
+  retry: (sourceId: string) => Promise<UploadActionResult<object>>;
 };
 
 export function SourcesPanel({
@@ -25,6 +26,7 @@ export function SourcesPanel({
   sizes,
   start,
   complete,
+  retry,
 }: Readonly<SourcesPanelProps>) {
   return (
     <div className="flex flex-col gap-3">
@@ -40,6 +42,7 @@ export function SourcesPanel({
               sizeBytes={
                 sizes.status === "ok" ? (sizes.bytesBySourceId[source.id] ?? 0) : undefined
               }
+              retry={retry}
             />
           ))}
         </ul>

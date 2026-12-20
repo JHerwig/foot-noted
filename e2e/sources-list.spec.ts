@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { makePdf } from "../src/test-support/pdf";
 import { adminClient, createTestUser, deleteCreatedUsers } from "../src/test-support/supabase";
 import { createNotebook, insertSource, openSources, signIn, visible } from "./support/sources";
 
@@ -99,6 +100,7 @@ test("a failed source names the reason and what to do", async ({ page, isMobile 
     .filter({ visible: true })
     .click();
   await expect(visible(page, /passwortgeschützt.*erneut hoch/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Erneut versuchen" })).toHaveCount(0);
 });
 
 test("a status change appears without reloading", async ({ page, isMobile }) => {
@@ -135,4 +137,40 @@ test("the sources of another user are never shown", async ({ page, isMobile }) =
   if (isMobile) await expect(page.getByRole("button", { name: /#Quellen/ })).toHaveCount(0);
 
   await expect(page.getByText("Geheim.pdf")).toHaveCount(0);
+});
+
+test("a failed source is processed again with the retry button", async ({ page, isMobile }) => {
+  const user = await createTestUser();
+  const notebookId = await createNotebook(user);
+  const storagePath = `${user.id}/${notebookId}/${crypto.randomUUID()}.pdf`;
+  const { error } = await adminClient()
+    .storage.from("sources")
+    .upload(storagePath, makePdf(["Hallo Welt"]), { contentType: "application/pdf" });
+  if (error) throw error;
+  await insertSource(user, notebookId, {
+    name: "Nochmal.pdf",
+    status: "failed",
+    failure_reason: "unknown",
+    storage_path: storagePath,
+  });
+  await signIn(page, user);
+  await page.goto(`/notebooks/${notebookId}`);
+  await openSources(page, isMobile);
+
+  await page.getByRole("button", { name: "Erneut versuchen" }).filter({ visible: true }).click();
+
+  await expect(visible(page, "1 Seite")).toBeVisible({ timeout: 20_000 });
+  await expect(visible(page, "Fehlgeschlagen")).toHaveCount(0);
+});
+
+test("only a failed source offers a retry", async ({ page, isMobile }) => {
+  const user = await createTestUser();
+  const notebookId = await createNotebook(user);
+  await insertSource(user, notebookId, { name: "Fertig.pdf", status: "ready", page_count: 2 });
+  await signIn(page, user);
+  await page.goto(`/notebooks/${notebookId}`);
+  await openSources(page, isMobile);
+
+  await expect(visible(page, "Fertig.pdf")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Erneut versuchen" })).toHaveCount(0);
 });
