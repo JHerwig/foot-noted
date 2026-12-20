@@ -49,9 +49,9 @@ export function PdfViewer({ target }: Readonly<{ target: ViewerTarget }>) {
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
+    <div className="flex min-h-0 flex-1 flex-col-reverse md:flex-col">
       {showsPageNavigation(pageCount) ? (
-        <div className="border-line flex items-center gap-2 border-b p-2">
+        <div className="border-line flex items-center justify-center gap-2 border-t md:border-t-0 md:border-b p-2 md:justify-start">
           <Button
             variant="outline"
             size="icon"

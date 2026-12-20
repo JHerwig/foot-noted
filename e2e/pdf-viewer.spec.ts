@@ -103,3 +103,27 @@ test("a source with a single page shows no page navigation", async ({ page }) =>
   await expect(viewer.getByRole("button", { name: "Nächste Seite" })).toHaveCount(0);
   await expect(viewer.getByLabel("Seite", { exact: true })).toHaveCount(0);
 });
+
+test("on a phone the page comes first, then the centred navigation and the way back", async ({
+  page,
+}) => {
+  test.skip(test.info().project.name !== "mobile", "phone layout only");
+  await openNotebook(page);
+  await page.getByRole("button", { name: /Quellen/ }).click();
+  await page.getByRole("button", { name: "Mietvertrag.pdf", exact: true }).click();
+  const viewer = page.getByRole("complementary", { name: "PDF-Viewer" });
+  await expect(viewer.getByText("Erste Seite mit dem Einleitungstext")).toBeVisible();
+
+  const content = await viewer.getByText("Erste Seite mit dem Einleitungstext").boundingBox();
+  const previous = await viewer.getByRole("button", { name: "Vorherige Seite" }).boundingBox();
+  const next = await viewer.getByRole("button", { name: "Nächste Seite" }).boundingBox();
+  const back = await viewer.getByRole("button", { name: "Zurück zum Verlauf" }).boundingBox();
+  const title = await viewer.getByRole("heading", { name: "Mietvertrag.pdf" }).boundingBox();
+
+  expect(content!.y).toBeLessThan(previous!.y);
+  expect(previous!.y).toBeLessThan(back!.y);
+  expect(back!.y).toBeGreaterThanOrEqual(previous!.y + previous!.height);
+  expect(title!.y).toBeGreaterThanOrEqual(previous!.y + previous!.height);
+  const centre = (previous!.x + next!.x + next!.width) / 2;
+  expect(Math.abs(centre - (page.viewportSize()?.width ?? 0) / 2)).toBeLessThanOrEqual(2);
+});

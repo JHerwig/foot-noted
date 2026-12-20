@@ -17,20 +17,21 @@ const PdfViewer = dynamic(() => import("./pdf-viewer").then((module) => module.P
 
 const EMPTY_HINT = "Wähle ein Zitat oder eine Quelle, um das PDF zu sehen.";
 
-// The third column on the desktop, the whole screen on a phone while a PDF is open.
+// The third column on the desktop, the whole screen on a phone while a PDF is open. On a phone the
+// bars sit below the page, where the thumb is, so the title and the way back come last.
 export function ViewerPane() {
   const { target, close } = useViewer();
 
   return (
     <aside
       aria-label="PDF-Viewer"
-      className={`border-line bg-bg flex-col border-l md:flex ${
+      className={`border-line bg-bg flex-col-reverse border-l md:flex md:flex-col ${
         target ? "fixed inset-0 z-40 flex md:static md:z-auto" : "hidden"
       }`}
     >
       {target ? (
         <>
-          <div className="border-line flex items-center gap-2 border-b p-2">
+          <div className="border-line flex items-center gap-2 border-t md:border-t-0 md:border-b p-2">
             <Button
               variant="ghost"
               size="icon"
