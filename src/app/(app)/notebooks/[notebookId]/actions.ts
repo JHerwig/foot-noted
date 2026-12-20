@@ -1,16 +1,14 @@
 "use server";
 
-import { after } from "next/server";
 import { z } from "zod";
 import {
   completeMessage,
   completeUpload,
-  processSource,
   startMessage,
   startUpload,
   type UploadActionResult,
 } from "@/features/sources";
-import { getMaxFileMb, getProcessingContext, getUploadContext } from "../../../_lib/sources";
+import { getMaxFileMb, getUploadContext } from "../../../_lib/sources";
 import { protectPrivateArea } from "../../../_lib/session";
 
 const INVALID_REQUEST = "Die Anfrage war ungültig. Bitte versuche es erneut.";
@@ -41,10 +39,6 @@ export async function completeUploadAction(sourceId: unknown): Promise<UploadAct
   if (typeof sourceId !== "string") return { ok: false, message: INVALID_REQUEST };
 
   const result = await completeUpload(sourceId, getUploadContext(user.id));
-  if (result.status === "processing") {
-    // The response must not wait for the extraction, which can take up to its time limit.
-    after(() => processSource(sourceId, getProcessingContext(user.id)));
-    return { ok: true };
-  }
+  if (result.status === "processing") return { ok: true };
   return { ok: false, message: completeMessage(result, getMaxFileMb()) };
 }
