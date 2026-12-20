@@ -4,19 +4,22 @@ import type { Notebook, NotebookRepository } from "../application/notebooks";
 import type { NotebookRemover } from "../application/delete-notebook";
 import type { NotebookRenamer } from "../application/rename-notebook";
 
-// The embedded count covers the sources in every status. RLS limits it to the user's own sources.
-const NOTEBOOK_COLUMNS = "id, name, sources(count)";
+// The embedded counts cover the sources in every status and the stored questions, one row each.
+// RLS limits them to the user's own sources and history.
+const NOTEBOOK_COLUMNS = "id, name, sources(count), chat_exchanges(count)";
+
+const countSchema = z.tuple([z.object({ count: z.number().int().min(0) })]);
 
 const rowSchema = z.object({
   id: z.uuid(),
   name: z.string(),
-  sources: z.tuple([z.object({ count: z.number().int().min(0) })]),
+  sources: countSchema,
+  chat_exchanges: countSchema,
 });
 
-// Questions do not exist yet (M5).
 function toNotebook(row: unknown): Notebook {
-  const { id, name, sources } = rowSchema.parse(row);
-  return { id, name, sourceCount: sources[0].count, questionCount: 0 };
+  const { id, name, sources, chat_exchanges } = rowSchema.parse(row);
+  return { id, name, sourceCount: sources[0].count, questionCount: chat_exchanges[0].count };
 }
 
 // Acts as the signed-in user: RLS decides which rows exist for them (ADR 0006).
