@@ -1,5 +1,7 @@
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import tailwindcss from "@tailwindcss/vite";
+import { playwright } from "@vitest/browser-playwright";
 import { defineConfig } from "vitest/config";
 
 // Locally the integration tests read their connection settings from .env.local, in CI they come
@@ -36,6 +38,33 @@ export default defineConfig({
           fileParallelism: false,
         },
       },
+      {
+        // Components run in a real Chromium without Next.js, a server or a database (ADR 0014).
+        // The stylesheet is processed by the Vite plugin, because the Turbopack plugin only runs
+        // inside Next.js.
+        extends: true,
+        plugins: [tailwindcss()],
+        resolve: {
+          alias: {
+            "next/link": fileURLToPath(
+              new URL("./src/test-support/next/link.tsx", import.meta.url),
+            ),
+            "next/navigation": fileURLToPath(
+              new URL("./src/test-support/next/navigation.ts", import.meta.url),
+            ),
+          },
+        },
+        test: {
+          name: "components",
+          include: ["src/**/*.browser.test.tsx"],
+          browser: {
+            enabled: true,
+            provider: playwright(),
+            headless: true,
+            instances: [{ browser: "chromium" }],
+          },
+        },
+      },
     ],
     passWithNoTests: true,
     coverage: {
@@ -56,8 +85,9 @@ export default defineConfig({
         // Runs in its own Node process, where the coverage of this process cannot see it. The
         // integration tests of pdf-extractor.ts exercise it with real PDFs.
         "src/features/sources/infrastructure/extract-worker.ts",
-        // React components (.tsx) are not included at all: rendering and interaction are
-        // verified end to end with Playwright. Logic worth unit testing lives in .ts files.
+        // React components (.tsx) are not included at all: rendering and interaction are covered
+        // by the component tests and Playwright, not measured. Logic worth unit testing lives in
+        // .ts files.
       ],
       thresholds: {
         lines: 90,

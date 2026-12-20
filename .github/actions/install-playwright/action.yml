@@ -1,0 +1,24 @@
+name: Install Playwright
+description: Install Chromium for Playwright and Vitest Browser Mode, with the browser download cached by Playwright version.
+runs:
+  using: composite
+  steps:
+    - name: Read the Playwright version
+      id: playwright
+      run: echo "version=$(pnpm exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+      shell: bash
+    - name: Cache the Playwright browsers
+      id: playwright-cache
+      uses: actions/cache@v4
+      with:
+        path: ~/.cache/ms-playwright
+        key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+    # System packages are not part of the cache and are always needed.
+    - name: Install the browser
+      if: steps.playwright-cache.outputs.cache-hit != 'true'
+      run: pnpm exec playwright install --with-deps chromium
+      shell: bash
+    - name: Install the system dependencies of the cached browser
+      if: steps.playwright-cache.outputs.cache-hit == 'true'
+      run: pnpm exec playwright install-deps chromium
+      shell: bash

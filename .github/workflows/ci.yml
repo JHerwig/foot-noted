@@ -56,7 +56,8 @@ jobs:
         run: pnpm db:seed
       - name: Seed the account the session gateway test signs in with
         run: pnpm db:seed:e2e
-      - name: Unit and integration tests with coverage
+      - uses: ./.github/actions/install-playwright
+      - name: Unit, integration and component tests with coverage
         run: pnpm test:coverage
 
   build:
@@ -78,22 +79,7 @@ jobs:
         run: pnpm db:seed
       - name: Seed the account the E2E suite signs in with
         run: pnpm db:seed:e2e
-      - name: Read the Playwright version
-        id: playwright
-        run: echo "version=$(pnpm exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
-      - name: Cache the Playwright browsers
-        id: playwright-cache
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
-      # System packages are not part of the cache and are always needed.
-      - name: Install the browser
-        if: steps.playwright-cache.outputs.cache-hit != 'true'
-        run: pnpm exec playwright install --with-deps chromium
-      - name: Install the system dependencies of the cached browser
-        if: steps.playwright-cache.outputs.cache-hit == 'true'
-        run: pnpm exec playwright install-deps chromium
+      - uses: ./.github/actions/install-playwright
       - run: pnpm test:e2e
       - uses: actions/upload-artifact@v4
         if: failure()
