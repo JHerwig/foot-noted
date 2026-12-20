@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import {
+  copySharedDemo,
   createNotebook,
   createSharedDemo,
   deleteNotebook,
@@ -11,7 +12,11 @@ import {
 } from "@/features/notebooks";
 import { listNotebookFiles, removeFiles } from "@/features/sources";
 import { ROUTES } from "@/shared/config/routes";
-import { getNotebookRepository, getSharedDemoGateway } from "../../_lib/notebooks";
+import {
+  getDemoCopyContext,
+  getNotebookRepository,
+  getSharedDemoGateway,
+} from "../../_lib/notebooks";
 import { protectPrivateArea } from "../../_lib/session";
 import { getNotebookFileServices } from "../../_lib/sources";
 
@@ -61,6 +66,31 @@ export async function createSharedDemoAction(): Promise<NotebookFormState> {
     case "unavailable":
       return { formError: DEMO_UNAVAILABLE_MESSAGE };
   }
+}
+
+const COPY_MESSAGES = {
+  "no-demo": "Es gibt kein Demo-Notebook zum Kopieren.",
+  "has-copy": "Du hast das Demo-Notebook schon kopiert.",
+  forbidden: "Admins teilen das Demo-Notebook, sie kopieren es nicht.",
+  "quota-exceeded":
+    "Dein Speicher reicht für das Demo-Notebook nicht. Lösche Quellen oder Notebooks und versuche es erneut.",
+  unavailable:
+    "Das Demo-Notebook konnte nicht kopiert werden. Bitte versuche es in einem Moment erneut.",
+} as const;
+
+export async function copySharedDemoAction(): Promise<NotebookFormState> {
+  const user = await protectPrivateArea();
+  const result = await copySharedDemo(user.id, getDemoCopyContext());
+
+  if (result.status === "copied") {
+    revalidatePath(ROUTES.notebooks);
+    redirect(ROUTES.notebook(result.notebookId));
+  }
+  // Another request may have changed what the list shows, so it is loaded again.
+  if (result.status !== "unavailable" && result.status !== "quota-exceeded") {
+    revalidatePath(ROUTES.notebooks);
+  }
+  return { formError: COPY_MESSAGES[result.status] };
 }
 
 const RENAME_UNAVAILABLE_MESSAGE =

@@ -17,6 +17,7 @@ export { createSupabaseSourceSizeReader } from "./infrastructure/supabase-source
 export { createSupabaseSourceReader } from "./infrastructure/supabase-source-reader";
 export { createSupabaseSourceRepository } from "./infrastructure/supabase-source-repository";
 export { createSupabaseSourceStorage } from "./infrastructure/supabase-source-storage";
+export { createSupabaseSourceFileCopier } from "./infrastructure/supabase-source-file-copier";
 export { processSource } from "./application/process-source";
 export { createPdfExtractor } from "./infrastructure/pdf-extractor";
 export { createSupabaseProcessingStore } from "./infrastructure/supabase-processing-store";
