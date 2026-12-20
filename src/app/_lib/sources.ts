@@ -4,6 +4,7 @@ import {
   createPdfExtractor,
   createSupabaseIndexStore,
   createSupabaseProcessingStore,
+  createSupabaseRetryStore,
   createSupabaseSourceDownloader,
   createSupabaseSourceReader,
   createSupabaseSourceRepository,
@@ -63,5 +64,14 @@ export function getProcessingContext(ownerId: string) {
       timeoutMs: EXTRACT_TIMEOUT_MS,
       maxRssBytes: EXTRACT_MAX_RSS_BYTES,
     }),
+  };
+}
+
+// A retry only puts the source back to "processing". The run itself uses the processing context.
+export function getRetryContext(ownerId: string) {
+  return {
+    ownerId,
+    sources: createSupabaseSourceRepository(getAdminClient()),
+    retry: createSupabaseRetryStore(getAdminClient()),
   };
 }

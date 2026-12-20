@@ -6,11 +6,18 @@ import {
   completeMessage,
   completeUpload,
   processAndIndexSource,
+  retryMessage,
+  retrySource,
   startMessage,
   startUpload,
   type UploadActionResult,
 } from "@/features/sources";
-import { getMaxFileMb, getProcessingContext, getUploadContext } from "../../../_lib/sources";
+import {
+  getMaxFileMb,
+  getProcessingContext,
+  getRetryContext,
+  getUploadContext,
+} from "../../../_lib/sources";
 import { protectPrivateArea } from "../../../_lib/session";
 
 const INVALID_REQUEST = "Die Anfrage war ungültig. Bitte versuche es erneut.";
@@ -47,4 +54,16 @@ export async function completeUploadAction(sourceId: unknown): Promise<UploadAct
     return { ok: true };
   }
   return { ok: false, message: completeMessage(result, getMaxFileMb()) };
+}
+
+export async function retrySourceAction(sourceId: unknown): Promise<UploadActionResult<object>> {
+  const user = await protectPrivateArea();
+  if (typeof sourceId !== "string") return { ok: false, message: INVALID_REQUEST };
+
+  const result = await retrySource(sourceId, getRetryContext(user.id));
+  if (result.status === "restarted") {
+    after(() => processAndIndexSource(sourceId, getProcessingContext(user.id)));
+  }
+  const message = retryMessage(result);
+  return message ? { ok: false, message } : { ok: true };
 }
