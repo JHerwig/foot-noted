@@ -67,6 +67,7 @@ Mobil: Der Verlauf füllt den Screen. Quellen öffnen über den Button `#Quellen
 ### Verlauf
 
 - Frage rechtsbündig als Blase. Bei Folgefragen darunter `Gesucht nach: …`
+- Suchergebnis je Frage in bis zu drei aufklappbaren Bereichen, jeder mit Titel und Anzahl als Badge: `Erfolgreiche Treffer` (geöffnet), `Widersprüche` (geöffnet, erscheint erst, wenn es welche gibt) und `Fehler` (geschlossen, Quellen in Verarbeitung oder mit fehlgeschlagener Suche). Kopfzeile mind. 44 px hoch, `aria-expanded`, per Tastatur bedienbar. Quellen ohne passende Stelle stehen nirgends, ebenso fehlerhafte Quellen: Sie werden nicht durchsucht und kommen auch im Suchfortschritt nicht vor. Leere Bereiche entfallen. Ohne Treffer und ohne Fehler steht ein Hinweis statt der Bereiche.
 - Antwort als Karte, darunter ein Zitat-Button pro Beleg: Dateiname, Seite, Datum, Zitat
 - Widerspruch als eigene Karte in Warnfarbe mit Icon und `Widersprüchliche Quellen`
 - Fehler und Limits als Hinweisbox in Warnfarbe, mit Aktion falls vorhanden (`Erneut versuchen`, `Freigegebenen Key verwenden`)
