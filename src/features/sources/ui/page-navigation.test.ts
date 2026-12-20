@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clampPage, showsPageNavigation } from "./page-navigation";
+import { clampPage, showsPageNavigation, swipeDirection } from "./page-navigation";
 
 describe("clampPage", () => {
   it("keeps a page inside the document", () => {
@@ -37,5 +37,22 @@ describe("showsPageNavigation", () => {
   it("is shown from two pages on", () => {
     expect(showsPageNavigation(2)).toBe(true);
     expect(showsPageNavigation(30)).toBe(true);
+  });
+});
+
+describe("swipeDirection", () => {
+  it("turns to the next page on a swipe to the left and back on a swipe to the right", () => {
+    expect(swipeDirection(-80, 0)).toBe("next");
+    expect(swipeDirection(80, 0)).toBe("previous");
+  });
+
+  it("ignores a movement that is too short", () => {
+    expect(swipeDirection(-20, 0)).toBeNull();
+    expect(swipeDirection(20, 5)).toBeNull();
+  });
+
+  it("ignores a movement that is mostly vertical, which is the user scrolling", () => {
+    expect(swipeDirection(-60, 70)).toBeNull();
+    expect(swipeDirection(60, -40)).toBeNull();
   });
 });

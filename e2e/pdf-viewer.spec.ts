@@ -127,3 +127,36 @@ test("on a phone the page comes first, then the centred navigation and the way b
   const centre = (previous!.x + next!.x + next!.width) / 2;
   expect(Math.abs(centre - (page.viewportSize()?.width ?? 0) / 2)).toBeLessThanOrEqual(2);
 });
+
+test("on a phone a swipe to the left or right turns the page", async ({ page, context }) => {
+  test.skip(test.info().project.name !== "mobile", "touch only");
+  await openNotebook(page);
+  await page.getByRole("button", { name: /Quellen/ }).click();
+  await page.getByRole("button", { name: "Mietvertrag.pdf", exact: true }).click();
+  const viewer = page.getByRole("complementary", { name: "PDF-Viewer" });
+  await expect(viewer.getByText("Erste Seite mit dem Einleitungstext")).toBeVisible();
+  const box = await viewer.getByText("Erste Seite mit dem Einleitungstext").boundingBox();
+  const y = (box?.y ?? 0) + 20;
+  const session = await context.newCDPSession(page);
+  const swipe = async (fromX: number, toX: number) => {
+    await session.send("Input.dispatchTouchEvent", {
+      type: "touchStart",
+      touchPoints: [{ x: fromX, y }],
+    });
+    await session.send("Input.dispatchTouchEvent", {
+      type: "touchMove",
+      touchPoints: [{ x: (fromX + toX) / 2, y }],
+    });
+    await session.send("Input.dispatchTouchEvent", {
+      type: "touchMove",
+      touchPoints: [{ x: toX, y }],
+    });
+    await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  };
+  const width = page.viewportSize()?.width ?? 0;
+
+  await swipe(width - 40, 40);
+  await expect(viewer.getByText("Zweite Seite mit der Kündigungsfrist")).toBeVisible();
+  await swipe(40, width - 40);
+  await expect(viewer.getByText("Erste Seite mit dem Einleitungstext")).toBeVisible();
+});

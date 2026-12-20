@@ -7,7 +7,7 @@ import "react-pdf/dist/Page/TextLayer.css";
 import { Button } from "@/shared/ui/button";
 import { FormMessage } from "@/shared/ui/form-parts";
 import type { ViewerTarget } from "@/shared/viewer/viewer-context";
-import { clampPage, showsPageNavigation } from "./page-navigation";
+import { clampPage, showsPageNavigation, swipeDirection } from "./page-navigation";
 
 pdfjs.GlobalWorkerOptions.workerSrc = new URL(
   "pdfjs-dist/build/pdf.worker.min.mjs",
@@ -41,6 +41,7 @@ export function PdfViewer({ target }: Readonly<{ target: ViewerTarget }>) {
   const [attempt, setAttempt] = useState(0);
   const [failed, setFailed] = useState(false);
   const { ref, width } = useWidth();
+  const swipeStart = useRef<{ x: number; y: number } | null>(null);
 
   function goTo(requested: number) {
     const next = clampPage(requested, pageCount);
@@ -95,7 +96,25 @@ export function PdfViewer({ target }: Readonly<{ target: ViewerTarget }>) {
         </div>
       ) : null}
 
-      <div ref={ref} className="min-h-0 flex-1 overflow-auto p-2">
+      <div
+        ref={ref}
+        // `pan-y` leaves the vertical scrolling to the browser and delivers the horizontal swipe.
+        className="min-h-0 flex-1 touch-pan-y overflow-auto p-2"
+        onPointerDown={(event) => {
+          swipeStart.current =
+            event.pointerType === "touch" ? { x: event.clientX, y: event.clientY } : null;
+        }}
+        onPointerCancel={() => {
+          swipeStart.current = null;
+        }}
+        onPointerUp={(event) => {
+          const start = swipeStart.current;
+          swipeStart.current = null;
+          if (!start) return;
+          const direction = swipeDirection(event.clientX - start.x, event.clientY - start.y);
+          if (direction) goTo(direction === "next" ? page + 1 : page - 1);
+        }}
+      >
         {failed ? (
           <div className="flex flex-col items-start gap-2">
             <FormMessage>{LOAD_FAILED}</FormMessage>
