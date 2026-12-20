@@ -22,6 +22,24 @@ const rateLimitEnvSchema = z.object({
   RATE_LIMIT_SCALE: z.coerce.number().int().min(1).default(1),
 });
 
+// Hosts besides localhost that may load the dev server, e.g. the LAN address used by an emulator.
+// Without them Next blocks the dev resources of that origin and the page is never hydrated.
+// Bare hostnames only: a scheme or a port would silently never match.
+const HOSTNAME_PATTERN = /^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$/i;
+
+const devOriginsEnvSchema = z.object({
+  DEV_ALLOWED_ORIGINS: z
+    .string()
+    .default("")
+    .transform((value) =>
+      value
+        .split(",")
+        .map((host) => host.trim())
+        .filter(Boolean),
+    )
+    .pipe(z.array(z.string().regex(HOSTNAME_PATTERN))),
+});
+
 const DEFAULT_MAX_FILE_MB = 20;
 const DEFAULT_MAX_PAGES = 300;
 const DEFAULT_MAX_USER_STORAGE_MB = 100;
@@ -77,6 +95,7 @@ export type ServerEnv = z.infer<typeof serverEnvSchema>;
 export type ClientEnv = z.infer<typeof clientEnvSchema>;
 export type RegistrationEnv = z.infer<typeof registrationEnvSchema>;
 export type RateLimitEnv = z.infer<typeof rateLimitEnvSchema>;
+export type DevOriginsEnv = z.infer<typeof devOriginsEnvSchema>;
 export type UploadLimitsEnv = z.infer<typeof uploadLimitsEnvSchema>;
 export type LlmEnv = z.infer<typeof llmEnvSchema>;
 export type LlmSelectionEnv = z.infer<typeof llmSelectionEnvSchema>;
@@ -118,6 +137,10 @@ export function parseRateLimitEnv(raw: RawEnv): RateLimitEnv {
   return parse(rateLimitEnvSchema, { RATE_LIMIT_SCALE: raw.RATE_LIMIT_SCALE || undefined });
 }
 
+export function parseDevOriginsEnv(raw: RawEnv): DevOriginsEnv {
+  return parse(devOriginsEnvSchema, { DEV_ALLOWED_ORIGINS: raw.DEV_ALLOWED_ORIGINS || undefined });
+}
+
 export function parseUploadLimitsEnv(raw: RawEnv): UploadLimitsEnv {
   // Empty values (`MAX_PAGES=` in .env) mean "use the default".
   return parse(uploadLimitsEnvSchema, {
@@ -149,6 +172,7 @@ export function validateProcessEnv(): void {
   parseClientEnv(process.env);
   parseRegistrationEnv(process.env);
   parseRateLimitEnv(process.env);
+  parseDevOriginsEnv(process.env);
   parseUploadLimitsEnv(process.env);
   parseLlmEnv(process.env);
   parseLlmSelectionEnv(process.env);
