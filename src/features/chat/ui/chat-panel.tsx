@@ -152,13 +152,9 @@ function Outcome({ result }: Readonly<{ result: AnswerQuestionResult }>) {
 }
 
 function Answers({ answers }: Readonly<{ answers: Answer[] }>) {
-  const [first, ...others] = answers;
-  return (
-    <>
-      {first ? <AnswerCard answer={first} /> : null}
-      <ContradictingAnswers answers={others} />
-    </>
-  );
+  const [only, ...others] = answers;
+  if (others.length > 0) return <ContradictingAnswers answers={answers} />;
+  return only ? <AnswerCard answer={only} /> : null;
 }
 
 function SourceResults({ sources }: Readonly<{ sources: SourceSearchResult[] }>) {

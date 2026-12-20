@@ -53,4 +53,4 @@ export function providerErrorMessage(reason: ProviderFailure): string {
 }
 
 export const CONTRADICTION_WARNING =
-  "Achtung: Die Quellen widersprechen sich. Die folgenden Antworten weichen von der ersten ab. Keine Antwort ist als richtig markiert, prüfe die Belege selbst.";
+  "Achtung: Die Quellen widersprechen sich. Keine Antwort ist als richtig markiert. Prüfe die Belege selbst.";

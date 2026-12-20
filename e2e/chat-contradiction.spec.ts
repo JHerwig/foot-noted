@@ -27,7 +27,7 @@ test("contradicting sources show a warning and the deviating answer with its own
   const first = page.getByRole("article").first();
   await expect(first.getByText("Alter Vertrag.pdf, Seite 2", { exact: true })).toBeVisible();
 
-  const deviating = page.getByRole("region", { name: "Abweichende Antworten" });
+  const deviating = page.getByRole("region", { name: "Widersprüchliche Antworten" });
   await expect(deviating.getByRole("status")).toContainText("Die Quellen widersprechen sich");
   await expect(deviating.getByRole("status")).toContainText(
     "Keine Antwort ist als richtig markiert",
@@ -50,5 +50,5 @@ test("one answer shows no warning", async ({ page }) => {
   await page.getByRole("button", { name: "Fragen", exact: true }).click();
 
   await expect(page.getByRole("article")).toHaveCount(1);
-  await expect(page.getByRole("region", { name: "Abweichende Antworten" })).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "Widersprüchliche Antworten" })).toHaveCount(0);
 });

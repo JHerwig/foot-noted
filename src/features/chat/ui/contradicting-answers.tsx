@@ -3,13 +3,11 @@ import type { Answer } from "../application/answer-question";
 import { AnswerCard } from "./answer-card";
 import { CONTRADICTION_WARNING } from "./search-messages";
 
-// The first answer is not a preferred one: the order is the model's, and the warning says that
-// no answer is marked as correct (ADR 0002).
+// The warning comes first and covers every answer below it. None of them is a preferred one: the
+// order is the model's, and the warning says that no answer is marked as correct (ADR 0002).
 export function ContradictingAnswers({ answers }: Readonly<{ answers: Answer[] }>) {
-  if (answers.length === 0) return null;
-
   return (
-    <section aria-label="Abweichende Antworten" className="flex flex-col gap-3">
+    <section aria-label="Widersprüchliche Antworten" className="flex flex-col gap-3">
       <p
         role="status"
         className="border-warn bg-warn-bg text-text flex items-start gap-2 rounded-lg border p-3 text-sm"
