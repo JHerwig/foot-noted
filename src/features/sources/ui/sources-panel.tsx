@@ -3,7 +3,7 @@ import { Button } from "@/shared/ui/button";
 import type { SourceSummary } from "../application/list-sources";
 import type { SourceSizesResult } from "../application/source-sizes";
 import type { StorageUsageResult } from "../application/storage-usage";
-import { statusLabel } from "./source-status";
+import { SourceStatusBadge } from "./source-status-badge";
 import { UploadSource, type UploadActionResult } from "./upload-source";
 
 type SourcesPanelProps = {
@@ -37,7 +37,7 @@ export function SourcesPanel({
             >
               <span className="font-medium break-words">{source.name}</span>
               <span className="text-muted-foreground text-xs">
-                {statusLabel(source.status)}
+                <SourceStatusBadge status={source.status} />
                 {sizes.status === "ok" &&
                   ` · ${formatMegabytes(sizes.bytesBySourceId[source.id] ?? 0)} MB`}
               </span>
