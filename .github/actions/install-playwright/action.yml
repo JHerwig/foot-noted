@@ -1,5 +1,9 @@
 name: Install Playwright
 description: Install Chromium for Playwright and Vitest Browser Mode, with the browser download cached by Playwright version.
+inputs:
+  background:
+    description: Install the system dependencies and the browser in the background and write the result to playwright.status and playwright.log, for a later step to wait for.
+    default: "false"
 runs:
   using: composite
   steps:
@@ -14,11 +18,16 @@ runs:
         path: ~/.cache/ms-playwright
         key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
     # System packages are not part of the cache and are always needed.
-    - name: Install the browser
-      if: steps.playwright-cache.outputs.cache-hit != 'true'
-      run: pnpm exec playwright install --with-deps chromium
-      shell: bash
-    - name: Install the system dependencies of the cached browser
-      if: steps.playwright-cache.outputs.cache-hit == 'true'
-      run: pnpm exec playwright install-deps chromium
+    - name: Install the browser and its system dependencies
+      run: |
+        if [ "${{ steps.playwright-cache.outputs.cache-hit }}" = "true" ]; then
+          install="pnpm exec playwright install-deps chromium"
+        else
+          install="pnpm exec playwright install --with-deps chromium"
+        fi
+        if [ "${{ inputs.background }}" = "true" ]; then
+          ( $install > playwright.log 2>&1; echo $? > playwright.status ) &
+        else
+          $install
+        fi
       shell: bash
