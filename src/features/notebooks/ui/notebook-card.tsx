@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { ROUTES } from "@/shared/config/routes";
 import { formatMegabytes } from "@/shared/lib/megabytes";
+import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
 import { Card, CardContent, CardTitle } from "@/shared/ui/card";
 import type { Notebook } from "../application/notebooks";
@@ -28,7 +29,10 @@ export function NotebookCard({
       <CardContent className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex min-w-0 flex-col gap-1">
           <div>
-            <CardTitle className="break-words">{notebook.name}</CardTitle>
+            <div className="flex flex-wrap items-center gap-2">
+              <CardTitle className="break-words">{notebook.name}</CardTitle>
+              {notebook.demoKind && <Badge>Demo</Badge>}
+            </div>
             {storageBytes !== undefined && (
               <p className="text-muted-foreground text-xs">{formatMegabytes(storageBytes)} MB</p>
             )}

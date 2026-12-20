@@ -3,15 +3,20 @@
 import { ArrowLeft, Pencil, Save } from "lucide-react";
 import { useCallback, useState } from "react";
 import { ROUTES } from "@/shared/config/routes";
+import type { DemoKind } from "../domain/notebook-order";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
 import { ButtonLink } from "@/shared/ui/button-link";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/shared/ui/sheet";
 import { ViewerProvider } from "@/shared/viewer/viewer-context";
 
+const SHARED_DEMO_HINT = "Demo-Notebook: Alle Admins bearbeiten es, User können es kopieren.";
+
 type NotebookWorkspaceProps = {
   name: string;
   sourceCount: number;
+  // Set for a demo notebook. Only the shared one tells admins that others edit and copy it.
+  demoKind?: DemoKind;
   // The sources panel is built on the server in both modes. The column shows the one of the chosen
   // mode, the mobile sheet always the edit one.
   sourcesEdit: React.ReactNode;
@@ -25,6 +30,7 @@ type NotebookWorkspaceProps = {
 export function NotebookWorkspace({
   name,
   sourceCount,
+  demoKind,
   sourcesEdit,
   sourcesView,
   chat,
@@ -70,7 +76,13 @@ export function NotebookWorkspace({
               <ArrowLeft aria-hidden />
             </ButtonLink>
             <h1 className="min-w-0 flex-1 truncate text-lg">{name}</h1>
+            {demoKind && <Badge>Demo</Badge>}
           </div>
+          {demoKind === "shared" && (
+            <p role="note" className="border-line text-muted-foreground border-b px-4 py-2 text-sm">
+              {SHARED_DEMO_HINT}
+            </p>
+          )}
 
           <div className="border-line flex border-b p-2 md:hidden">
             <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>

@@ -86,6 +86,7 @@ export default async function NotebookPage({
     <NotebookWorkspace
       name={result.notebook.name}
       sourceCount={sources.sources.length}
+      demoKind={result.notebook.demoKind}
       viewer={<ViewerPane />}
       chat={
         <ChatPanel
