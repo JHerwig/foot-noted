@@ -64,7 +64,6 @@ const DESKTOP_ONLY_CASES: Record<string, string[]> = {
   "sources-upload.spec.ts": [
     "a PDF is uploaded and appears",
     "the used storage is shown and grows",
-    "the storage of a user is counted",
   ],
   "sources-delete.spec.ts": [
     "a confirmed deletion removes the source",
