@@ -74,7 +74,7 @@ Details stehen in [features.md](features.md). Persistenz, Fehlerfälle und Mobil
 - [ ] M4: Quellen (F3)
   - [x] PDF-Upload per Signed URL mit Validierung und Limits (#78)
   - [x] Speicherkontingent pro User statt Quellenanzahl-Limit (#157)
-  - [ ] Textextraktion im Child Process (#79)
+  - [x] Textextraktion im Child Process (#79)
   - [ ] Chunking und Volltextindex (#80)
   - [ ] Quellenliste mit Status und Originaldatum (#81)
   - [ ] Quelle löschen (#82)
