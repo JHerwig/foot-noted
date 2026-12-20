@@ -51,6 +51,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
+      - uses: ./.github/actions/reserve-supabase-ports
       - uses: ./.github/actions/start-supabase
       - name: Seed the admin
         run: pnpm db:seed
@@ -74,6 +75,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
+      - uses: ./.github/actions/reserve-supabase-ports
       # The build and the browser need no database, so they run while Supabase starts. A step before
       # the tests waits for them.
       - name: Build the app in the background
