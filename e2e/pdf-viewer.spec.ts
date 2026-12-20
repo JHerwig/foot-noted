@@ -199,3 +199,31 @@ test("the zoom buttons and the slider enlarge the page, which then scrolls", asy
   await viewer.getByRole("button", { name: "Verkleinern" }).click();
   await expect(viewer.getByText("275 %")).toBeVisible();
 });
+
+test("the mouse wheel over the page zooms by one step around the pointer", async ({ page }) => {
+  test.skip(test.info().project.name === "mobile", "mouse only");
+  await openNotebook(page);
+  await page.getByRole("button", { name: "Mietvertrag.pdf", exact: true }).click();
+  const viewer = page.getByRole("complementary", { name: "PDF-Viewer" });
+  const sheet = viewer.locator(".react-pdf__Page");
+  await expect(viewer.getByText("Erste Seite mit dem Einleitungstext")).toBeVisible();
+  const box = await sheet.boundingBox();
+  const scrollLeft = () =>
+    sheet.evaluate((element) => element.closest(".overflow-auto")?.scrollLeft ?? 0);
+  await page.mouse.move((box?.x ?? 0) + (box?.width ?? 0) * 0.75, (box?.y ?? 0) + 40);
+
+  await page.mouse.wheel(0, -100);
+  await expect(viewer.getByText("125 %")).toBeVisible();
+  await page.mouse.wheel(0, -100);
+  await expect(viewer.getByText("150 %")).toBeVisible();
+  // The spot under the pointer stays where it was, so the page scrolled to the right.
+  await expect.poll(scrollLeft).toBeGreaterThan(0);
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+
+  await page.mouse.wheel(0, 100);
+  await expect(viewer.getByText("125 %")).toBeVisible();
+  await page.mouse.wheel(0, 100);
+  await expect(viewer.getByText("100 %")).toBeVisible();
+  await page.mouse.wheel(0, 100);
+  await expect(viewer.getByText("100 %")).toBeVisible();
+});
