@@ -2,3 +2,9 @@ export type { LlmProvider, LlmRequest, LlmResult, TokenUsage } from "./applicati
 export { createCloudflareLlmProvider } from "./infrastructure/cloudflare-llm-provider";
 export { CLOUDFLARE_DEFAULT_MODEL } from "./infrastructure/cloudflare-llm-provider";
 export { unconfiguredLlmProvider } from "./infrastructure/unconfigured-llm-provider";
+export { searchNotebook } from "./application/search-notebook";
+export type { SearchNotebookResult } from "./application/search-notebook";
+export { ChatPanel } from "./ui/chat-panel";
+export { createSupabaseNotebookSources } from "./infrastructure/supabase-notebook-sources";
+export { createSupabaseSourceSearcher } from "./infrastructure/supabase-source-searcher";
+export { createFakeLlmProvider } from "./infrastructure/fake-llm-provider";

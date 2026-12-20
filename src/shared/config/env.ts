@@ -62,6 +62,24 @@ const llmEnvSchema = z
     context.addIssue({ code: "custom", path: [missing], message: "Set both or neither" });
   });
 
+// "fake" makes the LLM answer deterministically without any provider. For the E2E tests only, so
+// it is refused on a production deployment.
+const llmSelectionEnvSchema = z
+  .object({
+    LLM_PROVIDER: z.enum(["cloudflare", "fake"]).default("cloudflare"),
+    LLM_FAKE_DELAY_MS: z.coerce.number().int().min(0).default(0),
+    VERCEL_ENV: z.string().optional(),
+  })
+  .superRefine((env, context) => {
+    if (env.LLM_PROVIDER === "fake" && env.VERCEL_ENV === "production") {
+      context.addIssue({
+        code: "custom",
+        path: ["LLM_PROVIDER"],
+        message: "No fake in production",
+      });
+    }
+  });
+
 // Only NEXT_PUBLIC_* variables belong here. None are needed so far.
 const clientEnvSchema = z.object({});
 
@@ -71,6 +89,7 @@ export type RegistrationEnv = z.infer<typeof registrationEnvSchema>;
 export type RateLimitEnv = z.infer<typeof rateLimitEnvSchema>;
 export type UploadLimitsEnv = z.infer<typeof uploadLimitsEnvSchema>;
 export type LlmEnv = z.infer<typeof llmEnvSchema>;
+export type LlmSelectionEnv = z.infer<typeof llmSelectionEnvSchema>;
 export type PlaceholderUserEnv = z.infer<typeof placeholderUserEnvSchema>;
 
 type RawEnv = Readonly<Record<string, string | undefined>>;
@@ -132,6 +151,14 @@ export function parseLlmEnv(raw: RawEnv): LlmEnv {
   });
 }
 
+export function parseLlmSelectionEnv(raw: RawEnv): LlmSelectionEnv {
+  return parse(llmSelectionEnvSchema, {
+    LLM_PROVIDER: raw.LLM_PROVIDER || undefined,
+    LLM_FAKE_DELAY_MS: raw.LLM_FAKE_DELAY_MS || undefined,
+    VERCEL_ENV: raw.VERCEL_ENV || undefined,
+  });
+}
+
 export function validateProcessEnv(): void {
   parseServerEnv(process.env);
   parseClientEnv(process.env);
@@ -140,4 +167,5 @@ export function validateProcessEnv(): void {
   parseRateLimitEnv(process.env);
   parseUploadLimitsEnv(process.env);
   parseLlmEnv(process.env);
+  parseLlmSelectionEnv(process.env);
 }

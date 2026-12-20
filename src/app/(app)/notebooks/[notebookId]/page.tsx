@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getNotebook, NotebookWorkspace } from "@/features/notebooks";
+import { ChatPanel } from "@/features/chat";
 import { getSourceSizes, getStorageUsage, listSources, SourcesPanel } from "@/features/sources";
 import { Page } from "@/shared/layout/page";
 import { LoadError } from "@/shared/ui/load-error";
@@ -8,6 +9,7 @@ import { getNotebookRepository } from "../../../_lib/notebooks";
 import { protectPrivateArea } from "../../../_lib/session";
 import { getSourceReader, getSourceSizeReader, getUploadContext } from "../../../_lib/sources";
 import {
+  askAction,
   completeUploadAction,
   deleteSourceAction,
   retrySourceAction,
@@ -47,6 +49,12 @@ export default async function NotebookPage({
     <NotebookWorkspace
       name={result.notebook.name}
       sourceCount={sources.sources.length}
+      chat={
+        <ChatPanel
+          sources={sources.sources.map(({ id, name }) => ({ id, name }))}
+          ask={askAction.bind(null, notebookId)}
+        />
+      }
       sources={
         <SourcesPanel
           notebookId={notebookId}
