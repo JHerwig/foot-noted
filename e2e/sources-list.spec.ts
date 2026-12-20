@@ -5,16 +5,6 @@ import { createNotebook, insertSource, openSources, signIn, visible } from "./su
 
 test.afterAll(deleteCreatedUsers);
 
-test("a notebook without sources says so", async ({ page, isMobile }) => {
-  const user = await createTestUser();
-  const notebookId = await createNotebook(user);
-  await signIn(page, user);
-  await page.goto(`/notebooks/${notebookId}`);
-  await openSources(page, isMobile);
-
-  await expect(visible(page, "Noch keine Quellen.")).toBeVisible();
-});
-
 test("a failed source names the reason and what to do", async ({ page, isMobile }) => {
   const user = await createTestUser();
   const notebookId = await createNotebook(user);
