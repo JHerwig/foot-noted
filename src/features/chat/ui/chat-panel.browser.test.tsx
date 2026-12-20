@@ -56,10 +56,23 @@ function ok(sources: SourceSearchResult[]): AnswerQuestionResult {
     : { status: "no-answer", reason: "no-passage", ...searchedOf(sources) };
 }
 
-async function askWith(result: AnswerQuestionResult, sources = [{ id: "a", name: "A.pdf" }]) {
+// The panel without a history: these tests are about the result of one question.
+const panelProps = (sources: { id: string; name: string }[]) => ({
+  sources,
+  initialExchanges: [],
+  clear: vi.fn(),
+});
+
+// The notebook has the sources the search went through, so no cited source counts as deleted.
+const notebookSourcesOf = (result: AnswerQuestionResult) =>
+  "sources" in result
+    ? result.sources.map(({ sourceId, sourceName }) => ({ id: sourceId, name: sourceName }))
+    : [{ id: "a", name: "A.pdf" }];
+
+async function askWith(result: AnswerQuestionResult, sources = notebookSourcesOf(result)) {
   const screen = await render(
     <div style={{ display: "flex", flexDirection: "column", height: 600 }}>
-      <ChatPanel sources={sources} ask={vi.fn().mockResolvedValue(result)} />
+      <ChatPanel {...panelProps(sources)} ask={vi.fn().mockResolvedValue(result)} />
     </div>,
   );
   await screen.getByLabelText("Frage", { exact: true }).fill("Kündigung");
@@ -70,7 +83,7 @@ async function askWith(result: AnswerQuestionResult, sources = [{ id: "a", name:
 
 describe("ChatPanel without sources", () => {
   it("cannot ask and says why", async () => {
-    const screen = await render(<ChatPanel sources={[]} ask={vi.fn()} />);
+    const screen = await render(<ChatPanel {...panelProps([])} ask={vi.fn()} />);
 
     await screen.getByLabelText("Frage", { exact: true }).fill("Gibt es hier etwas?");
 
@@ -86,7 +99,9 @@ describe("ChatPanel without sources", () => {
 describe("ChatPanel refusals", () => {
   it("explains that a question needs a word", async () => {
     const ask = vi.fn().mockResolvedValue({ status: "invalid-question" });
-    const screen = await render(<ChatPanel sources={[{ id: "a", name: "A.pdf" }]} ask={ask} />);
+    const screen = await render(
+      <ChatPanel {...panelProps([{ id: "a", name: "A.pdf" }])} ask={ask} />,
+    );
 
     await screen.getByLabelText("Frage", { exact: true }).fill("?!");
     await screen.getByRole("button", { name: "Fragen", exact: true }).click();

@@ -49,8 +49,17 @@ function answersFromPrompt(prompt: string): unknown {
 
 // Candidate replies, tried in order. The first one that fits the schema of the request is the
 // answer, so every use case gets a reply of the shape it asked for.
+const NEW_QUESTION_LABEL = "Neue Frage:";
+
+// A follow-up arrives with the history in front of the question.
+function questionOf(prompt: string): string {
+  const at = prompt.lastIndexOf(NEW_QUESTION_LABEL);
+  return at < 0 ? prompt : prompt.slice(at + NEW_QUESTION_LABEL.length).trim();
+}
+
 function candidates(prompt: string): unknown[] {
-  return [{ understood: prompt, terms: termsFromQuestion(prompt) }, answersFromPrompt(prompt)];
+  const question = questionOf(prompt);
+  return [{ understood: question, terms: termsFromQuestion(question) }, answersFromPrompt(prompt)];
 }
 
 // A deterministic stand-in for the E2E tests: no network, no key, no randomness. It is never

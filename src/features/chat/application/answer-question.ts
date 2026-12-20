@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { quoteAppearsOnPage } from "../domain/citation";
 import type { LlmProvider } from "./llm-provider";
+import type { QuestionContext } from "./rewrite-question";
 import {
   searchNotebook,
   type NotebookSourceLister,
@@ -173,7 +174,7 @@ function confirm(
 }
 
 export async function answerQuestion(
-  input: { notebookId: string; question: string },
+  input: { notebookId: string; question: string; history?: QuestionContext[] },
   deps: {
     llm: LlmProvider;
     sources: NotebookSourceLister;
@@ -194,7 +195,7 @@ export async function answerQuestion(
 
   const generated = await deps.llm.generate({
     system: SYSTEM_PROMPT,
-    prompt: promptFor(input.question.trim(), passages),
+    prompt: promptFor(searched.rewritten ? searched.understood : input.question.trim(), passages),
     schema: answerSchema,
     maxOutputTokens: MAX_OUTPUT_TOKENS,
   });

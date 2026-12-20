@@ -25,6 +25,33 @@ describe("notebook repository against a real Supabase", () => {
     expect(await repository.find(second.id)).toEqual(second);
   });
 
+  it("counts the stored questions of each notebook of its own", async () => {
+    const user = await createTestUser();
+    const repository = await repositoryFor(user);
+    const busy = await repository.create("Mit Fragen");
+    const quiet = await repository.create("Ohne Fragen");
+    const stranger = await (await repositoryFor(await createTestUser())).create("Fremd");
+    const outcome = { status: "no-answer", reason: "no-passage", understood: "x", rewritten: true };
+    const exchange = (notebookId: string) => ({
+      notebook_id: notebookId,
+      question: "Frage",
+      result: { ...outcome, sources: [] },
+    });
+    const { error } = await adminClient()
+      .from("chat_exchanges")
+      .insert([exchange(busy.id), exchange(busy.id), exchange(stranger.id)]);
+    expect(error).toBeNull();
+
+    expect((await repository.find(busy.id))?.questionCount).toBe(2);
+    expect((await repository.find(quiet.id))?.questionCount).toBe(0);
+    expect(
+      (await repository.list()).map(({ name, questionCount }) => [name, questionCount]),
+    ).toEqual([
+      ["Ohne Fragen", 0],
+      ["Mit Fragen", 2],
+    ]);
+  });
+
   it("stores the owner the database knows, not one the client names", async () => {
     const user = await createTestUser();
     const repository = await repositoryFor(user);

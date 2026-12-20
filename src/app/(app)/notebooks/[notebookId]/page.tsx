@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getNotebook, NotebookWorkspace } from "@/features/notebooks";
-import { ChatPanel } from "@/features/chat";
+import { ChatPanel, createSupabaseHistoryReader, forDisplay, loadHistory } from "@/features/chat";
 import {
   getSourceSizes,
   getStorageUsage,
@@ -14,10 +14,11 @@ import {
 import { Page } from "@/shared/layout/page";
 import { LoadError } from "@/shared/ui/load-error";
 import { getNotebookRepository } from "../../../_lib/notebooks";
-import { protectPrivateArea } from "../../../_lib/session";
+import { protectPrivateArea, sessionConfig } from "../../../_lib/session";
 import { getSourceReader, getSourceSizeReader, getUploadContext } from "../../../_lib/sources";
 import {
   askAction,
+  clearHistoryAction,
   completeUploadAction,
   deleteSourceAction,
   retrySourceAction,
@@ -68,6 +69,17 @@ export default async function NotebookPage({
     />
   );
 
+  const history = await loadHistory(notebookId, {
+    history: createSupabaseHistoryReader(await sessionConfig()),
+  });
+  if (history.status === "unavailable") {
+    return (
+      <Page title={result.notebook.name}>
+        <LoadError>Der Verlauf konnte nicht geladen werden.</LoadError>
+      </Page>
+    );
+  }
+
   return (
     <NotebookWorkspace
       name={result.notebook.name}
@@ -75,7 +87,12 @@ export default async function NotebookPage({
       chat={
         <ChatPanel
           sources={viewableSources(sources.sources).map(({ id, name }) => ({ id, name }))}
+          initialExchanges={history.exchanges.map((exchange) => ({
+            ...exchange,
+            result: forDisplay(exchange.result),
+          }))}
           ask={askAction.bind(null, notebookId)}
+          clear={clearHistoryAction.bind(null, notebookId)}
         />
       }
       sourcesEdit={sourcesPanel("edit")}

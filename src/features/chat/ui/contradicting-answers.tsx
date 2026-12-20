@@ -6,7 +6,15 @@ import { CONTRADICTION_WARNING } from "./search-messages";
 
 // The warning comes first and covers every answer below it. None of them is a preferred one: the
 // order is the model's, and the warning says that no answer is marked as correct (ADR 0002).
-export function ContradictingAnswers({ answers }: Readonly<{ answers: Answer[] }>) {
+type ContradictingAnswersProps = {
+  answers: Answer[];
+  deletedSourceIds: ReadonlySet<string>;
+};
+
+export function ContradictingAnswers({
+  answers,
+  deletedSourceIds,
+}: Readonly<ContradictingAnswersProps>) {
   return (
     <section aria-label="Widersprüchliche Antworten" className="flex flex-col gap-3">
       <p
@@ -19,7 +27,7 @@ export function ContradictingAnswers({ answers }: Readonly<{ answers: Answer[] }
       <Accordion title="Widersprüchliche Treffer" count={answers.length} tone="warning" defaultOpen>
         <div className="flex flex-col gap-3">
           {answers.map((answer) => (
-            <AnswerCard key={answer.text} answer={answer} />
+            <AnswerCard key={answer.text} answer={answer} deletedSourceIds={deletedSourceIds} />
           ))}
         </div>
       </Accordion>
