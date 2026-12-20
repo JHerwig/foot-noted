@@ -45,6 +45,15 @@ export async function getSourceReader() {
   return createSupabaseSourceReader(await sessionConfig());
 }
 
+export function getSourceFileContext(ownerId: string) {
+  const admin = getAdminClient();
+  return {
+    ownerId,
+    sources: createSupabaseSourceRepository(admin),
+    files: createSupabaseSourceDownloader(admin),
+  };
+}
+
 const EXTRACT_WORKER_PATH = join(
   process.cwd(),
   "src/features/sources/infrastructure/extract-worker.ts",
