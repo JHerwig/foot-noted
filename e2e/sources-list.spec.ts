@@ -59,8 +59,16 @@ test("the date explains where it comes from, as the metadata gives it", async ({
   await openSources(page, isMobile);
 
   const xmp = page.getByRole("button", { name: "06.05.2023" }).filter({ visible: true });
-  const box = await xmp.boundingBox();
-  expect(box?.height ?? 0).toBeGreaterThanOrEqual(MOBILE_TOUCH_TARGET_PX);
+  // The button looks small, but its touch target reaches 44 px: a tap above and below the text
+  // still hits it.
+  const reach = await xmp.evaluate((button, targetPx) => {
+    const rect = button.getBoundingClientRect();
+    const x = rect.left + rect.width / 2;
+    const margin = (targetPx - rect.height) / 2 - 1;
+    const hits = (y: number) => button.contains(document.elementFromPoint(x, y));
+    return hits(rect.top - margin) && hits(rect.bottom + margin);
+  }, MOBILE_TOUCH_TARGET_PX);
+  expect(reach).toBe(true);
   await xmp.click();
   await expect(page.getByRole("tooltip")).toContainText("laut XMP-Metadaten");
   await page.keyboard.press("Escape");

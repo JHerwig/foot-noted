@@ -40,7 +40,7 @@ export function RetrySourceButton({ sourceId, retry }: Readonly<RetrySourceButto
           size="icon"
           // The pseudo-element grows the touch target to 44 px (docs/ui-guidelines.md) around the 36 px
           // button.
-          className="relative size-9 rounded-full after:absolute after:-inset-1 after:content-['']"
+          className="relative -my-2 size-9 rounded-full after:absolute after:-inset-1 after:content-['']"
           aria-label={RETRY_LABEL}
           disabled={pending}
           onClick={run}
