@@ -3,6 +3,7 @@ import { Accordion } from "@/shared/ui/accordion";
 import { Button } from "@/shared/ui/button";
 import { FormMessage } from "@/shared/ui/form-parts";
 import { RetryIconButton } from "@/shared/ui/retry-icon-button";
+import { OpenInViewerButton } from "@/shared/viewer/open-in-viewer-button";
 import type { Answer, AnswerQuestionResult } from "../application/answer-question";
 import type { SourceSearchResult } from "../application/search-notebook";
 import { AnswerCard } from "./answer-card";
@@ -15,6 +16,8 @@ import {
   providerErrorMessage,
   refusalMessage,
 } from "./search-messages";
+
+const FIRST_PAGE = 1;
 
 type SourceRef = { id: string; name: string };
 
@@ -154,7 +157,7 @@ function SourceResults({ sources, onRetry, retrying = false }: Readonly<SourceRe
       {sources.map((source) => (
         <li key={source.sourceId} className="flex items-center justify-between gap-2 text-sm">
           <span>
-            <span className="font-medium break-words">{source.sourceName}</span>
+            <SourceTitle source={source} />
             <span className="text-muted-foreground block text-xs">
               {describeSourceResult(source)}
             </span>
@@ -169,6 +172,23 @@ function SourceResults({ sources, onRetry, retrying = false }: Readonly<SourceRe
         </li>
       ))}
     </ul>
+  );
+}
+
+// A source with a hit opens in the viewer at the page of its best hit, the hits come best first.
+// There is no quote to mark, the hit is only a place where the words were found. A source that was
+// not searched has no file to show.
+function SourceTitle({ source }: Readonly<{ source: SourceSearchResult }>) {
+  const name = <span className="font-medium break-words">{source.sourceName}</span>;
+  if (source.status !== "found") return name;
+
+  const page = source.hits[0]?.pageNumber ?? FIRST_PAGE;
+  return (
+    <OpenInViewerButton
+      request={{ sourceId: source.sourceId, name: source.sourceName, page, quote: null }}
+    >
+      {name}
+    </OpenInViewerButton>
   );
 }
 

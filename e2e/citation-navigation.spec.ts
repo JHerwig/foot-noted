@@ -97,3 +97,23 @@ test("the marked text stays as dark as the rest of the page", async ({ page }) =
   // A mark that lies over the text with a yellow cover would lift black to about 170.
   expect(darkest).toBeLessThan(90);
 });
+
+test("a click on an unsure source opens it at the page of its best hit", async ({ page }) => {
+  const viewer = await setUp(page, [
+    "Auf dieser Seite steht nur die Einleitung des Vertrags.",
+    "Kündigung.",
+  ]);
+  await ask(page, "Wie ist die Kündigung?");
+
+  // The only passage is too short to be cited, so the source stays unsure.
+  await expect(page.getByText(/keine belegbare Antwort/)).toBeVisible();
+  // The sources column has a button with the same name, so the search stays in the unsure group.
+  const unsure = page
+    .locator("section")
+    .filter({ has: page.getByRole("heading", { name: /Unsichere Treffer/ }) });
+  await unsure.getByRole("button", { name: "Mietvertrag.pdf", exact: true }).click();
+
+  await expect(viewer.getByLabel("Seite", { exact: true })).toHaveValue("2");
+  await expect(viewer.getByText("Kündigung.")).toBeVisible();
+  await expect(viewer.locator("mark")).toHaveCount(0);
+});
