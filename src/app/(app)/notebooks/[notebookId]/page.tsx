@@ -2,7 +2,13 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getNotebook, NotebookWorkspace } from "@/features/notebooks";
 import { ChatPanel } from "@/features/chat";
-import { getSourceSizes, getStorageUsage, listSources, SourcesPanel } from "@/features/sources";
+import {
+  getSourceSizes,
+  getStorageUsage,
+  listSources,
+  notebookStorageUsage,
+  SourcesPanel,
+} from "@/features/sources";
 import { Page } from "@/shared/layout/page";
 import { LoadError } from "@/shared/ui/load-error";
 import { getNotebookRepository } from "../../../_lib/notebooks";
@@ -42,8 +48,9 @@ export default async function NotebookPage({
     );
   }
 
-  const usage = await getStorageUsage(user.id, getUploadContext(user.id));
+  const totalUsage = await getStorageUsage(user.id, getUploadContext(user.id));
   const sizes = await getSourceSizes(notebookId, { sizes: await getSourceSizeReader() });
+  const usage = notebookStorageUsage(totalUsage, sizes);
 
   return (
     <NotebookWorkspace

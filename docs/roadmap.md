@@ -83,6 +83,7 @@ Details stehen in [features.md](features.md). Persistenz, Fehlerfälle und Mobil
   - [x] Quellen-Spalte: Desktop-Breite zwischen Min und Max (#202)
   - [x] Mehrere PDFs gleichzeitig in der Dateiauswahl hochladen (#205)
   - [x] PDF-Upload-Button auf Desktop als Drop-Feld (#206)
+  - [x] Quellen-Spalte: nur den Speicher des eigenen Notebooks als belegt anzeigen (#209)
 - [ ] M5: Fragen und Antworten (F4), mit erster echter API-Verbindung über Cloudflare Workers AI ([ADR 0011](adr/0011-free-tier-cloudflare-with-groq-fallback.md))
   - [x] LLM-Interface mit Cloudflare-Adapter und Test-Fake (#84)
   - [x] Suche mit Query-Rewriting über alle Quellen (#85)

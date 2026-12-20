@@ -53,6 +53,8 @@ Desktop: drei Spalten, ohne Layoutsprünge. Die Quellen-Spalte wächst mit dem V
 | --- | --- | --- |
 | Karte pro Quelle: Name, Seitenzahl, Datum mit Tooltip, Status. Darunter `+ PDF hochladen` und `+ URL hinzufügen` (Preview) | Kopfzeile mit Zurück, Name und Verlauf leeren (Mülleimer, rot). Verlauf. Unten Eingabefeld, darunter Agentenauswahl und `Fragen` | Leer bis zum ersten Klick auf Zitat oder Quelle, danach Seite mit markierter Stelle |
 
+Unter der Liste steht, wie viel Speicher das geöffnete Notebook belegt, z. B. `0 MB von 97,1 MB belegt`. Das Kontingent gilt pro User über alle Notebooks, deshalb ist die Obergrenze das Kontingent abzüglich dessen, was die anderen Notebooks des Users belegen. Die Upload-Prüfung bleibt beim Gesamtverbrauch.
+
 `+ PDF hochladen` nimmt mehrere PDFs auf einmal an, aus der Dateiauswahl und auf Desktop per Drag and Drop aus dem Explorer. Beim Darüberziehen von Dateien wird der Rahmen gestrichelt grün, der Button zeigt `PDFs hier ablegen`. Die Dateien werden nacheinander hochgeladen. Ein Fehler einer Datei nennt ihren Namen, die übrigen laufen weiter. Ist der Speicher voll, bricht der Upload ab und sagt, wie viele Dateien nicht hochgeladen wurden.
 
 Mobil: Der Verlauf füllt den Screen. Quellen öffnen über `#Quellen (3)` (beim Suchen `#Quellen ○ (2/3)`), das PDF öffnet im Vollbild mit `Zurück`.

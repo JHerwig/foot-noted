@@ -4,6 +4,7 @@ export { listSources } from "./application/list-sources";
 export type { SourceSummary } from "./application/list-sources";
 export { getNotebookStorage, getSourceSizes } from "./application/source-sizes";
 export type { NotebookStorageResult, SourceSizesResult } from "./application/source-sizes";
+export { notebookStorageUsage } from "./application/notebook-storage-usage";
 export { getStorageUsage } from "./application/storage-usage";
 export type { StorageUsageResult } from "./application/storage-usage";
 export { completeUpload, startUpload } from "./application/upload-source";
