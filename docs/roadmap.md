@@ -84,6 +84,12 @@ Details stehen in [features.md](features.md). Persistenz, Fehlerfälle und Mobil
   - [x] Mehrere PDFs gleichzeitig in der Dateiauswahl hochladen (#205)
   - [x] PDF-Upload-Button auf Desktop als Drop-Feld (#206)
 - [ ] M5: Fragen und Antworten (F4), mit erster echter API-Verbindung über Cloudflare Workers AI ([ADR 0011](adr/0011-free-tier-cloudflare-with-groq-fallback.md))
+  - [x] LLM-Interface mit Cloudflare-Adapter und Test-Fake (#84)
+  - [ ] Suche mit Query-Rewriting über alle Quellen (#85)
+  - [ ] Antwort mit serverseitig validierten Zitaten (#86)
+  - [ ] Widersprüchliche Quellen darstellen (#87)
+  - [ ] Persistenter Verlauf mit Folgefragen (#88)
+  - [ ] Teilausfälle und Providerfehler behandeln (#89)
 - [ ] M6: Zitatnavigation (F5) und Demo-Notebook (aus F2, braucht Quellen, Verlauf, Zitate und Viewer)
 - [ ] M7: API-Keys und Token-Limits (F9), inkl. Groq-Fallback. Bis hier nur geschützte Previews. Danach Supabase-Projekt `foot-noted` anlegen und Production aktivieren.
 - [ ] M8: Feature Previews (F10)
