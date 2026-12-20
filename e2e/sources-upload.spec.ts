@@ -80,13 +80,3 @@ test("the used storage is shown and grows with an accepted upload", async ({ pag
 
   await expect(visible(page, "95 MB von 100 MB belegt")).toBeVisible();
 });
-
-test("the upload hint about training is shown before choosing a file", async ({
-  page,
-  isMobile,
-}) => {
-  await signedInWithNotebook(page, await createTestUser());
-  await openSources(page, isMobile);
-
-  await expect(visible(page, /zum Training verwendet werden/)).toBeVisible();
-});

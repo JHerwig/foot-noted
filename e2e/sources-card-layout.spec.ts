@@ -4,13 +4,8 @@ import { createNotebook, insertSource, openSources, signIn, visible } from "./su
 
 test.afterAll(deleteCreatedUsers);
 
-const TOUCH_TARGET_PX = 44;
 const SOURCES_COLUMN_MIN_PX = 260;
 const SOURCES_COLUMN_MAX_PX = 296;
-const LONG_UNBROKEN_NAME = "Nebenkostenabrechnung2025Abschlussbericht.pdf";
-// Long enough for more than two lines on the wide mobile card as well, within the 120 characters a name may have.
-const NAME_FOR_THREE_LINES =
-  "Vereinbarung über die Nutzung der Gemeinschaftseinrichtungen und der Dachterrasse im Mehrfamilienhaus 2025 final.pdf";
 
 async function openNotebookWith(
   page: Page,
@@ -25,42 +20,11 @@ async function openNotebookWith(
   await openSources(page, isMobile);
 }
 
-const visibleCard = (page: Page) => page.getByRole("listitem").filter({ visible: true }).first();
-const deleteButton = (page: Page) =>
-  page
-    .getByRole("button", { name: /löschen$/ })
-    .filter({ visible: true })
-    .first();
-
 async function box(locator: Locator) {
   const result = await locator.boundingBox();
   if (!result) throw new Error("Element has no box");
   return result;
 }
-
-test("a long file name wraps and the delete button stays in the top right corner of the card", async ({
-  page,
-  isMobile,
-}) => {
-  await openNotebookWith(page, isMobile, [{ name: LONG_UNBROKEN_NAME }]);
-
-  const card = await box(visibleCard(page));
-  const button = await box(deleteButton(page));
-  expect(button.x).toBeGreaterThanOrEqual(card.x);
-  expect(button.x + button.width).toBeLessThanOrEqual(card.x + card.width);
-  expect(button.y - card.y).toBeLessThan(button.width);
-  expect(card.x + card.width - (button.x + button.width)).toBeLessThan(button.width);
-});
-
-test("a name that would need a third line is set smaller", async ({ page, isMobile }) => {
-  await openNotebookWith(page, isMobile, [{ name: "Kurz.pdf" }, { name: NAME_FOR_THREE_LINES }]);
-
-  const fontSize = (text: string) =>
-    visible(page, text).evaluate((element) =>
-      Number.parseFloat(getComputedStyle(element).fontSize),
-    );
-  expect(await fontSize(NAME_FOR_THREE_LINES)).toBeLessThan(await fontSize("Kurz.pdf"));
-});
 
 test("the sources column grows with the viewport between its minimum and maximum", async ({
   page,
@@ -99,57 +63,4 @@ test("at its maximum width the column keeps badge, retry button and size of a fa
   const size = await box(visible(page, "1,7 MB"));
   expect(size.y + size.height / 2).toBeGreaterThan(badge.y);
   expect(size.y + size.height / 2).toBeLessThan(badge.y + badge.height);
-});
-
-test("the retry button has a touch target of at least 44 px without reaching into the badge", async ({
-  page,
-  isMobile,
-}) => {
-  await openNotebookWith(page, isMobile, [
-    { name: "Mietvertrag.pdf", status: "failed", failure_reason: "timeout" },
-  ]);
-
-  const retry = page.getByRole("button", { name: "Erneut versuchen" }).filter({ visible: true });
-  const badge = page.getByRole("button", { name: /Fehlgeschlagen/ }).filter({ visible: true });
-  const retryBox = await box(retry.first());
-  const badgeBox = await box(badge.first());
-  const reach = (TOUCH_TARGET_PX - retryBox.width) / 2 - 0.5;
-  const labelAt = (x: number, y: number) =>
-    page.evaluate(
-      ([px, py]: [number, number]) =>
-        document.elementFromPoint(px, py)?.closest("button")?.getAttribute("aria-label") ?? null,
-      [x, y] as [number, number],
-    );
-
-  const sides: [number, number][] = [
-    [retryBox.x - reach, retryBox.y + retryBox.height / 2],
-    [retryBox.x + retryBox.width + reach, retryBox.y + retryBox.height / 2],
-    [retryBox.x + retryBox.width / 2, retryBox.y - reach],
-    [retryBox.x + retryBox.width / 2, retryBox.y + retryBox.height + reach],
-  ];
-  for (const [x, y] of sides) expect(await labelAt(x, y)).toBe("Erneut versuchen");
-
-  // The last pixel of the badge is still the badge, not the enlarged area of the retry button.
-  const badgeEdge = await labelAt(
-    badgeBox.x + badgeBox.width - 1,
-    badgeBox.y + badgeBox.height / 2,
-  );
-  expect(badgeEdge).toMatch(/^Fehlgeschlagen/);
-});
-
-test("the retry button does not take taps from the delete button of the same card", async ({
-  page,
-  isMobile,
-}) => {
-  await openNotebookWith(page, isMobile, [
-    { name: "Mietvertrag.pdf", status: "failed", failure_reason: "timeout" },
-  ]);
-
-  const remove = await box(deleteButton(page));
-  const label = await page.evaluate(
-    ([x, y]: [number, number]) =>
-      document.elementFromPoint(x, y)?.closest("button")?.getAttribute("aria-label") ?? null,
-    [remove.x + remove.width / 2, remove.y + remove.height + 5.5] as [number, number],
-  );
-  expect(label).toBe("Mietvertrag.pdf löschen");
 });

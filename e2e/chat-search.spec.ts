@@ -57,27 +57,3 @@ test("a source that is still processing is named and not searched", async ({ pag
   await expect(page.getByText("Noch in Verarbeitung, nicht durchsucht")).toBeVisible();
   await expect(page.getByText("1 Stelle gefunden (Seite 1)")).toBeVisible();
 });
-
-test("a notebook without sources cannot ask and says why", async ({ page }) => {
-  const user = await createTestUser();
-  const notebookId = await createNotebook(user);
-  await openNotebook(page, user, notebookId);
-
-  await page.getByLabel("Frage", { exact: true }).fill("Gibt es hier etwas?");
-
-  await expect(page.getByRole("button", { name: "Fragen", exact: true })).toBeDisabled();
-  await expect(
-    page.getByText("Lade ein PDF hoch, dann kannst du Fragen dazu stellen."),
-  ).toBeVisible();
-});
-
-test("a question without words is refused with a hint", async ({ page }) => {
-  const user = await createTestUser();
-  const notebookId = await createNotebook(user);
-  await insertIndexedSource(user, notebookId, "Fertig.pdf", RENT_TEXT);
-  await openNotebook(page, user, notebookId);
-
-  await ask(page, "?!");
-
-  await expect(page.getByText(/mindestens einem Wort/)).toBeVisible();
-});

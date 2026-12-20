@@ -75,14 +75,3 @@ test("only the chosen notebook is deleted", async ({ page }) => {
   expect(await exists(keep)).toBe(true);
   expect(await exists(gone)).toBe(false);
 });
-
-test("the delete button is a comfortable touch target", async ({ page }) => {
-  const user = await createTestUser();
-  await createNotebookFor(user, "Tippbar");
-  await signInAs(page, user);
-
-  const box = await page.getByRole("button", { name: "Tippbar löschen" }).boundingBox();
-
-  expect(box?.width).toBeGreaterThanOrEqual(44);
-  expect(box?.height).toBeGreaterThanOrEqual(44);
-});

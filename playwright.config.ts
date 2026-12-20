@@ -73,19 +73,8 @@ const DESKTOP_ONLY_CASES: Record<string, string[]> = {
     "a notebook shows only its own storage",
     "the notebooks of another user",
   ],
-  "chat-search.spec.ts": [
-    "a source that is still processing is named",
-    "a notebook without sources cannot ask",
-    "a question without words is refused",
-  ],
-  "chat-search-groups.spec.ts": [
-    "hits are open, errors are closed",
-    "the errors open on click",
-    "a failed source takes no part",
-    "a notebook with only failed sources",
-    "a section can be operated with the keyboard",
-    "without a hit and without an error",
-  ],
+  "chat-search.spec.ts": ["a source that is still processing is named"],
+  "chat-search-groups.spec.ts": ["a failed source takes no part"],
   "theme.spec.ts": ["without a manual choice the app follows", "a manual choice survives a reload"],
 };
 
