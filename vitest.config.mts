@@ -53,6 +53,9 @@ export default defineConfig({
         // Next.js delivery code (routes, actions, proxy) is covered by the integration and E2E tests.
         "src/app/**",
         "src/proxy.ts",
+        // Runs in its own Node process, where the coverage of this process cannot see it. The
+        // integration tests of pdf-extractor.ts exercise it with real PDFs.
+        "src/features/sources/infrastructure/extract-worker.ts",
         // React components (.tsx) are not included at all: rendering and interaction are
         // verified end to end with Playwright. Logic worth unit testing lives in .ts files.
       ],

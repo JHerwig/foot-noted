@@ -95,10 +95,14 @@ Darunter steht „Konto löschen“ als eigene Danger Zone, nicht als vierte Kar
 | `accent` | Primäraktion, aktiver Zustand | `#1b6e3c` | `#6fdc9c` |
 | `on-accent` | Text auf `accent` | `#ffffff` | `#06210f` |
 | `soft` | Frage-Blase | `#e3f1e8` | `#173525` |
-| `warn` | Warntext, Rahmen bei Widerspruch | `#7a4200` | `#ffc46b` |
-| `warn-bg` | Warnflächen | `#fff1d6` | `#3b2d10` |
-| `danger` | Destruktive Aktionen | `#a32020` | `#ff9a9a` |
+| `success` | Erfolgsstatus, Text auf `success-bg` | `#1b6e3c` | `#6fdc9c` |
+| `success-bg` | Fläche eines Erfolgs-Badges | `#e3f1e8` | `#173525` |
+| `warn` | Warntext, Rahmen bei Widerspruch, Text auf `warn-bg` | `#7a4200` | `#ffc46b` |
+| `warn-bg` | Warnflächen, Fläche eines Warn-Badges | `#fff1d6` | `#3b2d10` |
+| `danger` | Destruktive Aktionen, Fehlerstatus, Text auf `danger-bg` | `#a32020` | `#ff9a9a` |
+| `danger-bg` | Fläche eines Fehler-Badges | `#fde4e4` | `#3d1c1c` |
 | `highlight` | Markierte Stelle im PDF | `#ffe27a` | `#ffe27a` |
 
+- Status-Badges (`success`, `warn`, `danger`) sind im Light Theme solide Flächen (`*-bg`), im Dark Theme nur eine Outline in der Statusfarbe
 - Schrift: Inter für Text, Space Grotesk (600) für Überschriften
 - Radien: Buttons und Eingaben 10 px, Zitate 11 px, Karten 14 px, Bottom Sheet 20 px
