@@ -5,6 +5,7 @@ import {
   deleteCreatedUsers,
   type TestUser,
 } from "../src/test-support/supabase";
+import { enterEditMode } from "./support/sources";
 
 test.afterAll(deleteCreatedUsers);
 
@@ -35,6 +36,7 @@ async function signedInWithNotebook(page: Page, user: TestUser) {
 async function openSources(page: Page, isMobile: boolean) {
   await page.waitForLoadState("networkidle");
   if (isMobile) await page.getByRole("button", { name: /#Quellen/ }).click();
+  else await enterEditMode(page);
   return page.locator("input[type=file]").last();
 }
 

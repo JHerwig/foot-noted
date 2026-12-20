@@ -8,6 +8,7 @@ import {
   listSources,
   notebookStorageUsage,
   SourcesPanel,
+  type SourcesMode,
 } from "@/features/sources";
 import { Page } from "@/shared/layout/page";
 import { LoadError } from "@/shared/ui/load-error";
@@ -52,6 +53,20 @@ export default async function NotebookPage({
   const sizes = await getSourceSizes(notebookId, { sizes: await getSourceSizeReader() });
   const usage = notebookStorageUsage(totalUsage, sizes);
 
+  const sourcesPanel = (mode: SourcesMode) => (
+    <SourcesPanel
+      notebookId={notebookId}
+      sources={sources.sources}
+      mode={mode}
+      usage={usage}
+      sizes={sizes}
+      start={startUploadAction}
+      complete={completeUploadAction}
+      retry={retrySourceAction}
+      remove={deleteSourceAction}
+    />
+  );
+
   return (
     <NotebookWorkspace
       name={result.notebook.name}
@@ -62,18 +77,8 @@ export default async function NotebookPage({
           ask={askAction.bind(null, notebookId)}
         />
       }
-      sources={
-        <SourcesPanel
-          notebookId={notebookId}
-          sources={sources.sources}
-          usage={usage}
-          sizes={sizes}
-          start={startUploadAction}
-          complete={completeUploadAction}
-          retry={retrySourceAction}
-          remove={deleteSourceAction}
-        />
-      }
+      sourcesEdit={sourcesPanel("edit")}
+      sourcesView={sourcesPanel("view")}
     />
   );
 }
