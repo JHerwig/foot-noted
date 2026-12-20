@@ -72,7 +72,7 @@ Abweichungen vom Stack nur nach Rücksprache und mit neuem ADR. Stackspezifische
 
 - **Unit:** Domäne und Use Cases, ohne I/O.
 - **Integration:** API-Endpunkte, Repositories, Auth und Autorisierung.
-- **Komponente:** Darstellung und Interaktion einzelner Komponenten im echten Browser, ohne Server und Datenbank, siehe [ADR 0014](docs/adr/0014-component-tests-with-vitest-browser-mode.md). Das Tooling ist noch einzurichten (#224).
+- **Komponente:** Darstellung und Interaktion einzelner Komponenten im echten Browser, ohne Server und Datenbank, siehe [ADR 0014](docs/adr/0014-component-tests-with-vitest-browser-mode.md). Dateien heißen `*.browser.test.tsx`.
 - **E2E:** Hauptpfad (Login → Notebook → Upload → Frage → Zitat → Sprung zur Quelle) auf Desktop und Mobile. Weitere Fälle nur, wenn sie keine günstigere Ebene haben, und auf Mobile nur bei Responsive-Bezug. Regeln in [docs/e2e-guidelines.md](docs/e2e-guidelines.md).
 - **Coverage:** mindestens 90 % Lines und 85 % Branches, in CI erzwungen. Domäne und Use Cases: 100 %. Ausschlüsse nur begründet.
 - Getestet wird Verhalten über öffentliche Interfaces, keine Implementierungsdetails.
@@ -148,7 +148,7 @@ Alle Befehle laufen mit pnpm. Eine laufende Docker-Runtime ist für `db:*`, `tes
 | Format prüfen / anwenden | `pnpm format:check` / `pnpm format` |
 | Lint | `pnpm lint` |
 | Typecheck | `pnpm typecheck` |
-| Test (Unit und Integration) | `pnpm test`, einzeln `pnpm test:unit`, `pnpm test:integration` |
+| Test (Unit, Integration, Komponente) | `pnpm test`, einzeln `pnpm test:unit`, `pnpm test:integration`, `pnpm test:components` |
 | Coverage | `pnpm test:coverage` |
 | E2E | `pnpm test:e2e` |
 | Lokale Datenbank | `pnpm db:start`, `db:stop`, `db:reset`, `db:status`, `db:seed`, `db:new <name>` |

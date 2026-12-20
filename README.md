@@ -15,7 +15,7 @@ foot-noted ist ein NotebookLM light Clone: PDFs hochladen, Fragen dazu stellen u
 
 ```bash
 pnpm install
-pnpm exec playwright install chromium   # einmalig, für die E2E-Tests
+pnpm exec playwright install chromium   # einmalig, für E2E- und Komponententests
 pnpm db:start                           # startet die lokale Supabase in Docker
 pnpm db:status                          # zeigt URL, Keys und Connection String
 cp .env.example .env.local              # Werte aus `pnpm db:status` eintragen
@@ -35,7 +35,8 @@ Die App läuft danach auf http://localhost:3000. Die lokale Datenbank wird mit `
 
 ```bash
 pnpm format:check && pnpm lint && pnpm typecheck
-pnpm test             # Unit- und Integrationstests
+pnpm test             # Unit-, Integrations- und Komponententests (Chromium nötig, siehe oben)
+pnpm test:components  # nur die Komponententests, im echten Browser ohne Datenbank
 pnpm test:coverage    # mit Coverage-Schwellen (läuft die Datenbank, siehe oben)
 pnpm test:e2e         # Playwright, Desktop und Mobil, baut und startet die App selbst, nur gegen eine lokale Datenbank
 ```

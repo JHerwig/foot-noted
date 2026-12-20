@@ -10,9 +10,10 @@ Regeln, die erst durch Code oder CI wirken, sind als **Ziel** markiert und mit i
 | --- | --- |
 | Reine Logik, Abbildung Grund → Text, Validierungsregeln | Unit |
 | Use Cases, Repositories, RLS, Autorisierung, Limits, Kontingente | Integration |
-| Darstellung und Interaktion einer einzelnen Komponente | Komponente (Ziel, sobald das Tooling aus #224 steht, bis dahin E2E) |
+| Darstellung und Interaktion einer einzelnen Komponente | Komponente (`*.browser.test.tsx`, `pnpm test:components`) |
 | Nutzerpfad über mehrere Schichten, Browser-Verhalten (Cookies, Reload, Drag-and-drop, Dateidialog), Zusammenspiel von UI und Server | E2E |
-| Browser-Geometrie (Touch-Targets, Umbrüche, Overlap), solange es keine Komponentenebene gibt | E2E |
+| Browser-Geometrie einer einzelnen Komponente (Touch-Targets, Umbrüche, Overlap) | Komponente |
+| Geometrie, die vom Zusammenspiel mehrerer Komponenten oder vom Viewport der ganzen Seite abhängt | E2E |
 
 - E2E prüft einen Nutzerpfad, keine Einzelregel.
 - Eine Regel mit mehreren Fällen wird auf der günstigeren Ebene vollständig getestet. Im E2E-Test läuft davon ein repräsentativer Fall.
