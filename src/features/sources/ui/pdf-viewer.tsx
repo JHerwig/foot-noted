@@ -7,7 +7,7 @@ import "react-pdf/dist/Page/TextLayer.css";
 import { Button } from "@/shared/ui/button";
 import { FormMessage } from "@/shared/ui/form-parts";
 import type { ViewerTarget } from "@/shared/viewer/viewer-context";
-import { clampPage } from "./page-navigation";
+import { clampPage, showsPageNavigation } from "./page-navigation";
 
 pdfjs.GlobalWorkerOptions.workerSrc = new URL(
   "pdfjs-dist/build/pdf.worker.min.mjs",
@@ -50,48 +50,50 @@ export function PdfViewer({ target }: Readonly<{ target: ViewerTarget }>) {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="border-line flex items-center gap-2 border-b p-2">
-        <Button
-          variant="outline"
-          size="icon"
-          aria-label="Vorherige Seite"
-          className="min-h-11 min-w-11"
-          disabled={page <= 1}
-          onClick={() => goTo(page - 1)}
-        >
-          <ChevronLeft aria-hidden />
-        </Button>
-        <form
-          className="flex items-center gap-2 text-sm"
-          onSubmit={(event) => {
-            event.preventDefault();
-            goTo(Number(draft));
-          }}
-        >
-          <label className="flex items-center gap-2">
-            <span className="sr-only">Seite</span>
-            <input
-              inputMode="numeric"
-              aria-label="Seite"
-              className="border-line bg-card min-h-11 w-16 rounded-lg border px-2 text-center"
-              value={draft}
-              onChange={(event) => setDraft(event.target.value)}
-            />
-          </label>
-          <span aria-hidden>von {pageCount ?? "…"}</span>
-          <span className="sr-only">von {pageCount ?? "unbekannt"} Seiten</span>
-        </form>
-        <Button
-          variant="outline"
-          size="icon"
-          aria-label="Nächste Seite"
-          className="min-h-11 min-w-11"
-          disabled={pageCount === null || page >= pageCount}
-          onClick={() => goTo(page + 1)}
-        >
-          <ChevronRight aria-hidden />
-        </Button>
-      </div>
+      {showsPageNavigation(pageCount) ? (
+        <div className="border-line flex items-center gap-2 border-b p-2">
+          <Button
+            variant="outline"
+            size="icon"
+            aria-label="Vorherige Seite"
+            className="min-h-11 min-w-11"
+            disabled={page <= 1}
+            onClick={() => goTo(page - 1)}
+          >
+            <ChevronLeft aria-hidden />
+          </Button>
+          <form
+            className="flex items-center gap-2 text-sm"
+            onSubmit={(event) => {
+              event.preventDefault();
+              goTo(Number(draft));
+            }}
+          >
+            <label className="flex items-center gap-2">
+              <span className="sr-only">Seite</span>
+              <input
+                inputMode="numeric"
+                aria-label="Seite"
+                className="border-line bg-card min-h-11 w-16 rounded-lg border px-2 text-center"
+                value={draft}
+                onChange={(event) => setDraft(event.target.value)}
+              />
+            </label>
+            <span aria-hidden>von {pageCount ?? "…"}</span>
+            <span className="sr-only">von {pageCount ?? "unbekannt"} Seiten</span>
+          </form>
+          <Button
+            variant="outline"
+            size="icon"
+            aria-label="Nächste Seite"
+            className="min-h-11 min-w-11"
+            disabled={pageCount === null || page >= pageCount}
+            onClick={() => goTo(page + 1)}
+          >
+            <ChevronRight aria-hidden />
+          </Button>
+        </div>
+      ) : null}
 
       <div ref={ref} className="min-h-0 flex-1 overflow-auto p-2">
         {failed ? (

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clampPage } from "./page-navigation";
+import { clampPage, showsPageNavigation } from "./page-navigation";
 
 describe("clampPage", () => {
   it("keeps a page inside the document", () => {
@@ -25,5 +25,17 @@ describe("clampPage", () => {
 
   it("drops the decimals of a typed number", () => {
     expect(clampPage(2.9, 10)).toBe(2);
+  });
+});
+
+describe("showsPageNavigation", () => {
+  it("is hidden while the page count is unknown and for a single page", () => {
+    expect(showsPageNavigation(null)).toBe(false);
+    expect(showsPageNavigation(1)).toBe(false);
+  });
+
+  it("is shown from two pages on", () => {
+    expect(showsPageNavigation(2)).toBe(true);
+    expect(showsPageNavigation(30)).toBe(true);
   });
 });

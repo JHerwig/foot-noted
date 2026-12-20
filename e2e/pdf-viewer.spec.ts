@@ -84,3 +84,22 @@ test("the file of a source is only handed to its owner", async ({ page, request,
   const notAnId = await page.request.get("/api/sources/nicht-eine-id/file");
   expect(notAnId.status()).toBe(404);
 });
+
+test("a source with a single page shows no page navigation", async ({ page }) => {
+  const user = await createTestUser();
+  const notebookId = await createNotebook(user);
+  await insertPdfSource(user, notebookId, "Kurz.pdf", ["Die einzige Seite des Vertrags."]);
+  await signIn(page, user);
+  await page.goto(`/notebooks/${notebookId}`);
+  await page.waitForLoadState("networkidle");
+  if (test.info().project.name === "mobile") {
+    await page.getByRole("button", { name: /Quellen/ }).click();
+  }
+
+  await page.getByRole("button", { name: "Kurz.pdf", exact: true }).click();
+
+  const viewer = page.getByRole("complementary", { name: "PDF-Viewer" });
+  await expect(viewer.getByText("Die einzige Seite des Vertrags.")).toBeVisible();
+  await expect(viewer.getByRole("button", { name: "Nächste Seite" })).toHaveCount(0);
+  await expect(viewer.getByLabel("Seite", { exact: true })).toHaveCount(0);
+});
