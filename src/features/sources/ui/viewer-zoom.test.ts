@@ -3,6 +3,7 @@ import {
   accumulateWheel,
   clampZoom,
   distanceBetween,
+  isPinch,
   midpointOf,
   scrollAfterZoom,
   scrollForDrag,
@@ -123,5 +124,19 @@ describe("accumulateWheel", () => {
 
   it("counts a wheel that reports lines instead of pixels", () => {
     expect(accumulateWheel(0, -3, 1).steps).toBe(1);
+  });
+});
+
+describe("isPinch", () => {
+  it("is a pinch once the fingers moved 10 px towards or away from each other", () => {
+    expect(isPinch(100, 110)).toBe(true);
+    expect(isPinch(100, 90)).toBe(true);
+    expect(isPinch(300, 180)).toBe(true);
+  });
+
+  it("is not a pinch while the distance only wobbles, e.g. in a slide", () => {
+    expect(isPinch(100, 100)).toBe(false);
+    expect(isPinch(100, 105)).toBe(false);
+    expect(isPinch(100, 95)).toBe(false);
   });
 });

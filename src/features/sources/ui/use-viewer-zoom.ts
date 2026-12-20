@@ -45,13 +45,14 @@ export function useViewerZoom() {
     [zoomTo],
   );
 
-  // The wheel zooms around the pointer. React registers wheel listeners as passive, which cannot
-  // keep the browser from scrolling, so this one is added by hand.
+  // Ctrl and the wheel zoom around the pointer, the wheel alone scrolls the page. Browsers report a
+  // pinch on a trackpad as Ctrl and wheel, so it zooms as well. React registers wheel listeners as
+  // passive, which cannot keep the browser from scrolling, so this one is added by hand.
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
     const onWheel = (event: WheelEvent) => {
-      if (event.deltaY === 0) return;
+      if (!event.ctrlKey || event.deltaY === 0) return;
       event.preventDefault();
       const { steps, rest } = accumulateWheel(wheelRest.current, event.deltaY, event.deltaMode);
       wheelRest.current = rest;

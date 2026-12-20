@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
 import { Document, Page, pdfjs } from "react-pdf";
 import "react-pdf/dist/Page/TextLayer.css";
@@ -44,14 +44,21 @@ export function PdfViewer({ target }: Readonly<{ target: ViewerTarget }>) {
   const [attempt, setAttempt] = useState(0);
   const [failed, setFailed] = useState(false);
   const { containerRef, zoom, zoomRef, zoomTo, stepBy } = useViewerZoom();
+  const contentRef = useRef<HTMLDivElement>(null);
   const width = useWidth(containerRef);
   const { handlers, dragging } = useViewerPointers({
     containerRef,
+    contentRef,
     zoom,
     zoomRef,
     zoomTo,
     onSwipe: (direction) => goTo(direction === "next" ? page + 1 : page - 1),
   });
+
+  // The next page starts at its top left corner, also when the page before was moved around.
+  useEffect(() => {
+    containerRef.current?.scrollTo(0, 0);
+  }, [page, containerRef]);
 
   function goTo(requested: number) {
     const next = clampPage(requested, pageCount);
@@ -128,28 +135,30 @@ export function PdfViewer({ target }: Readonly<{ target: ViewerTarget }>) {
               </Button>
             </div>
           ) : (
-            <Document
-              key={attempt}
-              file={fileUrl(target.sourceId)}
-              loading={<Loading />}
-              error={null}
-              onLoadSuccess={({ numPages }) => setPageCount(numPages)}
-              onLoadError={() => setFailed(true)}
-            >
-              {width ? (
-                <Page
-                  pageNumber={page}
-                  width={(width - 16) * zoom}
-                  loading={<Loading />}
-                  renderAnnotationLayer={false}
-                />
-              ) : null}
-            </Document>
+            <div ref={contentRef} className="w-fit">
+              <Document
+                key={attempt}
+                file={fileUrl(target.sourceId)}
+                loading={<Loading />}
+                error={null}
+                onLoadSuccess={({ numPages }) => setPageCount(numPages)}
+                onLoadError={() => setFailed(true)}
+              >
+                {width ? (
+                  <Page
+                    pageNumber={page}
+                    width={(width - 16) * zoom}
+                    loading={<Loading />}
+                    renderAnnotationLayer={false}
+                  />
+                ) : null}
+              </Document>
+            </div>
           )}
         </div>
         {pageCount !== null && !failed ? (
-          // Clear of the scrollbars of the page.
-          <div className="absolute right-6 bottom-4">
+          // Clear of the scrollbars of the page. A phone zooms with two fingers instead.
+          <div className="absolute right-6 bottom-4 hidden md:block">
             <ZoomControls
               zoom={zoom}
               onStep={(direction) => stepBy(direction)}

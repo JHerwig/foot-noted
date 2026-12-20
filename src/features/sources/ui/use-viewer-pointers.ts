@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { swipeDirection } from "./page-navigation";
 import {
   distanceBetween,
+  isPinch,
   midpointOf,
   MIN_ZOOM,
   scrollForDrag,
@@ -14,10 +15,27 @@ import {
 
 type PointerEventOnPage = React.PointerEvent<HTMLDivElement>;
 type Drag = { pointer: Point; scroll: ScrollPosition };
-type Pinch = { distance: number; zoom: number };
+// What a pinch needs for its preview. The origin is the middle of the fingers inside the page, the
+// anchor the same spot inside the scrolling container.
+type Pinch = {
+  distance: number;
+  zoom: number;
+  origin: Point;
+  anchor: Point;
+  target: number;
+  // The middle of the fingers when they touched down, to tell a slide from a pinch.
+  middle: Point;
+  recognized: boolean;
+};
+
+// The page is drawn at its new size a moment after the zoom. The preview waits for that, at most
+// this long, otherwise it would jump back to the old size for a frame.
+const PREVIEW_SETTLE_MS = 400;
 
 type ViewerPointersOptions = {
   containerRef: React.RefObject<HTMLDivElement | null>;
+  // The page inside the container. A pinch scales it as a preview.
+  contentRef: React.RefObject<HTMLDivElement | null>;
   zoom: number;
   zoomRef: React.RefObject<number>;
   zoomTo: (zoom: number, anchor?: Point) => void;
@@ -64,10 +82,13 @@ function useMouseDrag(containerRef: ViewerPointersOptions["containerRef"], zoom:
   return { dragging, start, move, end };
 }
 
-// Two fingers zoom the page around their middle. One finger swipes to the next or previous page,
-// as long as the page is not zoomed and no second finger touched it meanwhile.
+// Two fingers either zoom the page around their middle or slide sideways to the next or previous
+// page, depending on whether their distance changes. While a pinch is on, only a CSS preview scales,
+// which is smooth, the page is drawn at the chosen zoom once the fingers are lifted. One finger swipes
+// as well while the page is not zoomed, a zoomed page is moved by one finger instead.
 function useTouchGestures({
   containerRef,
+  contentRef,
   zoomRef,
   zoomTo,
   onSwipe,
@@ -76,26 +97,88 @@ function useTouchGestures({
   const swipeStart = useRef<Point | null>(null);
   const pinch = useRef<Pinch | null>(null);
   const frame = useRef(0);
+  const settle = useRef<(() => void) | null>(null);
 
-  useEffect(() => () => cancelAnimationFrame(frame.current), []);
+  useEffect(
+    () => () => {
+      cancelAnimationFrame(frame.current);
+      settle.current?.();
+    },
+    [],
+  );
 
-  // The fingers move many times per frame, the page is only scaled once per frame.
+  function previewScale(state: Pinch) {
+    const content = contentRef.current;
+    if (!content) return;
+    content.style.transformOrigin = `${state.origin.x}px ${state.origin.y}px`;
+    content.style.transform = `scale(${state.target / state.zoom})`;
+  }
+
+  function currentDistance(): number | null {
+    const [first, second] = [...touches.current.values()];
+    return first && second ? distanceBetween(first, second) : null;
+  }
+
+  function currentTarget(state: Pinch): number {
+    const distance = currentDistance();
+    return distance === null ? state.target : zoomFromPinch(state.zoom, state.distance, distance);
+  }
+
+  // Whether the fingers have moved apart or together far enough to call it a pinch.
+  function recognizePinch(state: Pinch) {
+    const distance = currentDistance();
+    if (distance !== null && isPinch(state.distance, distance)) state.recognized = true;
+    return state.recognized;
+  }
+
+  // Two fingers that kept their distance and moved sideways turn the page.
+  function slideTwoFingers(state: Pinch) {
+    const [first, second] = [...touches.current.values()];
+    if (!first || !second) return;
+    const middle = midpointOf(first, second);
+    const direction = swipeDirection(middle.x - state.middle.x, middle.y - state.middle.y);
+    if (direction) onSwipe(direction);
+  }
+
+  // The fingers move many times per frame, the preview is only scaled once per frame.
   function schedulePinch() {
     if (frame.current) return;
     frame.current = requestAnimationFrame(() => {
       frame.current = 0;
-      const container = containerRef.current;
-      const [first, second] = [...touches.current.values()];
-      if (!pinch.current || !container || !first || !second) return;
-      const bounds = container.getBoundingClientRect();
-      const middle = midpointOf(first, second);
-      const next = zoomFromPinch(
-        pinch.current.zoom,
-        pinch.current.distance,
-        distanceBetween(first, second),
-      );
-      zoomTo(next, { x: middle.x - bounds.left, y: middle.y - bounds.top });
+      const state = pinch.current;
+      if (!state || !recognizePinch(state)) return;
+      state.target = currentTarget(state);
+      previewScale(state);
     });
+  }
+
+  // The fingers are lifted: the page takes the zoom of the preview. The preview stays until the page
+  // has its new size.
+  function finishPinch(state: Pinch) {
+    cancelAnimationFrame(frame.current);
+    frame.current = 0;
+    if (!recognizePinch(state)) {
+      slideTwoFingers(state);
+      return;
+    }
+    state.target = currentTarget(state);
+    const content = contentRef.current;
+    if (!content) return;
+    const widthBefore = content.offsetWidth;
+    zoomTo(state.target, state.anchor);
+    const clear = () => {
+      content.style.transform = "";
+      content.style.transformOrigin = "";
+      observer.disconnect();
+      clearTimeout(timer);
+      settle.current = null;
+    };
+    const observer = new ResizeObserver(() => {
+      if (content.offsetWidth !== widthBefore) clear();
+    });
+    observer.observe(content);
+    const timer = setTimeout(clear, PREVIEW_SETTLE_MS);
+    settle.current = clear;
   }
 
   function start(event: PointerEventOnPage) {
@@ -107,9 +190,23 @@ function useTouchGestures({
     // A second finger makes it a pinch, which is never a swipe.
     swipeStart.current = null;
     const [first, second] = [...touches.current.values()];
-    if (touches.current.size === 2 && first && second) {
-      pinch.current = { distance: distanceBetween(first, second), zoom: zoomRef.current };
-    }
+    const container = containerRef.current;
+    const content = contentRef.current;
+    if (touches.current.size !== 2 || !first || !second || !container || !content) return;
+    // A pinch that starts while the last preview still waits for its page takes over from it.
+    settle.current?.();
+    const middle = midpointOf(first, second);
+    const area = container.getBoundingClientRect();
+    const page = content.getBoundingClientRect();
+    pinch.current = {
+      distance: distanceBetween(first, second),
+      zoom: zoomRef.current,
+      origin: { x: middle.x - page.left, y: middle.y - page.top },
+      anchor: { x: middle.x - area.left, y: middle.y - area.top },
+      target: zoomRef.current,
+      middle,
+      recognized: false,
+    };
   }
 
   function move(event: PointerEventOnPage) {
@@ -119,8 +216,12 @@ function useTouchGestures({
   }
 
   function end(event: PointerEventOnPage, finished: boolean) {
+    if (pinch.current) {
+      const state = pinch.current;
+      pinch.current = null;
+      finishPinch(state);
+    }
     touches.current.delete(event.pointerId);
-    if (touches.current.size < 2) pinch.current = null;
     const origin = swipeStart.current;
     if (touches.current.size > 0 || !origin) return;
     swipeStart.current = null;

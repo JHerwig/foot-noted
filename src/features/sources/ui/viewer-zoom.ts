@@ -6,6 +6,9 @@ const WHEEL_NOTCH_PX = 100;
 // A wheel that counts in lines instead of pixels reports a few lines per notch.
 const WHEEL_LINE_PX = 40;
 const WHEEL_DELTA_MODE_LINES = 1;
+// Two fingers count as a pinch once their distance changed by this much. Until then they may still
+// be sliding sideways, where the distance only wobbles.
+const PINCH_SLOP_PX = 10;
 
 export type Point = { x: number; y: number };
 export type ScrollPosition = { left: number; top: number };
@@ -25,6 +28,10 @@ export function stepZoom(zoom: number, direction: 1 | -1): number {
 export function zoomFromPinch(startZoom: number, startDistance: number, distance: number): number {
   if (startDistance <= 0) return startZoom;
   return clampZoom((startZoom * distance) / startDistance);
+}
+
+export function isPinch(startDistance: number, distance: number): boolean {
+  return Math.abs(distance - startDistance) >= PINCH_SLOP_PX;
 }
 
 export function distanceBetween(a: Point, b: Point): number {
