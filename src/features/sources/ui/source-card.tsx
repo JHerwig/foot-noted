@@ -7,7 +7,7 @@ import type { UploadActionResult } from "./upload-source";
 import { DeleteSourceDialog } from "./delete-source-dialog";
 import { dateDisplay, formatPageCount } from "./source-display";
 import { SourceDate } from "./source-date";
-import { showsStatusBadge } from "./source-status";
+import { isIncomplete, showsStatusBadge } from "./source-status";
 import { RetrySourceButton } from "./retry-source-button";
 import { SourceName } from "./source-name";
 import { SourceStatusBadge } from "./source-status-badge";
@@ -28,12 +28,16 @@ export function SourceCard({ source, sizeBytes, retry, remove }: Readonly<Source
 
   // Only what exists is shown, and a dot separates the neighbours.
   const details: DetailItem[] = [];
-  if (showsStatusBadge(source.status)) {
+  if (showsStatusBadge(source.status) || isIncomplete(source.status, source.unreadablePages)) {
     details.push({
       key: "status",
       node: (
         <span className="inline-flex items-center gap-3">
-          <SourceStatusBadge status={source.status} failureReason={source.failureReason} />
+          <SourceStatusBadge
+            status={source.status}
+            failureReason={source.failureReason}
+            unreadablePages={source.unreadablePages}
+          />
           {source.status === "failed" && isRetryable(source.failureReason) ? (
             <RetrySourceButton sourceId={source.id} retry={retry} />
           ) : null}
