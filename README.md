@@ -36,7 +36,7 @@ Die App läuft danach auf http://localhost:3000. Die lokale Datenbank wird mit `
 pnpm format:check && pnpm lint && pnpm typecheck
 pnpm test             # Unit- und Integrationstests
 pnpm test:coverage    # mit Coverage-Schwellen (läuft die Datenbank, siehe oben)
-pnpm test:e2e         # Playwright, Desktop und Mobil, baut und startet die App selbst
+pnpm test:e2e         # Playwright, Desktop und Mobil, baut und startet die App selbst, nur gegen eine lokale Datenbank
 ```
 
 Alle Befehle stehen in [CLAUDE.md](CLAUDE.md#befehle). Die CI führt dieselben Schritte bei jedem Pull Request aus.
@@ -47,7 +47,7 @@ Sie werden beim Start und beim Build mit Zod geprüft. Fehlt eine, bricht die Ap
 
 | Variable | Bedeutung |
 | --- | --- |
-| `SUPABASE_URL` | URL der Supabase-API, lokal `http://127.0.0.1:54321` |
+| `SUPABASE_URL` | URL der Supabase-API, lokal `http://127.0.0.1:54321`. `pnpm test:e2e` und `pnpm db:seed:e2e` brechen ab, wenn sie nicht auf `127.0.0.1`, `localhost` oder `[::1]` zeigt |
 | `SUPABASE_PUBLISHABLE_KEY` | Publishable Key (früher „anon“) |
 | `SUPABASE_SECRET_KEY` | Secret Key (früher „service_role“), nur serverseitig |
 | `DATABASE_URL` | Postgres-Verbindung, in der Cloud über den Transaction Pooler |
