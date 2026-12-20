@@ -1,0 +1,13 @@
+name: Start Supabase
+description: Start a fresh local Supabase with only the services the app uses and export its connection settings.
+runs:
+  using: composite
+  steps:
+    # The app needs auth (gotrue), the API gateway (kong), postgrest and storage-api. Everything
+    # else only costs start-up time.
+    - name: Start a fresh local Supabase
+      run: pnpm exec supabase start -x realtime,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+      shell: bash
+    - name: Export its connection settings
+      run: pnpm exec supabase status -o json | node scripts/ci-supabase-env.mjs >> "$GITHUB_ENV"
+      shell: bash
