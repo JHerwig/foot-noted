@@ -74,12 +74,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
+      # The build needs no database, so it runs while Supabase starts. A step before the tests waits for it.
+      - name: Build the app in the background
+        run: |
+          ( pnpm build > build.log 2>&1; echo $? > build.status ) &
       - uses: ./.github/actions/start-supabase
       - name: Seed the admin
         run: pnpm db:seed
       - name: Seed the account the E2E suite signs in with
         run: pnpm db:seed:e2e
       - uses: ./.github/actions/install-playwright
+      - name: Wait for the build
+        run: |
+          while [ ! -f build.status ]; do sleep 1; done
+          cat build.log
+          exit "$(cat build.status)"
       - run: pnpm test:e2e
       - uses: actions/upload-artifact@v4
         if: failure()
