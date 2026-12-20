@@ -43,11 +43,13 @@ export function PdfViewer({ target }: Readonly<{ target: ViewerTarget }>) {
   const [draft, setDraft] = useState(String(target.page));
   const [attempt, setAttempt] = useState(0);
   const [failed, setFailed] = useState(false);
-  const { containerRef, zoom, zoomTo, stepBy } = useViewerZoom();
+  const { containerRef, zoom, zoomRef, zoomTo, stepBy } = useViewerZoom();
   const width = useWidth(containerRef);
   const { handlers, dragging } = useViewerPointers({
     containerRef,
     zoom,
+    zoomRef,
+    zoomTo,
     onSwipe: (direction) => goTo(direction === "next" ? page + 1 : page - 1),
   });
 

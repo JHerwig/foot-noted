@@ -1,25 +1,58 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { swipeDirection } from "./page-navigation";
-import { MIN_ZOOM, scrollForDrag, type Point, type ScrollPosition } from "./viewer-zoom";
+import {
+  distanceBetween,
+  midpointOf,
+  MIN_ZOOM,
+  scrollForDrag,
+  zoomFromPinch,
+  type Point,
+  type ScrollPosition,
+} from "./viewer-zoom";
 
+type PointerEventOnPage = React.PointerEvent<HTMLDivElement>;
 type Drag = { pointer: Point; scroll: ScrollPosition };
+type Pinch = { distance: number; zoom: number };
 
 type ViewerPointersOptions = {
   containerRef: React.RefObject<HTMLDivElement | null>;
   zoom: number;
+  zoomRef: React.RefObject<number>;
+  zoomTo: (zoom: number, anchor?: Point) => void;
   onSwipe: (direction: "next" | "previous") => void;
 };
 
-// What the pointer does on the scrolling page: a mouse drags a zoomed page, a finger swipes to the
-// next or previous page while the page is not zoomed.
-export function useViewerPointers({ containerRef, zoom, onSwipe }: ViewerPointersOptions) {
+function pointOf(event: PointerEventOnPage): Point {
+  return { x: event.clientX, y: event.clientY };
+}
+
+// A zoomed page follows the mouse while its button is pressed.
+function useMouseDrag(containerRef: ViewerPointersOptions["containerRef"], zoom: number) {
   const drag = useRef<Drag | null>(null);
-  const swipeStart = useRef<Point | null>(null);
   const [dragging, setDragging] = useState(false);
 
-  function endDrag(event: React.PointerEvent<HTMLDivElement>) {
+  function start(event: PointerEventOnPage) {
+    const container = containerRef.current;
+    if (event.button !== 0 || zoom <= MIN_ZOOM || !container) return;
+    drag.current = {
+      pointer: pointOf(event),
+      scroll: { left: container.scrollLeft, top: container.scrollTop },
+    };
+    event.currentTarget.setPointerCapture(event.pointerId);
+    setDragging(true);
+  }
+
+  function move(event: PointerEventOnPage) {
+    const container = containerRef.current;
+    if (!drag.current || !container) return;
+    const next = scrollForDrag(drag.current.scroll, drag.current.pointer, pointOf(event));
+    container.scrollLeft = next.left;
+    container.scrollTop = next.top;
+  }
+
+  function end(event: PointerEventOnPage) {
     if (!drag.current) return;
     drag.current = null;
     setDragging(false);
@@ -28,45 +61,100 @@ export function useViewerPointers({ containerRef, zoom, onSwipe }: ViewerPointer
     }
   }
 
+  return { dragging, start, move, end };
+}
+
+// Two fingers zoom the page around their middle. One finger swipes to the next or previous page,
+// as long as the page is not zoomed and no second finger touched it meanwhile.
+function useTouchGestures({
+  containerRef,
+  zoomRef,
+  zoomTo,
+  onSwipe,
+}: Omit<ViewerPointersOptions, "zoom">) {
+  const touches = useRef(new Map<number, Point>());
+  const swipeStart = useRef<Point | null>(null);
+  const pinch = useRef<Pinch | null>(null);
+  const frame = useRef(0);
+
+  useEffect(() => () => cancelAnimationFrame(frame.current), []);
+
+  // The fingers move many times per frame, the page is only scaled once per frame.
+  function schedulePinch() {
+    if (frame.current) return;
+    frame.current = requestAnimationFrame(() => {
+      frame.current = 0;
+      const container = containerRef.current;
+      const [first, second] = [...touches.current.values()];
+      if (!pinch.current || !container || !first || !second) return;
+      const bounds = container.getBoundingClientRect();
+      const middle = midpointOf(first, second);
+      const next = zoomFromPinch(
+        pinch.current.zoom,
+        pinch.current.distance,
+        distanceBetween(first, second),
+      );
+      zoomTo(next, { x: middle.x - bounds.left, y: middle.y - bounds.top });
+    });
+  }
+
+  function start(event: PointerEventOnPage) {
+    touches.current.set(event.pointerId, pointOf(event));
+    if (touches.current.size === 1) {
+      swipeStart.current = pointOf(event);
+      return;
+    }
+    // A second finger makes it a pinch, which is never a swipe.
+    swipeStart.current = null;
+    const [first, second] = [...touches.current.values()];
+    if (touches.current.size === 2 && first && second) {
+      pinch.current = { distance: distanceBetween(first, second), zoom: zoomRef.current };
+    }
+  }
+
+  function move(event: PointerEventOnPage) {
+    if (!touches.current.has(event.pointerId)) return;
+    touches.current.set(event.pointerId, pointOf(event));
+    if (pinch.current) schedulePinch();
+  }
+
+  function end(event: PointerEventOnPage, finished: boolean) {
+    touches.current.delete(event.pointerId);
+    if (touches.current.size < 2) pinch.current = null;
+    const origin = swipeStart.current;
+    if (touches.current.size > 0 || !origin) return;
+    swipeStart.current = null;
+    if (!finished || zoomRef.current > MIN_ZOOM) return;
+    const direction = swipeDirection(event.clientX - origin.x, event.clientY - origin.y);
+    if (direction) onSwipe(direction);
+  }
+
+  return { start, move, end };
+}
+
+// What the pointers do on the scrolling page, by the kind of pointer.
+export function useViewerPointers(options: ViewerPointersOptions) {
+  const mouse = useMouseDrag(options.containerRef, options.zoom);
+  const touch = useTouchGestures(options);
+
   const handlers = {
-    onPointerDown(event: React.PointerEvent<HTMLDivElement>) {
-      const container = containerRef.current;
-      if (event.pointerType === "mouse") {
-        if (event.button !== 0 || zoom <= MIN_ZOOM || !container) return;
-        drag.current = {
-          pointer: { x: event.clientX, y: event.clientY },
-          scroll: { left: container.scrollLeft, top: container.scrollTop },
-        };
-        event.currentTarget.setPointerCapture(event.pointerId);
-        setDragging(true);
-        return;
-      }
-      swipeStart.current =
-        event.pointerType === "touch" ? { x: event.clientX, y: event.clientY } : null;
+    onPointerDown(event: PointerEventOnPage) {
+      if (event.pointerType === "touch") touch.start(event);
+      else if (event.pointerType === "mouse") mouse.start(event);
     },
-    onPointerMove(event: React.PointerEvent<HTMLDivElement>) {
-      const container = containerRef.current;
-      if (!drag.current || !container) return;
-      const next = scrollForDrag(drag.current.scroll, drag.current.pointer, {
-        x: event.clientX,
-        y: event.clientY,
-      });
-      container.scrollLeft = next.left;
-      container.scrollTop = next.top;
+    onPointerMove(event: PointerEventOnPage) {
+      if (event.pointerType === "touch") touch.move(event);
+      else mouse.move(event);
     },
-    onPointerCancel(event: React.PointerEvent<HTMLDivElement>) {
-      swipeStart.current = null;
-      endDrag(event);
+    onPointerUp(event: PointerEventOnPage) {
+      if (event.pointerType === "touch") touch.end(event, true);
+      else mouse.end(event);
     },
-    onPointerUp(event: React.PointerEvent<HTMLDivElement>) {
-      endDrag(event);
-      const start = swipeStart.current;
-      swipeStart.current = null;
-      if (!start || zoom > MIN_ZOOM) return;
-      const direction = swipeDirection(event.clientX - start.x, event.clientY - start.y);
-      if (direction) onSwipe(direction);
+    onPointerCancel(event: PointerEventOnPage) {
+      if (event.pointerType === "touch") touch.end(event, false);
+      else mouse.end(event);
     },
   };
 
-  return { handlers, dragging };
+  return { handlers, dragging: mouse.dragging };
 }

@@ -279,3 +279,62 @@ test("a zoomed page is dragged with the pressed mouse button, a page at 100 % is
   await page.mouse.up();
   expect(await scroll()).toEqual({ left: 0, top: 0 });
 });
+
+test("on a phone two fingers zoom the page, and neither they nor a zoomed page turn it", async ({
+  page,
+  context,
+}) => {
+  test.skip(test.info().project.name !== "mobile", "touch only");
+  await openNotebook(page);
+  await page.getByRole("button", { name: /Quellen/ }).click();
+  await page.getByRole("button", { name: "Mietvertrag.pdf", exact: true }).click();
+  const viewer = page.getByRole("complementary", { name: "PDF-Viewer" });
+  const sheet = viewer.locator(".react-pdf__Page");
+  await expect(viewer.getByText("Erste Seite mit dem Einleitungstext")).toBeVisible();
+  const box = await sheet.boundingBox();
+  const centre = { x: (box?.x ?? 0) + (box?.width ?? 0) / 2, y: (box?.y ?? 0) + 60 };
+  const session = await context.newCDPSession(page);
+  const send = (
+    type: "touchStart" | "touchMove" | "touchEnd",
+    points: { x: number; y: number; id: number }[],
+  ) => session.send("Input.dispatchTouchEvent", { type, touchPoints: points });
+  const fingers = (gap: number, shift = 0) => [
+    { x: centre.x + shift - gap / 2, y: centre.y, id: 1 },
+    { x: centre.x + shift + gap / 2, y: centre.y, id: 2 },
+  ];
+  const twoFingers = async (from: number, to: number, shift: [number, number] = [0, 0]) => {
+    await send("touchStart", fingers(from, shift[0]));
+    for (const progress of [0.25, 0.5, 0.75, 1]) {
+      await send(
+        "touchMove",
+        fingers(from + (to - from) * progress, shift[0] + (shift[1] - shift[0]) * progress),
+      );
+    }
+    await send("touchEnd", []);
+  };
+  const stillOnTheFirstPage = async () => {
+    await page.evaluate(async () => {
+      for (let frame = 0; frame < 20; frame += 1) {
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+      }
+    });
+    await expect(viewer.getByLabel("Seite", { exact: true })).toHaveValue("1");
+  };
+
+  await twoFingers(100, 100, [0, -150]);
+  await stillOnTheFirstPage();
+  await expect(viewer.getByText("100 %")).toBeVisible();
+
+  await twoFingers(100, 200);
+  await expect(viewer.getByText("200 %")).toBeVisible();
+  await expect(viewer.getByRole("slider", { name: "Zoom" })).toHaveValue("200");
+
+  await send("touchStart", [{ x: centre.x + 100, y: centre.y, id: 1 }]);
+  await send("touchMove", [{ x: centre.x - 20, y: centre.y, id: 1 }]);
+  await send("touchMove", [{ x: centre.x - 100, y: centre.y, id: 1 }]);
+  await send("touchEnd", []);
+  await stillOnTheFirstPage();
+
+  await twoFingers(200, 100);
+  await expect(viewer.getByText("100 %")).toBeVisible();
+});
