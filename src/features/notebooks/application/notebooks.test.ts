@@ -42,6 +42,16 @@ describe("listNotebooks", () => {
 
     expect(await listNotebooks({ notebooks })).toEqual({ status: "unavailable" });
   });
+
+  it("puts a demo notebook before the others", async () => {
+    const demo: Notebook = { ...NOTEBOOK, id: "demo", name: "Demo", demoKind: "shared" };
+    const notebooks = repository({ list: vi.fn().mockResolvedValue([NOTEBOOK, demo]) });
+
+    expect(await listNotebooks({ notebooks })).toEqual({
+      status: "ok",
+      notebooks: [demo, NOTEBOOK],
+    });
+  });
 });
 
 describe("createNotebook", () => {

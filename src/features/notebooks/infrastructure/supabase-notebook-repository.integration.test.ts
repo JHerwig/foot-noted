@@ -11,6 +11,22 @@ async function repositoryFor(user: Awaited<ReturnType<typeof createTestUser>>) {
 }
 
 describe("notebook repository against a real Supabase", () => {
+  it("tells the demo kind of a notebook and leaves it out for an ordinary one", async () => {
+    const user = await createTestUser();
+    const repository = await repositoryFor(user);
+    const copy = await repository.create("Demo");
+    const ordinary = await repository.create("Normal");
+    const { error } = await adminClient()
+      .from("notebooks")
+      .update({ demo_kind: "copy" })
+      .eq("id", copy.id);
+    expect(error).toBeNull();
+
+    expect((await repository.find(copy.id))?.demoKind).toBe("copy");
+    expect(await repository.find(ordinary.id)).not.toHaveProperty("demoKind");
+    expect((await repository.list()).map(({ name }) => name)).toEqual(["Normal", "Demo"]);
+  });
+
   it("creates a notebook that the owner can list and find, newest first", async () => {
     const repository = await repositoryFor(await createTestUser());
 
