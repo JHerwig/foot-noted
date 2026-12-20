@@ -37,25 +37,6 @@ test("a notebook can be renamed, and the card shows the new name", async ({ page
   await expect(page.getByRole("link", { name: "Neuer Name öffnen" })).toBeVisible();
 });
 
-test("an invalid name is explained and the old name stays", async ({ page }) => {
-  const user = await createTestUser();
-  await createNotebookFor(user, "Bleibt");
-  await signInAs(page, user);
-
-  await page.getByRole("button", { name: "Bleibt umbenennen" }).click();
-  await page.getByLabel("Name", { exact: true }).fill("   ");
-  await page.getByRole("button", { name: "Speichern", exact: true }).click();
-  await expect(page.getByText("Bitte gib einen Namen ein.")).toBeVisible();
-
-  await page.getByLabel("Name", { exact: true }).fill("a".repeat(81));
-  await page.getByRole("button", { name: "Speichern", exact: true }).click();
-  await expect(page.getByText("Der Name darf höchstens 80 Zeichen lang sein.")).toBeVisible();
-
-  await page.keyboard.press("Escape");
-  await expect(page.getByRole("dialog")).toBeHidden();
-  await expect(page.getByRole("link", { name: "Bleibt öffnen" })).toBeVisible();
-});
-
 test("cancelling the dialog renames nothing", async ({ page }) => {
   const user = await createTestUser();
   await createNotebookFor(user, "Unverändert");

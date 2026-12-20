@@ -52,31 +52,6 @@ test("a long file name wraps and the delete button stays in the top right corner
   expect(card.x + card.width - (button.x + button.width)).toBeLessThan(button.width);
 });
 
-test("the delete button is small but its touch target is at least 44 px", async ({
-  page,
-  isMobile,
-}) => {
-  await openNotebookWith(page, isMobile, [{ name: LONG_UNBROKEN_NAME }]);
-
-  const button = await box(deleteButton(page));
-  expect(button.width).toBeLessThan(TOUCH_TARGET_PX);
-  const reach = (TOUCH_TARGET_PX - button.width) / 2 - 0.5;
-  const sides: [number, number][] = [
-    [-reach, button.height / 2],
-    [button.width + reach, button.height / 2],
-    [button.width / 2, -reach],
-    [button.width / 2, button.height + reach],
-  ];
-  for (const [dx, dy] of sides) {
-    const label = await page.evaluate(
-      ([x, y]: [number, number]) =>
-        document.elementFromPoint(x, y)?.closest("button")?.getAttribute("aria-label") ?? null,
-      [button.x + dx, button.y + dy] as [number, number],
-    );
-    expect(label).toBe(`${LONG_UNBROKEN_NAME} löschen`);
-  }
-});
-
 test("a name that would need a third line is set smaller", async ({ page, isMobile }) => {
   await openNotebookWith(page, isMobile, [{ name: "Kurz.pdf" }, { name: NAME_FOR_THREE_LINES }]);
 

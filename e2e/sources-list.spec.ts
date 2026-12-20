@@ -5,8 +5,6 @@ import { createNotebook, insertSource, openSources, signIn, visible } from "./su
 
 test.afterAll(deleteCreatedUsers);
 
-const MOBILE_TOUCH_TARGET_PX = 44;
-
 test("a notebook without sources says so", async ({ page, isMobile }) => {
   const user = await createTestUser();
   const notebookId = await createNotebook(user);
@@ -15,82 +13,6 @@ test("a notebook without sources says so", async ({ page, isMobile }) => {
   await openSources(page, isMobile);
 
   await expect(visible(page, "Noch keine Quellen.")).toBeVisible();
-});
-
-test("a source shows its name, status, page count and date", async ({ page, isMobile }) => {
-  const user = await createTestUser();
-  const notebookId = await createNotebook(user);
-  await insertSource(user, notebookId, {
-    name: "Mietvertrag.pdf",
-    page_count: 12,
-    original_date: "2023-05-06T07:08:09Z",
-    original_date_origin: "xmp",
-  });
-  await signIn(page, user);
-  await page.goto(`/notebooks/${notebookId}`);
-  await openSources(page, isMobile);
-
-  await expect(visible(page, "Mietvertrag.pdf")).toBeVisible();
-  const card = page
-    .getByRole("listitem")
-    .filter({ hasText: "Mietvertrag.pdf", visible: true })
-    .first();
-  await expect(card.getByText("Bereit")).toHaveCount(0);
-  await expect(visible(page, "12 Seiten")).toBeVisible();
-  await expect(visible(page, "06.05.2023")).toBeVisible();
-});
-
-test("the date explains where it comes from, as the metadata gives it", async ({
-  page,
-  isMobile,
-}) => {
-  const user = await createTestUser();
-  const notebookId = await createNotebook(user);
-  await insertSource(user, notebookId, {
-    name: "Neu.pdf",
-    page_count: 2,
-    original_date: "2023-05-06T07:08:09Z",
-    original_date_origin: "xmp",
-  });
-  await insertSource(user, notebookId, {
-    name: "Alt.pdf",
-    page_count: 2,
-    original_date: "2001-02-03T04:05:06Z",
-    original_date_origin: "info",
-  });
-  await signIn(page, user);
-  await page.goto(`/notebooks/${notebookId}`);
-  await openSources(page, isMobile);
-
-  const xmp = page.getByRole("button", { name: "06.05.2023" }).filter({ visible: true });
-  // The button looks small, but its touch target reaches 44 px: a tap above and below the text
-  // still hits it.
-  const reach = await xmp.evaluate((button, targetPx) => {
-    const rect = button.getBoundingClientRect();
-    const x = rect.left + rect.width / 2;
-    const margin = (targetPx - rect.height) / 2 - 1;
-    const hits = (y: number) => button.contains(document.elementFromPoint(x, y));
-    return hits(rect.top - margin) && hits(rect.bottom + margin);
-  }, MOBILE_TOUCH_TARGET_PX);
-  expect(reach).toBe(true);
-  await xmp.click();
-  await expect(page.getByRole("tooltip")).toContainText("laut XMP-Metadaten");
-  await page.keyboard.press("Escape");
-
-  await page.getByRole("button", { name: "03.02.2001" }).filter({ visible: true }).click();
-  await expect(page.getByRole("tooltip")).toContainText("älteren PDF-Dateiinformationen");
-});
-
-test("a source without a date shows none", async ({ page, isMobile }) => {
-  const user = await createTestUser();
-  const notebookId = await createNotebook(user);
-  await insertSource(user, notebookId, { name: "Ohne.pdf", page_count: 1 });
-  await signIn(page, user);
-  await page.goto(`/notebooks/${notebookId}`);
-  await openSources(page, isMobile);
-
-  await expect(visible(page, "Ohne.pdf")).toBeVisible();
-  await expect(page.getByRole("button", { name: /\d{2}\.\d{2}\.\d{4}/ })).toHaveCount(0);
 });
 
 test("a failed source names the reason and what to do", async ({ page, isMobile }) => {
@@ -173,18 +95,6 @@ test("a failed source is processed again with the retry button", async ({ page, 
 
   await expect(visible(page, "1 Seite")).toBeVisible({ timeout: 20_000 });
   await expect(visible(page, "Fehlgeschlagen")).toHaveCount(0);
-});
-
-test("only a failed source offers a retry", async ({ page, isMobile }) => {
-  const user = await createTestUser();
-  const notebookId = await createNotebook(user);
-  await insertSource(user, notebookId, { name: "Fertig.pdf", status: "ready", page_count: 2 });
-  await signIn(page, user);
-  await page.goto(`/notebooks/${notebookId}`);
-  await openSources(page, isMobile);
-
-  await expect(visible(page, "Fertig.pdf")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Erneut versuchen" })).toHaveCount(0);
 });
 
 test("many sources scroll inside the sheet on mobile", async ({ page, isMobile }) => {

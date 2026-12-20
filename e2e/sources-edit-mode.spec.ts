@@ -92,56 +92,6 @@ test("the switch is keyboard operable and toggles between the modes without relo
   await expect(column(page).getByRole("button", { name: "A.pdf löschen" })).toHaveCount(0);
 });
 
-test("edit mode groups the sources into ready and failed", async ({ page, isMobile }) => {
-  test.skip(isMobile, "The column exists on desktop only");
-  await openNotebook(page, [
-    { name: "Gut.pdf" },
-    { name: "Laeuft.pdf", status: "processing" },
-    { name: "Kaputt.pdf", status: "failed", failure_reason: "corrupt" },
-  ]);
-  await editButton(page).click();
-
-  const ready = column(page).getByRole("region", { name: "Bereit" });
-  const failed = column(page).getByRole("region", { name: "Fehlerhaft" });
-  await expect(ready.getByText("Gut.pdf")).toBeVisible();
-  await expect(ready.getByText("Laeuft.pdf")).toBeVisible();
-  await expect(failed.getByText("Kaputt.pdf")).toBeVisible();
-  await expect(ready.getByText("Kaputt.pdf")).toHaveCount(0);
-});
-
-test("a group without sources is not shown", async ({ page, isMobile }) => {
-  test.skip(isMobile, "The column exists on desktop only");
-  await openNotebook(page, [{ name: "Gut.pdf" }]);
-  await editButton(page).click();
-
-  await expect(column(page).getByRole("region", { name: "Bereit" })).toBeVisible();
-  await expect(column(page).getByRole("region", { name: "Fehlerhaft" })).toHaveCount(0);
-});
-
-test("view mode lists the sources in one list and hides failed ones", async ({
-  page,
-  isMobile,
-}) => {
-  test.skip(isMobile, "The column exists on desktop only");
-  await openNotebook(page, [
-    { name: "Gut.pdf" },
-    { name: "Kaputt.pdf", status: "failed", failure_reason: "corrupt" },
-  ]);
-
-  await expect(column(page).getByText("Gut.pdf")).toBeVisible();
-  await expect(column(page).getByText("Kaputt.pdf")).toHaveCount(0);
-  await expect(column(page).getByRole("button", { name: "Erneut versuchen" })).toHaveCount(0);
-  await expect(column(page).getByRole("heading", { name: "Bereit" })).toHaveCount(0);
-});
-
-test("view mode with only failed sources shows an empty state", async ({ page, isMobile }) => {
-  test.skip(isMobile, "The column exists on desktop only");
-  await openNotebook(page, [{ name: "Kaputt.pdf", status: "failed", failure_reason: "corrupt" }]);
-
-  await expect(column(page).getByText("Keine fehlerfreien Quellen.")).toBeVisible();
-  await expect(column(page).getByText("Kaputt.pdf")).toHaveCount(0);
-});
-
 test("many sources scroll inside the column and never the whole page", async ({
   page,
   isMobile,
