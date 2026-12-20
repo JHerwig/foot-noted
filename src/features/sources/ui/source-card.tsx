@@ -9,6 +9,7 @@ import { dateDisplay, formatPageCount } from "./source-display";
 import { SourceDate } from "./source-date";
 import { showsStatusBadge } from "./source-status";
 import { RetrySourceButton } from "./retry-source-button";
+import { SourceName } from "./source-name";
 import { SourceStatusBadge } from "./source-status-badge";
 
 type SourceCardProps = {
@@ -54,7 +55,7 @@ export function SourceCard({ source, sizeBytes, retry, remove }: Readonly<Source
   return (
     <li className="border-line bg-card flex flex-col gap-1 rounded-lg border p-3">
       <div className="flex items-start justify-between gap-2">
-        <span className="font-medium break-words">{source.name}</span>
+        <SourceName name={source.name} />
         <DeleteSourceDialog sourceId={source.id} name={source.name} remove={remove} />
       </div>
       <span className="text-muted-foreground flex flex-wrap items-center gap-x-2 text-xs">

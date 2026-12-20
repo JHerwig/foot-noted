@@ -23,6 +23,8 @@ type ConfirmDeleteDialogProps = {
   confirmLabel: string;
   // Already bound to the thing to delete, so that the client never names it itself.
   action: () => Promise<ConfirmDeleteState>;
+  // Lets a caller make the trash button more compact than the default touch size.
+  triggerClassName?: string;
 };
 
 const initialState: ConfirmDeleteState = {};
@@ -35,6 +37,7 @@ export function ConfirmDeleteDialog({
   description,
   confirmLabel,
   action,
+  triggerClassName,
 }: Readonly<ConfirmDeleteDialogProps>) {
   const [open, setOpen] = useState(false);
   const [state, formAction, isPending] = useActionState(async () => {
@@ -47,7 +50,12 @@ export function ConfirmDeleteDialog({
     <AlertDialog open={open} onOpenChange={setOpen}>
       <AlertDialogTrigger
         render={
-          <Button variant="destructive" size="icon" aria-label={triggerLabel}>
+          <Button
+            variant="destructive"
+            size="icon"
+            aria-label={triggerLabel}
+            className={triggerClassName}
+          >
             <Trash2 aria-hidden />
           </Button>
         }
