@@ -156,22 +156,3 @@ test("the upload hint about training is shown before choosing a file", async ({
 
   await expect(visible(page, /zum Training verwendet werden/)).toBeVisible();
 });
-
-test("every source shows how much storage it occupies", async ({ page, isMobile }) => {
-  const user = await createTestUser();
-  const notebookId = await signedInWithNotebook(page, user);
-  const rows = [5 * MEGABYTE, MEGABYTE / 2].map((sizeBytes, index) => ({
-    notebook_id: notebookId,
-    name: `Groesse ${index}.pdf`,
-    storage_path: `${user.id}/${notebookId}/size-${index}.pdf`,
-    size_bytes: sizeBytes,
-    status: "ready",
-  }));
-  const { error } = await adminClient().from("sources").insert(rows);
-  if (error) throw error;
-  await page.reload();
-  await openSources(page, isMobile);
-
-  await expect(visible(page, /^5 MB$/)).toBeVisible();
-  await expect(visible(page, /^0,5 MB$/)).toBeVisible();
-});

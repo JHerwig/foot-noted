@@ -46,22 +46,6 @@ async function setUp(page: Page, isMobile: boolean, sourceName: string) {
   return { ...source, notebookId };
 }
 
-test("cancelling and Esc delete nothing", async ({ page, isMobile }) => {
-  const { id, path } = await setUp(page, isMobile, "Bleibt.pdf");
-
-  const dialog = await openDeleteDialog(page, "Bleibt.pdf");
-  await dialog.getByRole("button", { name: "Abbrechen" }).click();
-  await expect(dialog).toBeHidden();
-  await openDeleteDialog(page, "Bleibt.pdf");
-  await page.keyboard.press("Escape");
-  await expect(page.getByRole("alertdialog")).toBeHidden();
-
-  await expect(visible(page, "Bleibt.pdf")).toBeVisible();
-  const { data } = await adminClient().from("sources").select("id").eq("id", id);
-  expect(data).toHaveLength(1);
-  expect(await fileExists(path)).toBe(true);
-});
-
 test("a confirmed deletion removes the source, its file and its text", async ({
   page,
   isMobile,

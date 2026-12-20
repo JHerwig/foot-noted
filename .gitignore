@@ -49,3 +49,6 @@ desktop.ini
 
 # Execution plans stay local
 .claude/plans/
+
+# Failure screenshots of the component tests
+.vitest/
