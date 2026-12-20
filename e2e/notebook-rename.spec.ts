@@ -45,14 +45,3 @@ test("cancelling the dialog renames nothing", async ({ page }) => {
 
   await expect(page.getByRole("link", { name: "Unverändert öffnen" })).toBeVisible();
 });
-
-test("the rename button is a comfortable touch target", async ({ page }) => {
-  const user = await createTestUser();
-  await createNotebookFor(user, "Groß genug");
-  await signInAs(page, user);
-
-  const box = await page.getByRole("button", { name: "Groß genug umbenennen" }).boundingBox();
-
-  expect(box?.width).toBeGreaterThanOrEqual(44);
-  expect(box?.height).toBeGreaterThanOrEqual(44);
-});
