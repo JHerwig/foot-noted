@@ -87,6 +87,7 @@ Details stehen in [features.md](features.md). Persistenz, Fehlerfälle und Mobil
 - [ ] M5: Fragen und Antworten (F4), mit erster echter API-Verbindung über Cloudflare Workers AI ([ADR 0011](adr/0011-free-tier-cloudflare-with-groq-fallback.md))
   - [x] LLM-Interface mit Cloudflare-Adapter und Test-Fake (#84)
   - [x] Suche mit Query-Rewriting über alle Quellen (#85)
+  - [x] Suchergebnisse in Bereiche gliedern: Treffer, Widersprüche, Fehler (#208)
   - [ ] Antwort mit serverseitig validierten Zitaten (#86)
   - [ ] Widersprüchliche Quellen darstellen (#87)
   - [ ] Persistenter Verlauf mit Folgefragen (#88)

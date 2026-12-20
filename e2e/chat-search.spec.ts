@@ -41,7 +41,7 @@ test("every source shows progress while a question runs, then its own result", a
   await expect(page.getByText("Gesucht nach:")).toBeVisible();
   await expect(page.getByText("Wie lang ist die Kündigungsfrist?").first()).toBeVisible();
   await expect(page.getByText("1 Stelle gefunden (Seite 4)")).toBeVisible();
-  await expect(page.getByText("Keine passende Stelle")).toBeVisible();
+  await expect(page.getByText("Keine passende Stelle")).toHaveCount(0);
 });
 
 test("a source that is still processing is named and not searched", async ({ page }) => {
@@ -53,6 +53,7 @@ test("a source that is still processing is named and not searched", async ({ pag
 
   await ask(page, "Kündigungsfrist");
 
+  await page.getByRole("button", { name: /Fehler 1/ }).click();
   await expect(page.getByText("Noch in Verarbeitung, nicht durchsucht")).toBeVisible();
   await expect(page.getByText("1 Stelle gefunden (Seite 1)")).toBeVisible();
 });

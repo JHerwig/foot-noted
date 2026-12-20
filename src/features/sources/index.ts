@@ -1,4 +1,5 @@
 export { SourcesPanel } from "./ui/sources-panel";
+export { viewableSources } from "./ui/source-groups";
 export type { SourcesMode } from "./ui/sources-panel";
 export type { UploadActionResult } from "./ui/upload-source";
 export { listSources } from "./application/list-sources";

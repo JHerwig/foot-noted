@@ -3,8 +3,10 @@
 import { Loader2 } from "lucide-react";
 import { useId, useState } from "react";
 import { Button } from "@/shared/ui/button";
+import { Accordion } from "@/shared/ui/accordion";
 import { FormMessage } from "@/shared/ui/form-parts";
-import type { SearchNotebookResult } from "../application/search-notebook";
+import type { SearchNotebookResult, SourceSearchResult } from "../application/search-notebook";
+import { groupSearchResults, hasSearchGroups, type Contradiction } from "./search-groups";
 import { NOT_REWRITTEN_NOTICE, describeSourceResult, refusalMessage } from "./search-messages";
 
 type ChatPanelProps = {
@@ -94,6 +96,7 @@ function Progress({ sources }: Readonly<{ sources: { id: string; name: string }[
 
 function Outcome({ result }: Readonly<{ result: SearchNotebookResult }>) {
   if (result.status !== "ok") return <FormMessage>{refusalMessage(result.status)}</FormMessage>;
+  const groups = groupSearchResults(result.sources);
 
   return (
     <div className="flex flex-col gap-3">
@@ -104,16 +107,56 @@ function Outcome({ result }: Readonly<{ result: SearchNotebookResult }>) {
       {result.rewritten ? null : (
         <p className="text-muted-foreground text-xs">{NOT_REWRITTEN_NOTICE}</p>
       )}
-      <ul className="flex flex-col gap-2">
-        {result.sources.map((source) => (
-          <li key={source.sourceId} className="border-line bg-card rounded-lg border p-3 text-sm">
-            <span className="font-medium break-words">{source.sourceName}</span>
-            <span className="text-muted-foreground block text-xs">
-              {describeSourceResult(source)}
-            </span>
-          </li>
-        ))}
-      </ul>
+      {hasSearchGroups(groups) ? null : (
+        <p className="text-muted-foreground text-sm">
+          In keiner Quelle wurde eine passende Stelle gefunden.
+        </p>
+      )}
+      {groups.hits.length > 0 ? (
+        <Accordion title="Erfolgreiche Treffer" count={groups.hits.length} defaultOpen>
+          <SourceResults sources={groups.hits} />
+        </Accordion>
+      ) : null}
+      {groups.contradictions.length > 0 ? (
+        <Accordion title="Widersprüche" count={groups.contradictions.length} defaultOpen>
+          <Contradictions contradictions={groups.contradictions} />
+        </Accordion>
+      ) : null}
+      {groups.errors.length > 0 ? (
+        <Accordion title="Fehler" count={groups.errors.length}>
+          <SourceResults sources={groups.errors} />
+        </Accordion>
+      ) : null}
     </div>
+  );
+}
+
+function SourceResults({ sources }: Readonly<{ sources: SourceSearchResult[] }>) {
+  return (
+    <ul className="flex flex-col gap-2">
+      {sources.map((source) => (
+        <li key={source.sourceId} className="text-sm">
+          <span className="font-medium break-words">{source.sourceName}</span>
+          <span className="text-muted-foreground block text-xs">
+            {describeSourceResult(source)}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Contradictions({ contradictions }: Readonly<{ contradictions: Contradiction[] }>) {
+  return (
+    <ul className="flex flex-col gap-2">
+      {contradictions.map((contradiction) => (
+        <li key={contradiction.id} className="text-sm">
+          <span className="break-words">{contradiction.statement}</span>
+          <span className="text-muted-foreground block text-xs">
+            {contradiction.sourceNames.join(", ")}
+          </span>
+        </li>
+      ))}
+    </ul>
   );
 }

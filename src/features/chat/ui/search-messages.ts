@@ -10,9 +10,7 @@ export function describeSourceResult(result: SourceSearchResult): string {
     case "no-match":
       return "Keine passende Stelle";
     case "not-ready":
-      return result.reason === "processing"
-        ? "Noch in Verarbeitung, nicht durchsucht"
-        : "Verarbeitung fehlgeschlagen, nicht durchsucht";
+      return "Noch in Verarbeitung, nicht durchsucht";
     case "failed":
       return "Die Suche in dieser Quelle ist fehlgeschlagen";
   }
