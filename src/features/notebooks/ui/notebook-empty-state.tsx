@@ -1,8 +1,9 @@
-import { DisabledButton } from "@/shared/ui/disabled-button";
+type NotebookEmptyStateProps = {
+  // The card that offers the demo notebook, when there is one for this user.
+  demoCard?: React.ReactNode;
+};
 
-const DEMO_NOT_AVAILABLE = "Das Demo-Notebook kommt in einer späteren Version.";
-
-export function NotebookEmptyState() {
+export function NotebookEmptyState({ demoCard }: Readonly<NotebookEmptyStateProps>) {
   return (
     <section
       aria-labelledby="notebooks-empty-title"
@@ -15,7 +16,7 @@ export function NotebookEmptyState() {
         In einem Notebook sammelst du PDFs und stellst Fragen dazu. Jede Antwort zeigt, aus welcher
         Quelle und Seite sie stammt. Lege dein erstes Notebook an.
       </p>
-      <DisabledButton reason={DEMO_NOT_AVAILABLE}>Demo Notebook anlegen</DisabledButton>
+      {demoCard && <div className="w-full max-w-90">{demoCard}</div>}
     </section>
   );
 }

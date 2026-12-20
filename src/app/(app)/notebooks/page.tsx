@@ -1,22 +1,30 @@
 import type { Metadata } from "next";
 import {
   CreateNotebookDialog,
+  DemoCard,
+  demoCardState,
   listNotebooks,
   NotebookCard,
   NotebookEmptyState,
+  sharedDemoExists,
 } from "@/features/notebooks";
 import { getNotebookStorage } from "@/features/sources";
 import { Page } from "@/shared/layout/page";
 import { LoadError } from "@/shared/ui/load-error";
-import { getNotebookRepository } from "../../_lib/notebooks";
+import { getNotebookRepository, getSharedDemoGateway } from "../../_lib/notebooks";
 import { protectPrivateArea } from "../../_lib/session";
 import { getSourceSizeReader } from "../../_lib/sources";
-import { createNotebookAction, deleteNotebookAction, renameNotebookAction } from "./actions";
+import {
+  createNotebookAction,
+  createSharedDemoAction,
+  deleteNotebookAction,
+  renameNotebookAction,
+} from "./actions";
 
 export const metadata: Metadata = { title: "Notebooks" };
 
 export default async function NotebooksPage() {
-  await protectPrivateArea();
+  const user = await protectPrivateArea();
   const result = await listNotebooks({ notebooks: await getNotebookRepository() });
 
   if (result.status === "unavailable") {
@@ -28,13 +36,31 @@ export default async function NotebooksPage() {
   }
 
   const storage = await getNotebookStorage({ sizes: await getSourceSizeReader() });
+  // Without an answer there is no card: offering a demo that may exist already could create a
+  // second one.
+  const demo = await sharedDemoExists({ demo: await getSharedDemoGateway() });
+  const showsCreateCard =
+    demo.status === "ok" &&
+    demoCardState({
+      isAdmin: user.role === "admin",
+      sharedDemoExists: demo.exists,
+      ownsCopy: result.notebooks.some((notebook) => notebook.demoKind === "copy"),
+    }) === "create";
+  const createCard = showsCreateCard ? (
+    <DemoCard
+      label="Demo Notebook für alle anlegen"
+      pendingLabel="Wird angelegt …"
+      action={createSharedDemoAction}
+    />
+  ) : undefined;
 
   return (
     <Page title="Notebooks" actions={<CreateNotebookDialog action={createNotebookAction} />}>
       {result.notebooks.length === 0 ? (
-        <NotebookEmptyState />
+        <NotebookEmptyState demoCard={createCard} />
       ) : (
         <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,16rem),22.5rem))] gap-4">
+          {createCard}
           {result.notebooks.map((notebook) => (
             <NotebookCard
               key={notebook.id}

@@ -44,6 +44,29 @@ describe("NotebookCard", () => {
     expect(renameAction).toHaveBeenCalledOnce();
   });
 
+  it.each(["shared", "copy"] as const)(
+    "marks a demo notebook of the kind %s with a badge",
+    async (demoKind) => {
+      const screen = await render(
+        <NotebookCard
+          notebook={{ ...notebook, demoKind }}
+          renameAction={vi.fn()}
+          deleteAction={vi.fn()}
+        />,
+      );
+
+      await expect.element(screen.getByText("Demo", { exact: true })).toBeVisible();
+    },
+  );
+
+  it("shows no badge for an ordinary notebook", async () => {
+    const screen = await render(
+      <NotebookCard notebook={notebook} renameAction={vi.fn()} deleteAction={vi.fn()} />,
+    );
+
+    await expect.element(screen.getByText("Demo", { exact: true })).not.toBeInTheDocument();
+  });
+
   it.each([
     ["narrow phone", 393],
     ["desktop", 1280],

@@ -43,7 +43,9 @@ Zentrierte Karte mit App-Name, Anmeldefeldern, `Anmelden`, `Passwort zurücksetz
 
 - Karten mit Name, Anzahl Quellen und Fragen. Aktionen als Icon-Buttons: Öffnen (Pfeil), Umbenennen (Stift), Löschen (Mülleimer, rot)
 - Primäraktion `+ Notebook anlegen`
-- Empty State: kurze Erklärung und `Demo Notebook anlegen`
+- Demo-Karte an erster Stelle der Liste: ein Rechteck in der Größe einer Notebook-Karte mit gestricheltem Rand und transparentem Hintergrund, der Knopf steht zentriert darin. Admins sehen `+ Demo Notebook für alle anlegen`, solange es kein geteiltes Demo gibt. Der Knopf zeigt während des Anlegens `Wird angelegt …`, ein Fehler steht als Meldung darunter.
+- Demo-Notebooks tragen in der Karte das Badge `Demo` und stehen vor den übrigen Notebooks
+- Empty State: kurze Erklärung, darunter die Demo-Karte, falls es eine für diese Rolle gibt
 
 ### Notebook
 
@@ -57,6 +59,8 @@ Kopf der Quellen-Spalte: Titel „Quellen“, dahinter ein Badge mit der Anzahl 
 | Quellen (16,25 bis 18,5 rem) | Verlauf | PDF-Viewer |
 | --- | --- | --- |
 | Karte pro Quelle: Name, Seitenzahl, Datum mit Tooltip, Status. Darunter `+ PDF hochladen` und `+ URL hinzufügen` (Preview) | Kopfzeile mit Zurück, Name und Verlauf leeren (Mülleimer, rot). Verlauf. Unten Eingabefeld, darunter Agentenauswahl und `Fragen` | Leer bis zum ersten Klick auf Zitat oder Quelle, danach Seite mit markierter Stelle |
+
+Bei einem Demo-Notebook steht im Verlauf-Kopf hinter dem Namen das Badge `Demo`. Beim geteilten Demo steht darunter für Admins die Notiz „Demo-Notebook: Alle Admins bearbeiten es, User können es kopieren.“ Die Kopie eines Users hat nur das Badge.
 
 Unter der Liste steht, wie viel Speicher das geöffnete Notebook belegt, z. B. `0 MB von 97,1 MB belegt`. Das Kontingent gilt pro User über alle Notebooks, deshalb ist die Obergrenze das Kontingent abzüglich dessen, was die anderen Notebooks des Users belegen. Die Upload-Prüfung bleibt beim Gesamtverbrauch.
 

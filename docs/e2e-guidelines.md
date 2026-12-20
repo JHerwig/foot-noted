@@ -26,6 +26,7 @@ Regeln, die erst durch Code oder CI wirken, sind als **Ziel** markiert und mit i
 - Standard ist nur das Projekt `desktop`. Zusätzlich auf `mobile` läuft ein Test, wenn er Responsive-Verhalten prüft: anderes Layout oder andere Bedienelemente auf kleinen Viewports (Sheets, Navigation), Touch-Targets, Geräte-Eingaben. Formular-, Session- und Dialoglogik zählt nicht dazu.
 - Der Hauptpfad läuft auf beiden Viewports.
 - Die manuelle Prüfung „Auf Mobile geprüft“ aus der Definition of Done bleibt unverändert und wird durch diese Regel nicht ersetzt.
+- Specs, die das eine geteilte Demo-Notebook der Datenbank anlegen, stehen in `SINGLETON_SPECS` und laufen allein im Projekt `singleton` (nur Desktop) nach allen anderen. Sonst sieht jeder Admin einer parallelen Spec das Demo (#258).
 - Die Zuordnung steht zentral in `playwright.config.ts`, nicht in `test.skip(isMobile)` in den Tests: `DESKTOP_ONLY_SPECS` für ganze Spec-Dateien (#223) und `DESKTOP_ONLY_CASES` für einzelne Fälle gemischter Specs, nach dem Anfang ihres Titels (#214). Ein neuer Fall ohne Eintrag läuft auf beiden Projekten, bis er begründet eingetragen wird.
 
 ## Aufbau und Stabilität

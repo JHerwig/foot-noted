@@ -1,15 +1,17 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import {
   createNotebook,
+  createSharedDemo,
   deleteNotebook,
   renameNotebook,
   type NotebookFormState,
 } from "@/features/notebooks";
 import { listNotebookFiles, removeFiles } from "@/features/sources";
 import { ROUTES } from "@/shared/config/routes";
-import { getNotebookRepository } from "../../_lib/notebooks";
+import { getNotebookRepository, getSharedDemoGateway } from "../../_lib/notebooks";
 import { protectPrivateArea } from "../../_lib/session";
 import { getNotebookFileServices } from "../../_lib/sources";
 
@@ -34,6 +36,30 @@ export async function createNotebookAction(
       return { fieldErrors: result.fieldErrors };
     case "unavailable":
       return { formError: UNAVAILABLE_MESSAGE };
+  }
+}
+
+const DEMO_UNAVAILABLE_MESSAGE =
+  "Das Demo-Notebook konnte nicht angelegt werden. Bitte versuche es in einem Moment erneut.";
+const DEMO_EXISTS_MESSAGE = "Es gibt bereits ein Demo-Notebook.";
+const DEMO_FORBIDDEN_MESSAGE = "Nur Admins legen das Demo-Notebook an.";
+
+export async function createSharedDemoAction(): Promise<NotebookFormState> {
+  await protectPrivateArea();
+  const result = await createSharedDemo({ demo: await getSharedDemoGateway() });
+
+  switch (result.status) {
+    case "created":
+      revalidatePath(ROUTES.notebooks);
+      redirect(ROUTES.notebook(result.notebookId));
+    // The list is stale: another admin was faster, so the card is gone after a refresh.
+    case "exists":
+      revalidatePath(ROUTES.notebooks);
+      return { formError: DEMO_EXISTS_MESSAGE };
+    case "forbidden":
+      return { formError: DEMO_FORBIDDEN_MESSAGE };
+    case "unavailable":
+      return { formError: DEMO_UNAVAILABLE_MESSAGE };
   }
 }
 

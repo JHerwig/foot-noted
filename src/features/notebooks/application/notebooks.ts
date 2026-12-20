@@ -1,3 +1,4 @@
+import { demoFirst, type DemoKind } from "../domain/notebook-order";
 import { isNotebookId, parseNameInput, type NotebookFieldErrors } from "./notebook-input";
 
 export type Notebook = {
@@ -6,6 +7,8 @@ export type Notebook = {
   sourceCount: number;
   // Zero until questions (M5) exist.
   questionCount: number;
+  // Missing for an ordinary notebook.
+  demoKind?: DemoKind;
 };
 
 // Implemented by the infrastructure layer, faked in tests. It acts as the signed-in user, so only
@@ -31,7 +34,7 @@ export async function listNotebooks(deps: {
   notebooks: NotebookRepository;
 }): Promise<ListNotebooksResult> {
   try {
-    return { status: "ok", notebooks: await deps.notebooks.list() };
+    return { status: "ok", notebooks: demoFirst(await deps.notebooks.list()) };
   } catch {
     return { status: "unavailable" };
   }
