@@ -42,7 +42,12 @@ export function ViewerProvider({
 }
 
 export function useViewer(): ViewerContextValue {
-  const value = useContext(ViewerContext);
+  const value = useOptionalViewer();
   if (!value) throw new Error("useViewer needs a ViewerProvider");
   return value;
+}
+
+// For parts that also work outside of the notebook screen, e.g. a source list without a viewer.
+export function useOptionalViewer(): ViewerContextValue | null {
+  return useContext(ViewerContext);
 }
