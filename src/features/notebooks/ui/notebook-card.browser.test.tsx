@@ -43,4 +43,20 @@ describe("NotebookCard", () => {
     await expect.element(page.getByText("Name schon vergeben.")).toBeVisible();
     expect(renameAction).toHaveBeenCalledOnce();
   });
+
+  it.each([
+    ["narrow phone", 393],
+    ["desktop", 1280],
+  ])("makes rename and delete a comfortable touch target on a %s", async (_label, width) => {
+    await page.viewport(width, 851);
+    const screen = await render(
+      <NotebookCard notebook={notebook} renameAction={vi.fn()} deleteAction={vi.fn()} />,
+    );
+
+    for (const name of ["Steuer 2025 umbenennen", "Steuer 2025 löschen"]) {
+      const box = screen.getByRole("button", { name }).element().getBoundingClientRect();
+      expect(box.width).toBeGreaterThanOrEqual(44);
+      expect(box.height).toBeGreaterThanOrEqual(44);
+    }
+  });
 });

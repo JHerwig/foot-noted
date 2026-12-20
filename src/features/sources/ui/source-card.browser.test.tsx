@@ -108,3 +108,106 @@ describe("SourceCard", () => {
     expect(remove).not.toHaveBeenCalled();
   });
 });
+
+const WIDTHS = [
+  ["the desktop column", SOURCES_COLUMN_PX],
+  ["the mobile sheet", 361],
+] as const;
+const THREE_LINE_NAME =
+  "Vereinbarung über die Nutzung der Gemeinschaftseinrichtungen und der Dachterrasse im Mehrfamilienhaus 2025 final.pdf";
+
+function cardOf(summary: SourceSummary, width: number) {
+  return (
+    <ul style={{ width }}>
+      <SourceCard
+        source={summary}
+        sizeBytes={2_000_000}
+        editable
+        retry={vi.fn()}
+        remove={vi.fn()}
+      />
+    </ul>
+  );
+}
+
+const failedSource: SourceSummary = {
+  ...source,
+  name: "Mietvertrag.pdf",
+  status: "failed",
+  failureReason: "timeout",
+};
+
+const labelAt = (x: number, y: number) =>
+  document.elementFromPoint(x, y)?.closest("button")?.getAttribute("aria-label") ?? null;
+
+describe.each(WIDTHS)("SourceCard layout in %s", (_label, width) => {
+  it("wraps a long name and keeps the delete button in the top right corner", async () => {
+    const screen = await render(cardOf(source, width));
+
+    const card = screen.getByRole("listitem").element().getBoundingClientRect();
+    const button = screen
+      .getByRole("button", { name: /löschen$/ })
+      .element()
+      .getBoundingClientRect();
+    expect(button.left).toBeGreaterThanOrEqual(card.left);
+    expect(button.right).toBeLessThanOrEqual(card.right);
+    expect(button.top - card.top).toBeLessThan(button.width);
+    expect(card.right - button.right).toBeLessThan(button.width);
+  });
+
+  it("sets a name smaller that would need a third line", async () => {
+    const screen = await render(
+      <ul style={{ width }}>
+        <SourceCard
+          source={{ ...source, id: "short", name: "Kurz.pdf" }}
+          editable
+          retry={vi.fn()}
+          remove={vi.fn()}
+        />
+        <SourceCard
+          source={{ ...source, id: "long", name: THREE_LINE_NAME }}
+          editable
+          retry={vi.fn()}
+          remove={vi.fn()}
+        />
+      </ul>,
+    );
+
+    const fontSize = (text: string) =>
+      Number.parseFloat(getComputedStyle(screen.getByText(text).element()).fontSize);
+    expect(fontSize(THREE_LINE_NAME)).toBeLessThan(fontSize("Kurz.pdf"));
+  });
+
+  it("reaches 44 px around the retry button without taking the badge", async () => {
+    const screen = await render(cardOf(failedSource, width));
+
+    const retry = screen.getByRole("button", { name: "Erneut versuchen" }).element();
+    const badge = screen.getByRole("button", { name: /Fehlgeschlagen/ }).element();
+    const retryBox = retry.getBoundingClientRect();
+    const badgeBox = badge.getBoundingClientRect();
+    const reach = (TOUCH_TARGET_PX - retryBox.width) / 2 - 0.5;
+    const middle = retryBox.top + retryBox.height / 2;
+    const probes: [number, number][] = [
+      [retryBox.left - reach, middle],
+      [retryBox.right + reach, middle],
+      [retryBox.left + retryBox.width / 2, retryBox.top - reach],
+      [retryBox.left + retryBox.width / 2, retryBox.bottom + reach],
+    ];
+    for (const [x, y] of probes) expect(labelAt(x, y)).toBe("Erneut versuchen");
+    expect(labelAt(badgeBox.right - 1, badgeBox.top + badgeBox.height / 2)).toMatch(
+      /^Fehlgeschlagen/,
+    );
+  });
+
+  it("does not let the retry button take taps from the delete button", async () => {
+    const screen = await render(cardOf(failedSource, width));
+
+    const remove = screen
+      .getByRole("button", { name: /löschen$/ })
+      .element()
+      .getBoundingClientRect();
+    expect(labelAt(remove.left + remove.width / 2, remove.bottom + 5.5)).toBe(
+      "Mietvertrag.pdf löschen",
+    );
+  });
+});

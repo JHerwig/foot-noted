@@ -215,4 +215,10 @@ describe("SourcesPanel modes", () => {
     await expect.element(screen.getByText("Keine fehlerfreien Quellen.")).toBeVisible();
     expect(screen.getByText("Kaputt.pdf").elements()).toHaveLength(0);
   });
+
+  it("shows the hint about training before a file is chosen", async () => {
+    const screen = await render(panel([]));
+
+    await expect.element(screen.getByText(/zum Training verwendet werden/)).toBeVisible();
+  });
 });
