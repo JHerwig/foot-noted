@@ -44,7 +44,10 @@ export async function startUploadAction(
   if (result.status === "ready-to-upload") {
     return { ok: true, sourceId: result.sourceId, uploadUrl: result.uploadUrl };
   }
-  return { ok: false, message: startMessage(result, getMaxFileMb()) };
+  const message = startMessage(result, getMaxFileMb());
+  return result.status === "quota-exceeded"
+    ? { ok: false, message, reason: "quota-exceeded" }
+    : { ok: false, message };
 }
 
 export async function completeUploadAction(sourceId: unknown): Promise<UploadActionResult<object>> {
