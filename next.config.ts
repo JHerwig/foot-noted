@@ -6,6 +6,13 @@ validateProcessEnv();
 const nextConfig: NextConfig = {
   // Repository rules live in CLAUDE.md; keep `next dev` from generating AGENTS.md.
   agentRules: false,
+  // The extraction worker is started as its own process, so the file tracer never sees it.
+  outputFileTracingIncludes: {
+    "/notebooks/[notebookId]": [
+      "./src/features/sources/infrastructure/extract-worker.ts",
+      "./node_modules/pdfjs-dist/legacy/build/**",
+    ],
+  },
   turbopack: {
     rules: {
       "*.css": {
