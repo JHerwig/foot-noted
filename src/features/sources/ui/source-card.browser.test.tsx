@@ -70,4 +70,41 @@ describe("SourceCard", () => {
     await expect.element(page.getByRole("alertdialog")).not.toBeInTheDocument();
     expect(remove).not.toHaveBeenCalled();
   });
+
+  it("keeps the delete button small but reaches at least 44 px on every side of it", async () => {
+    await page.viewport(MOBILE_VIEWPORT.width, MOBILE_VIEWPORT.height);
+    const screen = await render(card(true));
+
+    const button = screen.getByRole("button", { name: /löschen$/ });
+    await expect.element(button).toBeVisible();
+    const box = button.element().getBoundingClientRect();
+    expect(box.width).toBeLessThan(TOUCH_TARGET_PX);
+    const reach = (TOUCH_TARGET_PX - box.width) / 2 - 0.5;
+    const probes: [number, number][] = [
+      [box.left - reach, box.top + box.height / 2],
+      [box.right + reach, box.top + box.height / 2],
+      [box.left + box.width / 2, box.top - reach],
+      [box.left + box.width / 2, box.bottom + reach],
+    ];
+    for (const [x, y] of probes) {
+      expect(document.elementFromPoint(x, y)?.closest("button")?.getAttribute("aria-label")).toBe(
+        `${source.name} löschen`,
+      );
+    }
+  });
+
+  it("closes the delete dialog with Cancel without deleting", async () => {
+    const remove = vi.fn();
+    const screen = await render(
+      <ul>
+        <SourceCard source={source} editable retry={vi.fn()} remove={remove} />
+      </ul>,
+    );
+
+    await screen.getByRole("button", { name: /löschen$/ }).click();
+    await page.getByRole("button", { name: "Abbrechen" }).click();
+
+    await expect.element(page.getByRole("alertdialog")).not.toBeInTheDocument();
+    expect(remove).not.toHaveBeenCalled();
+  });
 });
