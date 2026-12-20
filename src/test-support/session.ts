@@ -26,7 +26,9 @@ export function emptySessionConfig(): SupabaseSessionConfig {
   };
 }
 
-export async function signedInSessionConfig(user: TestUser): Promise<SupabaseSessionConfig> {
+export type Credentials = Pick<TestUser, "username" | "password">;
+
+export async function signedInSessionConfig(user: Credentials): Promise<SupabaseSessionConfig> {
   const config = emptySessionConfig();
   const outcome = await createSupabasePasswordAuthenticator(config).authenticate({
     email: loginIdentity(user.username),
@@ -34,4 +36,12 @@ export async function signedInSessionConfig(user: TestUser): Promise<SupabaseSes
   });
   if (outcome !== "signed-in") throw new Error(`Test user could not sign in: ${outcome}`);
   return config;
+}
+
+// The cookies of a session that was opened through the sign-in of the app, for a browser test
+// that does not need to see the login form.
+export async function sessionCookies(
+  user: Credentials,
+): Promise<{ name: string; value: string }[]> {
+  return (await signedInSessionConfig(user)).cookies.getAll();
 }

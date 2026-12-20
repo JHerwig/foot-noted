@@ -1,9 +1,6 @@
-import { expect, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { signInWithoutForm } from "./session";
 
 export async function signIn(page: Page): Promise<void> {
-  await page.goto("/login");
-  await page.getByLabel("Benutzername").fill("e2e");
-  await page.getByLabel("Passwort").fill("e2e-password");
-  await page.getByRole("button", { name: "Anmelden", exact: true }).click();
-  await expect(page).toHaveURL(/\/notebooks$/);
+  await signInWithoutForm(page, { username: "e2e", password: "e2e-password" });
 }

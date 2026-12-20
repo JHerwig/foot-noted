@@ -5,15 +5,12 @@ import {
   deleteCreatedUsers,
   type TestUser,
 } from "../src/test-support/supabase";
+import { signInWithoutForm } from "./support/session";
 
 test.afterAll(deleteCreatedUsers);
 
 async function signInAs(page: Page, user: TestUser) {
-  await page.goto("/login");
-  await page.getByLabel("Benutzername").fill(user.username);
-  await page.getByLabel("Passwort").fill(user.password);
-  await page.getByRole("button", { name: "Anmelden", exact: true }).click();
-  await expect(page).toHaveURL(/\/notebooks$/);
+  await signInWithoutForm(page, user);
 }
 
 async function createNotebookFor(user: TestUser, name: string) {

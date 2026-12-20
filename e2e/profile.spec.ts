@@ -1,14 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
 import { createTestUser, deleteCreatedUsers, type TestUser } from "../src/test-support/supabase";
+import { signInWithoutForm } from "./support/session";
 
 test.afterAll(deleteCreatedUsers);
 
 async function signInAs(page: Page, user: TestUser, password = user.password) {
-  await page.goto("/login");
-  await page.getByLabel("Benutzername").fill(user.username);
-  await page.getByLabel("Passwort").fill(password);
-  await page.getByRole("button", { name: "Anmelden", exact: true }).click();
-  await expect(page).toHaveURL(/\/notebooks$/);
+  await signInWithoutForm(page, { username: user.username, password });
   await page.goto("/profile");
 }
 
