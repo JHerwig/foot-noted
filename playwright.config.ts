@@ -25,7 +25,75 @@ const DESKTOP_ONLY_SPECS = [
   "**/register.spec.ts",
   "**/delete-account.spec.ts",
   "**/field-requirements.spec.ts",
+  "**/login.spec.ts",
 ];
+
+// The same for single cases of specs that otherwise have a responsive concern (#214). Each entry
+// is the start of the title of a case, so a renamed case shows up as a case that runs on mobile
+// again, never as one that silently disappears.
+const DESKTOP_ONLY_CASES: Record<string, string[]> = {
+  "auth.spec.ts": [
+    "a protected page without a session",
+    "empty and whitespace-only input",
+    "non-empty input signs in",
+    "the session cookie is HttpOnly",
+  ],
+  "notebooks.spec.ts": [
+    "a new user sees the empty state",
+    "an invalid name is explained and nothing is created",
+    "something that is not an id is not found",
+  ],
+  "notebook-rename.spec.ts": ["a notebook can be renamed", "cancelling the dialog renames nothing"],
+  "notebook-delete.spec.ts": [
+    "a confirmed deletion removes the notebook",
+    "cancelling or pressing Esc deletes nothing",
+    "only the chosen notebook is deleted",
+  ],
+  "profile.spec.ts": ["the e-mail address can be saved", "the password changes only"],
+  "sources-list.spec.ts": [
+    "a status change appears without reloading",
+    "a failed source is processed again",
+    "the sources of another user are never shown",
+  ],
+  "sources-multi-upload.spec.ts": [
+    "several selected PDFs",
+    "a file that is no PDF is named",
+    "a full storage stops the selection",
+    "the button counts the files",
+  ],
+  "sources-upload.spec.ts": [
+    "a PDF is uploaded and appears",
+    "the used storage is shown and grows",
+    "the storage of a user is counted",
+  ],
+  "sources-delete.spec.ts": [
+    "a confirmed deletion removes the source",
+    "deleting a notebook leaves no file",
+  ],
+  "sources-notebook-storage.spec.ts": [
+    "a notebook shows only its own storage",
+    "the notebooks of another user",
+  ],
+  "chat-search.spec.ts": [
+    "a source that is still processing is named",
+    "a notebook without sources cannot ask",
+    "a question without words is refused",
+  ],
+  "chat-search-groups.spec.ts": [
+    "hits are open, errors are closed",
+    "the errors open on click",
+    "a failed source takes no part",
+    "a notebook with only failed sources",
+    "a section can be operated with the keyboard",
+    "without a hit and without an error",
+  ],
+  "theme.spec.ts": ["without a manual choice the app follows", "a manual choice survives a reload"],
+};
+
+const escapeRegExp = (text: string) => text.replaceAll(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
+const desktopOnlyCases = Object.entries(DESKTOP_ONLY_CASES).flatMap(([file, titles]) =>
+  titles.map((title) => new RegExp(`${escapeRegExp(file)}.* ${escapeRegExp(title)}`)),
+);
 
 export default defineConfig({
   testDir: "e2e",
@@ -35,7 +103,12 @@ export default defineConfig({
   use: { baseURL: BASE_URL, trace: "retain-on-failure" },
   projects: [
     { name: "desktop", use: devices["Desktop Chrome"] },
-    { name: "mobile", use: devices["Pixel 7"], testIgnore: DESKTOP_ONLY_SPECS },
+    {
+      name: "mobile",
+      use: devices["Pixel 7"],
+      testIgnore: DESKTOP_ONLY_SPECS,
+      grepInvert: desktopOnlyCases,
+    },
   ],
   webServer: {
     command: `pnpm build && pnpm start --port ${PORT}`,
