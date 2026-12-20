@@ -9,6 +9,7 @@ import {
   notebookStorageUsage,
   SourcesPanel,
   type SourcesMode,
+  viewableSources,
 } from "@/features/sources";
 import { Page } from "@/shared/layout/page";
 import { LoadError } from "@/shared/ui/load-error";
@@ -73,7 +74,7 @@ export default async function NotebookPage({
       sourceCount={sources.sources.length}
       chat={
         <ChatPanel
-          sources={sources.sources.map(({ id, name }) => ({ id, name }))}
+          sources={viewableSources(sources.sources).map(({ id, name }) => ({ id, name }))}
           ask={askAction.bind(null, notebookId)}
         />
       }

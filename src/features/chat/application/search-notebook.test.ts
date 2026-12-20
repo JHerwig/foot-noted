@@ -94,7 +94,6 @@ describe("searchNotebook", () => {
       sources: [
         { id: "a", name: "Läuft", status: "processing" },
         { id: "b", name: "Hochgeladen", status: "uploading" },
-        { id: "c", name: "Kaputt", status: "failed" },
       ],
     });
 
@@ -105,9 +104,36 @@ describe("searchNotebook", () => {
       sources: [
         { sourceId: "a", status: "not-ready", reason: "processing" },
         { sourceId: "b", status: "not-ready", reason: "processing" },
-        { sourceId: "c", status: "not-ready", reason: "failed" },
       ],
     });
+  });
+
+  it("leaves a failed source out: it is not searched and not listed", async () => {
+    const { deps, searched } = setup({
+      sources: [
+        { id: "a", name: "Fertig", status: "ready" },
+        { id: "b", name: "Kaputt", status: "failed" },
+      ],
+      hits: { a: [hit(1)] },
+    });
+
+    const result = await ask("Frage", deps);
+
+    expect(searched.map((call) => call.sourceId)).toEqual(["a"]);
+    expect(result).toMatchObject({ status: "ok", sources: [{ sourceId: "a", status: "found" }] });
+    expect(result).not.toMatchObject({ sources: expect.arrayContaining([{ sourceId: "b" }]) });
+  });
+
+  it("treats a notebook with only failed sources like one without sources", async () => {
+    const { deps, searched } = setup({
+      sources: [
+        { id: "a", name: "Kaputt", status: "failed" },
+        { id: "b", name: "Auch kaputt", status: "failed" },
+      ],
+    });
+
+    expect(await ask("Frage", deps)).toEqual({ status: "no-sources" });
+    expect(searched).toEqual([]);
   });
 
   it("lets one failing source fail alone", async () => {

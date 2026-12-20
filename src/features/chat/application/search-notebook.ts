@@ -29,7 +29,7 @@ export type SourceSearcher = {
 export type SourceSearchResult = { sourceId: string; sourceName: string } & (
   | { status: "found"; hits: SourceHit[] }
   | { status: "no-match" }
-  | { status: "not-ready"; reason: "processing" | "failed" }
+  | { status: "not-ready"; reason: "processing" }
   | { status: "failed" }
 );
 
@@ -48,7 +48,6 @@ async function searchOne(
   searcher: SourceSearcher,
 ): Promise<SourceSearchResult> {
   const base = { sourceId: source.id, sourceName: source.name };
-  if (source.status === "failed") return { ...base, status: "not-ready", reason: "failed" };
   if (source.status !== "ready") return { ...base, status: "not-ready", reason: "processing" };
 
   try {
@@ -60,7 +59,9 @@ async function searchOne(
 }
 
 // Looks into every source of the notebook on its own, so that each one is represented and one
-// failing source does not hide the others. The sources of other users are never listed.
+// failing source does not hide the others. Failed sources are left out: their error is shown at
+// the source itself and there is nothing to search in them. The sources of other users are never
+// listed.
 export async function searchNotebook(
   input: { notebookId: string; question: string },
   deps: { llm: LlmProvider; sources: NotebookSourceLister; searcher: SourceSearcher },
@@ -77,7 +78,8 @@ export async function searchNotebook(
   } catch {
     return { status: "unavailable" };
   }
-  if (sources.length === 0) return { status: "no-sources" };
+  const searchable = sources.filter((source) => source.status !== "failed");
+  if (searchable.length === 0) return { status: "no-sources" };
 
   const rewritten = await rewriteQuestion(question, { llm: deps.llm });
   if (rewritten.status === "not-configured") return { status: "not-configured" };
@@ -89,6 +91,6 @@ export async function searchNotebook(
     status: "ok",
     understood: rewritten.understood,
     rewritten: rewritten.rewritten,
-    sources: await Promise.all(sources.map((source) => searchOne(source, query, deps.searcher))),
+    sources: await Promise.all(searchable.map((source) => searchOne(source, query, deps.searcher))),
   };
 }

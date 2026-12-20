@@ -27,9 +27,6 @@ describe("describeSourceResult", () => {
     expect(describeSourceResult({ ...base, status: "not-ready", reason: "processing" })).toMatch(
       /Noch in Verarbeitung/,
     );
-    expect(describeSourceResult({ ...base, status: "not-ready", reason: "failed" })).toMatch(
-      /fehlgeschlagen/,
-    );
     expect(describeSourceResult({ ...base, status: "failed" })).toMatch(/Suche .* fehlgeschlagen/);
   });
 });
