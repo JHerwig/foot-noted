@@ -1,5 +1,6 @@
-import { expect, type Page } from "@playwright/test";
+import { type Page } from "@playwright/test";
 import { adminClient, type TestUser } from "../../src/test-support/supabase";
+import { signInWithoutForm } from "./session";
 
 export async function createNotebook(user: TestUser, name = "Mit Quellen"): Promise<string> {
   const { data, error } = await adminClient()
@@ -12,11 +13,7 @@ export async function createNotebook(user: TestUser, name = "Mit Quellen"): Prom
 }
 
 export async function signIn(page: Page, user: TestUser) {
-  await page.goto("/login");
-  await page.getByLabel("Benutzername").fill(user.username);
-  await page.getByLabel("Passwort").fill(user.password);
-  await page.getByRole("button", { name: "Anmelden", exact: true }).click();
-  await expect(page).toHaveURL(/\/notebooks$/);
+  await signInWithoutForm(page, user);
 }
 
 export async function insertSource(
