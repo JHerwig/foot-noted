@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { createTestUser, deleteCreatedUsers } from "../src/test-support/supabase";
+import { adminClient, createTestUser, deleteCreatedUsers } from "../src/test-support/supabase";
 import { signIn } from "./support/sources";
 
 test.afterAll(deleteCreatedUsers);
@@ -28,6 +28,17 @@ test("a user reorders and switches off accesses, and the choice survives a reloa
     "Groq",
     "Cloudflare",
   ]);
+
+  await expect
+    .poll(async () => {
+      const { data } = await adminClient()
+        .from("access_preferences")
+        .select("access_order, inactive")
+        .eq("user_id", user.id)
+        .maybeSingle();
+      return data && [data.access_order[2], data.inactive[0]];
+    })
+    .toEqual(["groq", "cloudflare"]);
 
   await page.reload();
   await page.waitForLoadState("networkidle");
