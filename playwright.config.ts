@@ -31,7 +31,7 @@ const DESKTOP_ONLY_SPECS = [
 
 // Specs that create the one shared demo notebook of the database. They run alone, after all other
 // specs, because every admin of a parallel spec would see it (#258).
-const SINGLETON_SPECS = ["**/demo-notebook.spec.ts"];
+const SINGLETON_SPECS = ["**/demo-*.spec.ts"];
 
 // The same for single cases of specs that otherwise have a responsive concern (#214). Each entry
 // is the start of the title of a case, so a renamed case shows up as a case that runs on mobile
