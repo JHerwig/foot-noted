@@ -51,7 +51,11 @@ export function NotebookCard({
             demoSwitch={demoSwitch}
             action={renameAction}
           />
-          <DeleteNotebookDialog name={notebook.name} action={deleteAction} />
+          <DeleteNotebookDialog
+            name={notebook.name}
+            sharedDemo={notebook.demoKind === "shared"}
+            action={deleteAction}
+          />
           <Button
             variant="outline"
             size="icon"
