@@ -12,7 +12,7 @@ Klickbares Mockup: https://claude.ai/artifact/A9rREWJ88GRsRNaheFV4Zt (privat). D
 
 ## Navigation
 
-- **Desktop:** Header mit App-Name, Notebooks, User (nur Admin), Profil und Über foot-noted, rechts Abmelden, jeweils Icon mit ausgeschriebenem Label
+- **Desktop:** Header mit App-Name, Notebooks, User (nur Admin), Profil und Über foot-noted, rechts ein Dark/Light-Switch mit Sonne und Mond (textlos, mit `aria-label`) und Abmelden, jeweils Icon mit ausgeschriebenem Label
 - **Mobil:** Header nur mit App-Name. Navigation am unteren Rand, mit dem Daumen erreichbar:
   - links `⋮` mit fester Breite, daneben Profil und Notebooks als Icon-Buttons, die sich den restlichen Platz teilen
   - `⋮` öffnet ein Bottom Sheet: Dark/Light-Switch, `User` (nur Admin), `Über foot-noted`, `Abmelden`
