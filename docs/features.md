@@ -163,11 +163,11 @@ Beim Speichern prüft der Server den Key beim Anbieter ([ADR 0018](adr/0018-chec
 
 ### Admin-Oberfläche
 
-- Pro User sichtbar: Nickname, Anzahl der Notebooks, belegter Speicherplatz, letzter Login, Key freigegeben, protected
+- Pro User sichtbar: Nickname, Anzahl der Notebooks, belegter Speicherplatz, letzter Login, freigegeben, protected
 - Ein User ist aufklappbar. Pro Notebook sichtbar: Anzahl der Quellen, belegter Speicherplatz, Datum der letzten Frage. Notebooks werden nur nummeriert, ohne ihren Namen.
-- Aktionen: Key freigeben und Freigabe entziehen, „protected“ setzen, User löschen, Limit und Zeitfenster des Topfs einstellen
+- Aktionen: Freigabe erteilen und entziehen (sie gilt für alle Zugänge, die auf „nur per User-Freigabe“ stehen, siehe F9), „protected“ setzen, User löschen, Limit und Zeitfenster des Topfs einstellen
 - „Notebook löschen“ für einzelne Notebooks anderer User, mit Bestätigung. Entfernt auch Quellen, Dateien, Index und Verlauf. Serverseitig nur für Admins.
-- „User löschen“ mit Bestätigung. Löscht alle Daten des Users wie bei „Konto löschen“ (F1) und macht seinen Registrierungsplatz frei. Admins und protected User können nicht gelöscht werden, serverseitig durchgesetzt.
+- „User löschen“ mit Bestätigung. Löscht alle Daten des Users wie bei „Konto löschen“ (F1) und macht seinen Registrierungsplatz frei. Auch die Dateien des Users im Speicher werden entfernt, ebenso bei „Konto löschen“. Admins und protected User können nicht gelöscht werden, serverseitig durchgesetzt.
 - Kein Lesezugriff auf Inhalte anderer User (Notebooknamen, Dateien, Verläufe), auch nicht per API
 - Admin-Funktionen werden serverseitig autorisiert, getestet gegen Zugriff durch normale User
 

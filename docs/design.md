@@ -92,8 +92,8 @@ Dropdown „Zugang“ unter dem Eingabefeld der Frage: `Auto` und die aktiven Zu
 ### User (Admin)
 
 - Tabelle: Nickname, Notebooks, Speicher, Letzter Login, Aktionen
-- Hinter dem Nickname: Schloss offen oder geschlossen (protected), Teilen-Icon bei freigegebenem Key
-- Aktionen Desktop: Icon-Buttons für Key freigeben (Teilen) bzw. Freigabe entziehen (X, rot), Protected (Schloss) und User löschen (Mülleimer, rot)
+- Hinter dem Nickname: Schloss offen oder geschlossen (protected), Teilen-Icon bei freigegebenem User
+- Aktionen Desktop: Icon-Buttons für Freigabe erteilen (Teilen) bzw. Freigabe entziehen (X, rot), Protected (Schloss) und User löschen (Mülleimer, rot)
 - Sortierbar nach allen Datenspalten, filterbar nach Nickname, Freigabe und Protected. Anzahl und Pagination zählen User, aufgeklappte Notebook-Zeilen zählen nicht mit.
 - Aktionen Mobil: `⋮` öffnet die Aktionen als Bottom Sheet
 - User sind aufklappbar. Pro Notebook eine Zeile: Quellen, Speicher, letzte Frage, Löschen (Mülleimer, rot). Sortierbar nach Quellen, Speicher und letzter Frage, Default ist die neueste Frage zuerst, Notebooks ohne Frage zuletzt.
