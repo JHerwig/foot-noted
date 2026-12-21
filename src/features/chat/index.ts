@@ -32,3 +32,5 @@ export { verifyClaudeKey } from "./infrastructure/claude-key-check";
 export type { KeyVerdict } from "./infrastructure/claude-key-check";
 export { providerFor } from "./application/llm-access";
 export type { LlmAccess } from "./application/llm-access";
+export { providersInOrder } from "./application/llm-chain";
+export { asOperatorProvider } from "./application/llm-operator";

@@ -1,31 +1,20 @@
 import "server-only";
 import {
+  asOperatorProvider,
   createClaudeLlmProvider,
   createCloudflareLlmProvider,
   createFakeLlmProvider,
   createGroqLlmProvider,
-  providerFor,
+  providersInOrder,
   unconfiguredLlmProvider,
-  withFallback,
   type LlmProvider,
 } from "@/features/chat";
-import { usableSharedAccesses, type SharedAccess } from "@/features/access";
-import { resolveApiKey } from "@/features/keys";
+import { planAccesses, usableSharedAccesses, type Access } from "@/features/access";
+import { createSupabaseOperatorKeyOwner, resolveApiKey, resolveOperatorKey } from "@/features/keys";
 import { getGroqEnv, getLlmEnv, getLlmSelection } from "@/shared/config/server-env";
-import { getAccessDeps } from "./access";
+import { getAccessDeps, getPlanDeps } from "./access";
 import { getKeyDeps } from "./keys";
-
-// The free tier is one agent for the user: Cloudflare first and, if it is at its limit or down,
-// the same request goes to Groq (ADR 0011). Either one alone works too. Only the accesses the user
-// may use are taken into account.
-function freeTierProvider(allowed: readonly SharedAccess[]): LlmProvider {
-  const cloudflare = allowed.includes("cloudflare") ? cloudflareProvider() : null;
-  const groq = allowed.includes("groq") ? groqProvider() : null;
-  return withFallback(
-    cloudflare ?? groq ?? unconfiguredLlmProvider,
-    groq ?? unconfiguredLlmProvider,
-  );
-}
+import { getAdminClient } from "./supabase-admin";
 
 function cloudflareProvider(): LlmProvider | null {
   const env = getLlmEnv();
@@ -44,9 +33,19 @@ function groqProvider(): LlmProvider | null {
     : null;
 }
 
-// What the user may ask with (docs/features.md, F9): their own Claude key first, then the accesses
-// of the operator that the admin allows for them (settings per access, approval, admin). Null when
-// they may use neither. The fake of the E2E tests is for everyone, so that those tests need no keys.
+function claudeProvider(apiKey: string | null): LlmProvider | null {
+  return apiKey ? createClaudeLlmProvider({ apiKey }) : null;
+}
+
+// An access that is not set up in this installation is tried like any other and reports
+// "not configured", so the next one in the order is asked.
+const providerOf = (provider: LlmProvider | null): LlmProvider =>
+  provider ?? unconfiguredLlmProvider;
+
+// What the user may ask with (docs/features.md, F9): the accesses they may use and have not
+// switched off, in their order. Cloudflare and Groq are two accesses of their own, the next one is
+// asked at a limit, a timeout or an outage. Null when nothing is left. The fake of the E2E tests is
+// for everyone, so that those tests need no keys.
 export async function getLlmProviderFor(user: {
   id: string;
   role: string;
@@ -56,15 +55,30 @@ export async function getLlmProviderFor(user: {
     return createFakeLlmProvider({ delayMs: selection.LLM_FAKE_DELAY_MS });
   }
 
+  const keyDeps = getKeyDeps();
+  const personalKey = await resolveApiKey(user.id, "claude", keyDeps);
   const usable = await usableSharedAccesses(user, getAccessDeps());
-  const shared = usable.status === "ok" ? usable.accesses : [];
-  const operatorAllowed = shared.includes("cloudflare") || shared.includes("groq");
+  const available = new Set<Access>(usable.status === "ok" ? usable.accesses : []);
+  if (personalKey) available.add("own");
 
-  return providerFor(
-    { personalKey: await resolveApiKey(user.id, "claude", getKeyDeps()), operatorAllowed },
-    {
-      personal: (apiKey) => createClaudeLlmProvider({ apiKey }),
-      operator: () => freeTierProvider(shared),
-    },
+  const plan = await planAccesses({ userId: user.id, available }, getPlanDeps());
+  const operatorKey = plan.includes("operator")
+    ? await resolveOperatorKey(createSupabaseOperatorKeyOwner(getAdminClient()), keyDeps)
+    : null;
+
+  const providers: Record<Access, LlmProvider | null> = {
+    own: claudeProvider(personalKey),
+    operator: claudeProvider(operatorKey),
+    cloudflare: cloudflareProvider(),
+    groq: groqProvider(),
+  };
+  return providersInOrder(
+    plan.map((access) => {
+      const provider = providerOf(providers[access]);
+      return {
+        name: access,
+        provider: access === "operator" ? asOperatorProvider(provider) : provider,
+      };
+    }),
   );
 }
