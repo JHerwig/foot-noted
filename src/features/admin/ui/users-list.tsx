@@ -1,8 +1,8 @@
 import { Lock, LockOpen, Share2, X } from "lucide-react";
-import { Button } from "@/shared/ui/button";
 import { ConfirmDeleteDialog, type ConfirmDeleteState } from "@/shared/ui/confirm-delete-dialog";
 import type { UserOverview } from "../application/manage-users";
 import { formatBytes } from "./format-bytes";
+import { UserActionButton } from "./user-action-button";
 
 type UsersListProps = {
   users: UserOverview[];
@@ -13,6 +13,17 @@ type UsersListProps = {
 };
 
 const NEVER = "noch nie";
+
+const GRANT_APPROVAL =
+  "Freigabe erteilen: Der User darf alle Zugänge nutzen, die auf „nur per User-Freigabe“ stehen.";
+const WITHDRAW_APPROVAL =
+  "Freigabe entziehen: Der User verliert sofort alle Zugänge, die auf „nur per User-Freigabe“ stehen.";
+const SET_PROTECTION =
+  "Schützen: Der User kann Passwort und E-Mail-Adresse nicht mehr ändern und nicht gelöscht werden.";
+const LIFT_PROTECTION =
+  "Schutz aufheben: Der User kann Passwort und E-Mail-Adresse wieder ändern und gelöscht werden.";
+const DELETE_USER =
+  "User löschen: Entfernt das Konto mit allen Notebooks, Quellen und Dateien. Du bestätigst vorher.";
 
 function lastLogin(user: UserOverview): string {
   return user.lastSignInAt ? user.lastSignInAt.toLocaleDateString("de-DE") : NEVER;
@@ -47,41 +58,34 @@ export function UsersList({ users, setApproval, setProtection, remove }: Readonl
           </div>
 
           <div className="flex items-center gap-2">
-            <form action={setApproval.bind(null, user.id, !user.operatorKeyApproved)}>
-              <Button
-                type="submit"
-                variant="outline"
-                size="icon"
-                className="min-h-11 min-w-11"
-                aria-label={
-                  user.operatorKeyApproved
-                    ? `Freigabe für ${user.username} entziehen`
-                    : `Freigabe für ${user.username} erteilen`
-                }
-              >
-                {user.operatorKeyApproved ? <X aria-hidden /> : <Share2 aria-hidden />}
-              </Button>
-            </form>
-            <form action={setProtection.bind(null, user.id, !user.isProtected)}>
-              <Button
-                type="submit"
-                variant="outline"
-                size="icon"
-                className="min-h-11 min-w-11"
-                aria-label={
-                  user.isProtected
-                    ? `Schutz für ${user.username} aufheben`
-                    : `${user.username} schützen`
-                }
-              >
-                {user.isProtected ? <Lock aria-hidden /> : <LockOpen aria-hidden />}
-              </Button>
-            </form>
+            <UserActionButton
+              action={setApproval.bind(null, user.id, !user.operatorKeyApproved)}
+              label={
+                user.operatorKeyApproved
+                  ? `Freigabe für ${user.username} entziehen`
+                  : `Freigabe für ${user.username} erteilen`
+              }
+              description={user.operatorKeyApproved ? WITHDRAW_APPROVAL : GRANT_APPROVAL}
+            >
+              {user.operatorKeyApproved ? <X aria-hidden /> : <Share2 aria-hidden />}
+            </UserActionButton>
+            <UserActionButton
+              action={setProtection.bind(null, user.id, !user.isProtected)}
+              label={
+                user.isProtected
+                  ? `Schutz für ${user.username} aufheben`
+                  : `${user.username} schützen`
+              }
+              description={user.isProtected ? LIFT_PROTECTION : SET_PROTECTION}
+            >
+              {user.isProtected ? <Lock aria-hidden /> : <LockOpen aria-hidden />}
+            </UserActionButton>
             {user.role === "admin" || user.isProtected ? null : (
               <ConfirmDeleteDialog
                 triggerLabel={`${user.username} löschen`}
                 title={`${user.username} löschen?`}
                 description="Das Konto, alle Notebooks, Quellen und Verläufe dieses Users werden gelöscht. Der Registrierungsplatz wird frei."
+                triggerTooltip={DELETE_USER}
                 confirmLabel="User löschen"
                 action={remove.bind(null, user.id)}
               />

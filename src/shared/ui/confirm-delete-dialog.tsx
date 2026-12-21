@@ -1,7 +1,7 @@
 "use client";
 
 import { Trash2 } from "lucide-react";
-import { useActionState, useState } from "react";
+import { useActionState, useId, useState } from "react";
 import {
   AlertDialog,
   AlertDialogClose,
@@ -12,6 +12,7 @@ import {
 } from "./alert-dialog";
 import { Button } from "./button";
 import { FormMessage } from "./form-parts";
+import { Tooltip } from "./tooltip";
 
 export type ConfirmDeleteState = { done?: boolean; formError?: string };
 
@@ -27,6 +28,8 @@ type ConfirmDeleteDialogProps = {
   action: () => Promise<ConfirmDeleteState>;
   // Lets a caller make the trash button more compact than the default touch size.
   triggerClassName?: string;
+  // Says what the deletion does, shown when the trash button is hovered or focused.
+  triggerTooltip?: string;
 };
 
 const initialState: ConfirmDeleteState = {};
@@ -41,28 +44,41 @@ export function ConfirmDeleteDialog({
   confirmLabel,
   action,
   triggerClassName,
+  triggerTooltip,
 }: Readonly<ConfirmDeleteDialogProps>) {
   const [open, setOpen] = useState(false);
+  const tooltipId = useId();
   const [state, formAction, isPending] = useActionState(async () => {
     const next = await action();
     if (next.done) setOpen(false);
     return next;
   }, initialState);
 
+  const trigger = (
+    <AlertDialogTrigger
+      render={
+        <Button
+          variant="destructive"
+          size="icon"
+          aria-label={triggerLabel}
+          aria-describedby={triggerTooltip ? tooltipId : undefined}
+          className={triggerClassName}
+        >
+          <Trash2 aria-hidden />
+        </Button>
+      }
+    />
+  );
+
   return (
     <AlertDialog open={open} onOpenChange={setOpen}>
-      <AlertDialogTrigger
-        render={
-          <Button
-            variant="destructive"
-            size="icon"
-            aria-label={triggerLabel}
-            className={triggerClassName}
-          >
-            <Trash2 aria-hidden />
-          </Button>
-        }
-      />
+      {triggerTooltip ? (
+        <Tooltip content={triggerTooltip} contentId={tooltipId}>
+          {trigger}
+        </Tooltip>
+      ) : (
+        trigger
+      )}
       <AlertDialogContent>
         <AlertDialogTitle>{title}</AlertDialogTitle>
         <AlertDialogDescription>{description}</AlertDialogDescription>
