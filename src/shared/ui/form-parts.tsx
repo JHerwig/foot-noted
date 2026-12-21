@@ -13,6 +13,11 @@ type FieldProps = {
   // Shown in the info button inside the field and as text for screen readers.
   requirements?: string;
   disabled?: boolean;
+  placeholder?: string;
+  // Right-aligned while the field is empty; what the user types starts on the left.
+  placeholderEnd?: boolean;
+  // Read out for the field by screen readers, for what a placeholder cannot carry alone.
+  description?: string;
 };
 
 const REQUIREMENTS_LABEL = "Anforderungen für dieses Feld";
@@ -26,11 +31,17 @@ export function Field({
   defaultValue,
   requirements,
   disabled,
+  placeholder,
+  placeholderEnd,
+  description,
 }: Readonly<FieldProps>) {
   const errorId = `${name}-error`;
   const requirementsId = `${name}-requirements`;
+  const descriptionId = `${name}-description`;
   const describedBy =
-    [error && errorId, requirements && requirementsId].filter(Boolean).join(" ") || undefined;
+    [error && errorId, requirements && requirementsId, description && descriptionId]
+      .filter(Boolean)
+      .join(" ") || undefined;
 
   return (
     <div className="flex flex-col gap-1.5">
@@ -43,10 +54,20 @@ export function Field({
           autoComplete={autoComplete}
           defaultValue={defaultValue}
           disabled={disabled}
+          placeholder={placeholder}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy}
-          className={cn("h-11", requirements && "pr-11")}
+          className={cn(
+            "h-11",
+            requirements && "pr-11",
+            placeholderEnd && "placeholder-shown:text-right",
+          )}
         />
+        {description && (
+          <p id={descriptionId} className="sr-only">
+            {description}
+          </p>
+        )}
         {requirements && (
           <>
             <p id={requirementsId} className="sr-only">

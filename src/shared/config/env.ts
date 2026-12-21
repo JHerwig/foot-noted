@@ -78,6 +78,15 @@ const groqEnvSchema = z.object({
   GROQ_MODEL: requiredString.default(DEFAULT_GROQ_MODEL),
 });
 
+// Encrypts the API keys of users (docs/features.md, F9): 32 random bytes, base64 encoded. Without
+// it the app runs, but keys cannot be saved. Changing it makes stored keys unreadable.
+const ENCRYPTION_SECRET_BYTES = 32;
+const keysEnvSchema = z.object({
+  KEY_ENCRYPTION_SECRET: requiredString
+    .refine((value) => Buffer.from(value, "base64").length === ENCRYPTION_SECRET_BYTES)
+    .optional(),
+});
+
 // "fake" makes the LLM answer deterministically without any provider. For the E2E tests only, so
 // it is refused on a production deployment.
 const llmSelectionEnvSchema = z
@@ -106,6 +115,7 @@ export type RateLimitEnv = z.infer<typeof rateLimitEnvSchema>;
 export type DevOriginsEnv = z.infer<typeof devOriginsEnvSchema>;
 export type UploadLimitsEnv = z.infer<typeof uploadLimitsEnvSchema>;
 export type LlmEnv = z.infer<typeof llmEnvSchema>;
+export type KeysEnv = z.infer<typeof keysEnvSchema>;
 export type GroqEnv = z.infer<typeof groqEnvSchema>;
 export type LlmSelectionEnv = z.infer<typeof llmSelectionEnvSchema>;
 
@@ -168,6 +178,10 @@ export function parseLlmEnv(raw: RawEnv): LlmEnv {
   });
 }
 
+export function parseKeysEnv(raw: RawEnv): KeysEnv {
+  return parse(keysEnvSchema, { KEY_ENCRYPTION_SECRET: raw.KEY_ENCRYPTION_SECRET || undefined });
+}
+
 export function parseGroqEnv(raw: RawEnv): GroqEnv {
   return parse(groqEnvSchema, {
     GROQ_API_KEY: raw.GROQ_API_KEY || undefined,
@@ -192,5 +206,6 @@ export function validateProcessEnv(): void {
   parseUploadLimitsEnv(process.env);
   parseLlmEnv(process.env);
   parseGroqEnv(process.env);
+  parseKeysEnv(process.env);
   parseLlmSelectionEnv(process.env);
 }

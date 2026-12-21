@@ -106,6 +106,12 @@ Details stehen in [features.md](features.md). Persistenz, Fehlerfälle und Mobil
     - [x] Löschen des geteilten Demos mit zusätzlicher Warnung (#261)
   - [x] E2E-Hauptpfad inkl. Reload, Desktop und Mobil (#93)
 - [ ] M7: API-Keys und Token-Limits (F9), inkl. Groq-Fallback. Bis hier nur geschützte Previews. Danach Supabase-Projekt `foot-noted` anlegen und Production aktivieren.
+  - [x] Groq als Fallback des Free Tiers (#96)
+  - [ ] API-Keys verschlüsselt speichern (#94)
+  - [ ] Claude-Adapter und Key-Reihenfolge (#95)
+  - [ ] Admin: Userübersicht und Aktionen (#99)
+  - [ ] Gemeinsames Token-Kontingent (#97)
+  - [ ] Agentenauswahl (#98)
 - [ ] M8: Feature Previews (F10)
 
 Ein Meilenstein ist fertig, wenn:
