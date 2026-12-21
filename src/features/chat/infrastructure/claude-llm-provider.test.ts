@@ -127,3 +127,37 @@ describe("claude llm provider", () => {
     expect(JSON.stringify(await instance.generate(request))).not.toContain(KEY);
   });
 });
+
+describe("claude llm provider without credit", () => {
+  // The answer of the API for a valid key whose balance is used up.
+  const noCredit = {
+    type: "error",
+    error: {
+      type: "invalid_request_error",
+      message:
+        "Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.",
+    },
+  };
+
+  it("reports a used up balance as its own result, not as an outage or a refused key", async () => {
+    const { instance } = provider(() => json(noCredit, 400));
+
+    expect(await instance.generate(request)).toEqual({ status: "no-credit" });
+  });
+
+  it("keeps any other bad request an outage", async () => {
+    const other = {
+      type: "error",
+      error: { type: "invalid_request_error", message: "max_tokens" },
+    };
+
+    expect(await provider(() => json(other, 400)).instance.generate(request)).toEqual({
+      status: "unavailable",
+    });
+    expect(
+      await provider(() => new Response("oops", { status: 400 })).instance.generate(request),
+    ).toEqual({
+      status: "unavailable",
+    });
+  });
+});

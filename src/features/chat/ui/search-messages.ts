@@ -55,6 +55,8 @@ const PROVIDER_MESSAGES: Record<ProviderFailure, string> = {
   unavailable: "Die KI ist gerade nicht erreichbar. Bitte versuche es in einem Moment erneut.",
   "invalid-output":
     "Die KI hat keine verwertbare Antwort geliefert. Bitte versuche es noch einmal oder formuliere die Frage anders.",
+  "no-credit":
+    "Das Guthaben deines KI-Zugangs ist aufgebraucht. Lade Guthaben auf oder nutze einen anderen Zugang.",
   "invalid-key":
     "Der Anbieter hat deinen API-Key abgelehnt. Prüfe ihn in deinem Profil oder hinterlege einen neuen.",
 };

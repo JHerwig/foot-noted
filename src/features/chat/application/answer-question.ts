@@ -68,11 +68,7 @@ export type Answer = { text: string; citations: Citation[] };
 export type NoAnswerReason = "no-passage" | "unconfirmed";
 
 export type ProviderFailure =
-  | "rate-limited"
-  | "timeout"
-  | "unavailable"
-  | "invalid-output"
-  | "invalid-key";
+  "rate-limited" | "timeout" | "unavailable" | "invalid-output" | "invalid-key" | "no-credit";
 
 type Searched = { understood: string; rewritten: boolean; sources: SourceSearchResult[] };
 
