@@ -6,11 +6,11 @@ import {
   type LlmResult,
   type TokenUsage,
 } from "../application/llm-provider";
+import { postJson } from "./llm-http";
 
 export const CLOUDFLARE_DEFAULT_MODEL = "@cf/openai/gpt-oss-120b";
 export const CLOUDFLARE_TIMEOUT_MS = 20_000;
 
-const HTTP_RATE_LIMITED = 429;
 const API_BASE = "https://api.cloudflare.com/client/v4/accounts";
 
 export type CloudflareConfig = {
@@ -72,36 +72,23 @@ export function createCloudflareLlmProvider(config: CloudflareConfig): LlmProvid
 
   return {
     async generate<T>(request: LlmRequest<T>): Promise<LlmResult<T>> {
-      let response: Response;
-      try {
-        response = await doFetch(url, {
-          method: "POST",
-          headers: {
-            authorization: `Bearer ${config.apiToken}`,
-            "content-type": "application/json",
-          },
-          body: JSON.stringify({
-            messages: [
-              { role: "system", content: request.system },
-              { role: "user", content: request.prompt },
-            ],
-            max_tokens: request.maxOutputTokens,
-            response_format: {
-              type: "json_schema",
-              json_schema: z.toJSONSchema(request.schema),
-            },
-          }),
-          signal: AbortSignal.timeout(timeoutMs),
-        });
-      } catch (error) {
-        const timedOut = error instanceof DOMException && error.name === "TimeoutError";
-        return { status: timedOut ? "timeout" : "unavailable" };
-      }
+      const outcome = await postJson({
+        url,
+        headers: { authorization: `Bearer ${config.apiToken}` },
+        body: {
+          messages: [
+            { role: "system", content: request.system },
+            { role: "user", content: request.prompt },
+          ],
+          max_tokens: request.maxOutputTokens,
+          response_format: { type: "json_schema", json_schema: z.toJSONSchema(request.schema) },
+        },
+        timeoutMs,
+        fetch: doFetch,
+      });
+      if (!outcome.ok) return { status: outcome.failure };
 
-      if (response.status === HTTP_RATE_LIMITED) return { status: "rate-limited" };
-      if (!response.ok) return { status: "unavailable" };
-
-      const envelope = envelopeSchema.safeParse(await response.json().catch(() => null));
+      const envelope = envelopeSchema.safeParse(outcome.json);
       if (!envelope.success || !envelope.data.success) return { status: "invalid-output" };
 
       const text = textOf(envelope.data.result);

@@ -25,3 +25,5 @@ export {
   createSupabaseHistoryReader,
   createSupabaseHistoryWriter,
 } from "./infrastructure/supabase-chat-history";
+export { createGroqLlmProvider } from "./infrastructure/groq-llm-provider";
+export { withFallback } from "./application/llm-fallback";
