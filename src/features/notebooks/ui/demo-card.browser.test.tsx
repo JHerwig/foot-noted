@@ -1,11 +1,14 @@
 import "@/app/globals.css";
 import { describe, expect, it, vi } from "vitest";
+import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import type { NotebookFormState } from "./notebook-form-state";
 import { DemoCard } from "./demo-card";
 
 const LABEL = "Demo Notebook für alle anlegen";
 const PENDING = "Wird angelegt …";
+const NARROWEST_VIEWPORT = { width: 360, height: 640 };
+const CENTRE_TOLERANCE_PX = 1;
 
 describe("DemoCard", () => {
   it("offers its action as a button with the given label", async () => {
@@ -64,5 +67,23 @@ describe("DemoCard", () => {
 
     expect(style.borderStyle).toBe("dashed");
     expect(style.backgroundColor).toBe("rgba(0, 0, 0, 0)");
+  });
+
+  it("keeps its button inside the card, centred, on the narrowest phone", async () => {
+    await page.viewport(NARROWEST_VIEWPORT.width, NARROWEST_VIEWPORT.height);
+    const screen = await render(
+      <DemoCard label={LABEL} pendingLabel={PENDING} action={vi.fn().mockResolvedValue({})} />,
+    );
+
+    const card = screen.getByTestId("demo-card").element().getBoundingClientRect();
+    const button = screen.getByRole("button", { name: LABEL }).element().getBoundingClientRect();
+
+    expect(card.right).toBeLessThanOrEqual(NARROWEST_VIEWPORT.width);
+    expect(button.left).toBeGreaterThanOrEqual(card.left);
+    expect(button.right).toBeLessThanOrEqual(card.right);
+    expect(
+      Math.abs(button.left + button.width / 2 - (card.left + card.width / 2)),
+    ).toBeLessThanOrEqual(CENTRE_TOLERANCE_PX);
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(NARROWEST_VIEWPORT.width);
   });
 });
