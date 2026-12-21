@@ -87,6 +87,13 @@ export function ChatPanel({
     }
   }
 
+  // Enter asks, Shift+Enter breaks the line. While an IME composes, Enter confirms the candidate.
+  function askOnEnter(event: React.KeyboardEvent<HTMLTextAreaElement>) {
+    if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing) return;
+    event.preventDefault();
+    event.currentTarget.form?.requestSubmit();
+  }
+
   async function retryExchange(exchangeId: string, switchAccess?: boolean) {
     setRetryingId(exchangeId);
     setRetryError(null);
@@ -187,6 +194,7 @@ export function ChatPanel({
             rows={1}
             value={question}
             onChange={(event) => setQuestion(event.target.value)}
+            onKeyDown={askOnEnter}
             placeholder="Frage zu deinen Quellen"
             className="border-input bg-card min-h-11 flex-1 resize-none rounded-lg border px-3 py-2"
           />
