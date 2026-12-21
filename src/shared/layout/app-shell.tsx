@@ -5,7 +5,7 @@ import { ThemeSwitch } from "@/shared/theme/theme-switch";
 import { NavLink } from "@/shared/ui/nav-link";
 import { navItemClass } from "@/shared/ui/nav-styles";
 import { MoreSheet } from "./more-sheet";
-import { BOTTOM_ITEMS, HEADER_ITEMS, USERS_ITEM } from "./nav-items";
+import { ABOUT_ITEM, BOTTOM_ITEMS, HEADER_ITEMS, USERS_ITEM } from "./nav-items";
 
 // The sheet lists its entries in full rows with a larger font than the header. `w-full` is needed
 // because the logout button sits in a form, which does not stretch its button.
@@ -51,6 +51,7 @@ export function AppShell({ isAdmin, renderLogout, children }: Readonly<AppShellP
             <ThemeSwitch />
           </div>
           {isAdmin && <NavLink {...USERS_ITEM} variant="horizontal" className={SHEET_ITEM_CLASS} />}
+          <NavLink {...ABOUT_ITEM} variant="horizontal" className={SHEET_ITEM_CLASS} />
           {renderLogout(navItemClass("horizontal", false, SHEET_ITEM_CLASS))}
         </MoreSheet>
         {BOTTOM_ITEMS.map((item) => (

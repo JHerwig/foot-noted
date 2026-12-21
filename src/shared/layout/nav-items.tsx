@@ -1,4 +1,4 @@
-import { BookOpen, CircleUser, LogOut, Users } from "lucide-react";
+import { BookOpen, CircleUser, Info, LogOut, Users } from "lucide-react";
 import { ROUTES } from "@/shared/config/routes";
 
 export const NOTEBOOKS_ITEM = {
@@ -17,6 +17,12 @@ export const PROFILE_ITEM = {
   icon: <CircleUser aria-hidden className="size-5" />,
 };
 
+export const ABOUT_ITEM = {
+  href: ROUTES.about,
+  label: "Über foot-noted",
+  icon: <Info aria-hidden className="size-5" />,
+};
+
 // Logging out is an action, not a page, so the caller renders it (see AppShell).
 export const LOGOUT_CONTENT = (
   <>
@@ -25,5 +31,5 @@ export const LOGOUT_CONTENT = (
   </>
 );
 
-export const HEADER_ITEMS = [NOTEBOOKS_ITEM, USERS_ITEM, PROFILE_ITEM];
+export const HEADER_ITEMS = [NOTEBOOKS_ITEM, USERS_ITEM, PROFILE_ITEM, ABOUT_ITEM];
 export const BOTTOM_ITEMS = [PROFILE_ITEM, NOTEBOOKS_ITEM];
