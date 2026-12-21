@@ -14,6 +14,7 @@ import {
 } from "@/features/sources";
 import { Page } from "@/shared/layout/page";
 import { LoadError } from "@/shared/ui/load-error";
+import { hasAccessBesidesOwnKey } from "../../../_lib/llm";
 import { getNotebookRepository, ownerOfNotebook } from "../../../_lib/notebooks";
 import { protectPrivateArea, sessionConfig } from "../../../_lib/session";
 import { getSourceReader, getSourceSizeReader, getUploadContext } from "../../../_lib/sources";
@@ -55,6 +56,7 @@ export default async function NotebookPage({
 
   // The files of the shared demo count for its owner, whoever works in it.
   const ownerId = await ownerOfNotebook(user, notebookId);
+  const canSwitchAccess = await hasAccessBesidesOwnKey(user);
   const totalUsage = await getStorageUsage(ownerId, getUploadContext(ownerId));
   const sizes = await getSourceSizes(notebookId, { sizes: await getSourceSizeReader() });
   const usage = notebookStorageUsage(totalUsage, sizes);
@@ -100,6 +102,7 @@ export default async function NotebookPage({
           ask={askAction.bind(null, notebookId)}
           clear={clearHistoryAction.bind(null, notebookId)}
           retry={retryAction.bind(null, notebookId)}
+          canSwitchAccess={canSwitchAccess}
         />
       }
       sourcesEdit={sourcesPanel("edit")}

@@ -3,7 +3,7 @@ import { Accordion } from "@/shared/ui/accordion";
 import { FormMessage } from "@/shared/ui/form-parts";
 import { RetryIconButton } from "@/shared/ui/retry-icon-button";
 import { OpenInViewerButton } from "@/shared/viewer/open-in-viewer-button";
-import type { Answer, AnswerQuestionResult } from "../application/answer-question";
+import type { Answer, AnswerQuestionResult, ProviderFailure } from "../application/answer-question";
 import type { SourceSearchResult } from "../application/search-notebook";
 import { AnswerCard } from "./answer-card";
 import { ContradictingAnswers } from "./contradicting-answers";
@@ -43,6 +43,8 @@ type OutcomeProps = {
   result: AnswerQuestionResult;
   // Asks the question again. Without it, nothing offers a retry (e.g. for a one-time message).
   onRetry?: () => void;
+  // Asks again with the next access. Offered only where the failure is the fault of the own key.
+  onSwitchAccess?: () => void;
   retrying?: boolean;
   // Sources that are gone: their citations stay, struck through.
   deletedSourceIds: ReadonlySet<string>;
@@ -52,6 +54,7 @@ export function Outcome({
   result,
   deletedSourceIds,
   onRetry,
+  onSwitchAccess,
   retrying = false,
 }: Readonly<OutcomeProps>) {
   if (
@@ -77,11 +80,7 @@ export function Outcome({
       ) : null}
       {result.status === "provider-error" ? (
         <FormMessage
-          action={
-            onRetry ? (
-              <RetryIconButton {...RETRY_IN_MESSAGE} onClick={onRetry} disabled={retrying} />
-            ) : undefined
-          }
+          action={providerErrorAction(result.reason, { onRetry, onSwitchAccess, retrying })}
         >
           {providerErrorMessage(result.reason)}
         </FormMessage>
@@ -95,6 +94,34 @@ export function Outcome({
       />
     </div>
   );
+}
+
+// An own key without balance or refused stays so on a plain retry, so there the button asks with
+// the next access instead.
+const OWN_KEY_FAILURES: ProviderFailure[] = ["no-credit", "invalid-key"];
+const SWITCH_ACCESS_LABEL = "Mit dem nächsten Zugang erneut versuchen";
+
+function providerErrorAction(
+  reason: ProviderFailure,
+  {
+    onRetry,
+    onSwitchAccess,
+    retrying,
+  }: Pick<OutcomeProps, "onRetry" | "onSwitchAccess" | "retrying">,
+) {
+  if (OWN_KEY_FAILURES.includes(reason)) {
+    return onSwitchAccess ? (
+      <RetryIconButton
+        {...RETRY_IN_MESSAGE}
+        label={SWITCH_ACCESS_LABEL}
+        onClick={onSwitchAccess}
+        disabled={retrying ?? false}
+      />
+    ) : undefined;
+  }
+  return onRetry ? (
+    <RetryIconButton {...RETRY_IN_MESSAGE} onClick={onRetry} disabled={retrying ?? false} />
+  ) : undefined;
 }
 
 type GroupsProps = {

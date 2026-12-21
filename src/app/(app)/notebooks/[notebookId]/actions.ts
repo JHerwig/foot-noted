@@ -169,14 +169,18 @@ export async function askAction(notebookId: unknown, question: unknown): Promise
   }
 }
 
-export async function retryAction(notebookId: unknown, exchangeId: unknown): Promise<RetryResult> {
+export async function retryAction(
+  notebookId: unknown,
+  exchangeId: unknown,
+  switchAccess?: unknown,
+): Promise<RetryResult> {
   const user = await protectPrivateArea();
   if (typeof notebookId !== "string" || typeof exchangeId !== "string") {
     return { status: "not-found" };
   }
 
   const ownerId = await ownerOfNotebook(user, notebookId);
-  const llm = await getLlmProviderFor(user);
+  const llm = await getLlmProviderFor(user, { skipOwnKey: switchAccess === true });
   if (!llm) return { status: "unavailable" };
 
   const { config, deps } = await answerDependencies(llm);

@@ -10,12 +10,14 @@ const QUOTE_MAX_CHARS = 120;
 const CONTRADICTION_HINT = /widerspruch/i;
 
 // Phrases in a question that make the fake fail, so that the tests can reach the error paths: the
-// first always, the second only the first time it sees the same prompt.
+// first always, the second only the first time it sees the same prompt. The third is an own key
+// without balance: it fails unless the own key is left out (`skipOwnKey`).
 const ALWAYS_TIMEOUT = "[Timeout]";
+const NO_CREDIT = "[Kein-Guthaben]";
 const LIMIT_ONCE = "[Einmal-Limit]";
 const limitedOnce = new Set<string>();
 
-export type FakeLlmOptions = { delayMs: number };
+export type FakeLlmOptions = { delayMs: number; skipOwnKey?: boolean };
 
 function unescapeText(value: string): string {
   return value.replaceAll("&lt;", "<").replaceAll("&amp;", "&");
@@ -77,6 +79,7 @@ export function createFakeLlmProvider(options: FakeLlmOptions): LlmProvider {
         await new Promise((resolve) => setTimeout(resolve, options.delayMs));
       }
       if (request.prompt.includes(ALWAYS_TIMEOUT)) return { status: "timeout" };
+      if (request.prompt.includes(NO_CREDIT) && !options.skipOwnKey) return { status: "no-credit" };
       if (request.prompt.includes(LIMIT_ONCE) && !limitedOnce.has(request.prompt)) {
         limitedOnce.add(request.prompt);
         return { status: "rate-limited" };

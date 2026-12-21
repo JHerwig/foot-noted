@@ -26,3 +26,23 @@ describe("createFakeLlmProvider failures on request", () => {
     expect(await ask("Eine andere Frage [Einmal-Limit]")).toEqual({ status: "rate-limited" });
   });
 });
+
+describe("createFakeLlmProvider without credit", () => {
+  const askWith = (options: { skipOwnKey?: boolean }, prompt: string) =>
+    createFakeLlmProvider({ delayMs: 0, ...options }).generate({
+      system: "",
+      prompt,
+      schema,
+      maxOutputTokens: 10,
+    });
+
+  it("reports no credit for a question that asks for it, like an own key without balance", async () => {
+    expect(await askWith({}, "Frage [Kein-Guthaben]")).toEqual({ status: "no-credit" });
+  });
+
+  it("answers once the own key is left out, like the next access of the order", async () => {
+    expect(await askWith({ skipOwnKey: true }, "Frage [Kein-Guthaben]")).toMatchObject({
+      status: "ok",
+    });
+  });
+});
