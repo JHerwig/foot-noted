@@ -26,11 +26,8 @@ export {
   createSupabaseHistoryWriter,
 } from "./infrastructure/supabase-chat-history";
 export { createGroqLlmProvider } from "./infrastructure/groq-llm-provider";
-export { withFallback } from "./application/llm-fallback";
 export { createClaudeLlmProvider } from "./infrastructure/claude-llm-provider";
 export { verifyClaudeKey } from "./infrastructure/claude-key-check";
 export type { KeyVerdict } from "./infrastructure/claude-key-check";
-export { providerFor } from "./application/llm-access";
-export type { LlmAccess } from "./application/llm-access";
 export { providersInOrder } from "./application/llm-chain";
 export { asOperatorProvider } from "./application/llm-operator";
