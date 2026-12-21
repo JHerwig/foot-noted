@@ -3,9 +3,11 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { changePassword, deleteAccount, updateEmail, type ProfileFormState } from "@/features/auth";
+import { setAccessActive, type Access } from "@/features/access";
 import { removeApiKey, saveApiKey, type ApiKeyFormState } from "@/features/keys";
 import { ROUTES } from "@/shared/config/routes";
 import { getAccountRemovalGateway } from "../../_lib/accounts";
+import { getPlanDeps } from "../../_lib/access";
 import { getKeyDeps } from "../../_lib/keys";
 import {
   getCredentialGateway,
@@ -125,4 +127,16 @@ export async function removeClaudeKeyAction(): Promise<ApiKeyFormState> {
 
   revalidatePath(ROUTES.profile);
   return { notice: "Key gelöscht." };
+}
+
+export async function toggleAccessAction(
+  access: Access,
+  active: boolean,
+): Promise<{ error?: string }> {
+  const user = await protectPrivateArea();
+  const result = await setAccessActive(user.id, access, active, getPlanDeps());
+  if (result !== "saved") return { error: UNAVAILABLE_MESSAGE };
+
+  revalidatePath(ROUTES.profile);
+  return {};
 }

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AccessList, describeAccesses } from "@/features/access";
 import {
   ADMIN_DELETE_REASON,
   DeleteAccountDialog,
@@ -13,9 +14,11 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 import { DisabledButton } from "@/shared/ui/disabled-button";
 import { LoadError } from "@/shared/ui/load-error";
 import { getProfileGateway, protectPrivateArea } from "../../_lib/session";
+import { getAccessDeps, getPlanDeps } from "../../_lib/access";
 import { getKeyDeps } from "../../_lib/keys";
 import {
   changePasswordAction,
+  toggleAccessAction,
   deleteAccountAction,
   removeClaudeKeyAction,
   saveClaudeKeyAction,
@@ -38,6 +41,12 @@ export default async function ProfilePage() {
 
   const keyDeps = getKeyDeps();
   const keyStatus = await readKeyStatus(user.id, "claude", keyDeps);
+
+  const accesses = await describeAccesses(
+    user,
+    { hasOwnKey: keyStatus.status === "set" },
+    { ...getAccessDeps(), ...getPlanDeps() },
+  );
 
   return (
     <Page title="Profil">
@@ -87,6 +96,18 @@ export default async function ProfilePage() {
                 save={saveClaudeKeyAction}
                 remove={removeClaudeKeyAction}
               />
+            )}
+          </CardContent>
+        </Card>
+        <Card className={PROFILE_CARD_CLASS}>
+          <CardHeader>
+            <CardTitle>Zugänge</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {accesses.status === "unavailable" ? (
+              <LoadError>Die Zugänge konnten nicht geladen werden.</LoadError>
+            ) : (
+              <AccessList entries={accesses.entries} toggle={toggleAccessAction} />
             )}
           </CardContent>
         </Card>
