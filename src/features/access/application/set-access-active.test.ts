@@ -80,4 +80,11 @@ describe("setAccessActive", () => {
 
     expect(await setAccessActive("u1", "groq", false, failing)).toBe("unavailable");
   });
+
+  it("reports an incomplete order of the admin instead of saving it", async () => {
+    const { deps, saved } = setUp(null, ["groq", "own"]);
+
+    expect(await setAccessActive("u1", "own", false, deps)).toBe("unavailable");
+    expect(saved()).toBeNull();
+  });
 });

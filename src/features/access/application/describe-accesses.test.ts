@@ -128,4 +128,23 @@ describe("describeAccesses", () => {
 
     expect(result).toEqual({ status: "unavailable" });
   });
+
+  it("falls back to the default order when the saved choices cannot be read", async () => {
+    const down = async () => {
+      throw new Error("down");
+    };
+
+    const result = await describeAccesses(
+      user,
+      { hasOwnKey: true },
+      deps({ preferences: { read: down }, inheritedOrder: { read: down } }),
+    );
+
+    expect(result.status === "ok" && result.entries.map((item) => item.access)).toEqual([
+      "own",
+      "operator",
+      "cloudflare",
+      "groq",
+    ]);
+  });
 });
