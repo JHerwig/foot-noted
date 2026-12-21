@@ -1,4 +1,6 @@
 import { Loader2 } from "lucide-react";
+import Link from "next/link";
+import { ROUTES } from "@/shared/config/routes";
 import { Accordion } from "@/shared/ui/accordion";
 import { FormMessage } from "@/shared/ui/form-parts";
 import { RetryIconButton } from "@/shared/ui/retry-icon-button";
@@ -60,6 +62,16 @@ export function Outcome({
   manualAccess = false,
   retrying = false,
 }: Readonly<OutcomeProps>) {
+  if (result.status === "no-access") {
+    return (
+      <FormMessage>
+        {refusalMessage(result.status)}{" "}
+        <Link href={ROUTES.profile} className="underline">
+          Im Profil Claude-Key hinterlegen oder Zugang aktivieren
+        </Link>
+      </FormMessage>
+    );
+  }
   if (
     result.status !== "answered" &&
     result.status !== "no-answer" &&
