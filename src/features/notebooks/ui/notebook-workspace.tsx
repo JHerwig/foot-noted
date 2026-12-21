@@ -1,7 +1,8 @@
 "use client";
 
-import { ArrowLeft, Pencil, Save } from "lucide-react";
+import { ArrowLeft, PanelLeftClose, PanelLeftOpen, Pencil, Save } from "lucide-react";
 import { useCallback, useState } from "react";
+import { cn } from "@/shared/lib/utils";
 import { ROUTES } from "@/shared/config/routes";
 import type { DemoKind } from "../domain/notebook-order";
 import { Badge } from "@/shared/ui/badge";
@@ -9,6 +10,18 @@ import { Button } from "@/shared/ui/button";
 import { ButtonLink } from "@/shared/ui/button-link";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/shared/ui/sheet";
 import { ViewerProvider } from "@/shared/viewer/viewer-context";
+import { useSourcesCollapsed } from "./use-sources-collapsed";
+
+const GRID_CLASS = "grid h-full grid-cols-1 grid-rows-[minmax(0,1fr)]";
+// Only the toggle slides the columns. Resizing the window must not make them lag behind.
+const SLIDE_CLASS =
+  "md:transition-[grid-template-columns] md:duration-(--motion-duration-layout) md:ease-(--motion-ease-layout) motion-reduce:transition-none";
+// The history keeps half of the space the expanded sources column leaves, so only the viewer takes
+// or gives back the room of the sources column.
+const EXPANDED_COLUMNS =
+  "md:grid-cols-[var(--sources-column)_calc((100%-var(--sources-column))/2)_minmax(0,1fr)]";
+const COLLAPSED_COLUMNS =
+  "md:grid-cols-[var(--sources-column-collapsed)_calc((100%-var(--sources-column))/2)_minmax(0,1fr)]";
 
 const SHARED_DEMO_HINT = "Demo-Notebook: Alle Admins bearbeiten es, User können es kopieren.";
 
@@ -27,6 +40,23 @@ type NotebookWorkspaceProps = {
   viewer: React.ReactNode;
 };
 
+function SourcesToggle({
+  collapsed,
+  onToggle,
+}: Readonly<{ collapsed: boolean; onToggle: () => void }>) {
+  return (
+    <Button
+      variant="ghost"
+      size="icon"
+      aria-label={collapsed ? "Quellen ausklappen" : "Quellen einklappen"}
+      aria-expanded={!collapsed}
+      onClick={onToggle}
+    >
+      {collapsed ? <PanelLeftOpen aria-hidden /> : <PanelLeftClose aria-hidden />}
+    </Button>
+  );
+}
+
 export function NotebookWorkspace({
   name,
   sourceCount,
@@ -40,29 +70,65 @@ export function NotebookWorkspace({
   const [editing, setEditing] = useState(sourceCount === 0);
   const [sheetOpen, setSheetOpen] = useState(false);
   const closeSheet = useCallback(() => setSheetOpen(false), []);
+  const { collapsed, toggle } = useSourcesCollapsed();
+  const [sliding, setSliding] = useState(false);
+  const toggleCollapsed = useCallback(() => {
+    setSliding(true);
+    toggle();
+  }, [toggle]);
 
   return (
     <ViewerProvider onOpen={closeSheet}>
-      <div className="grid h-full grid-cols-1 grid-rows-[minmax(0,1fr)] md:grid-cols-[clamp(var(--sources-column-min),25vw,var(--sources-column-max))_minmax(0,1fr)_minmax(0,1fr)]">
+      <div
+        className={cn(
+          GRID_CLASS,
+          collapsed ? COLLAPSED_COLUMNS : EXPANDED_COLUMNS,
+          sliding && SLIDE_CLASS,
+        )}
+        onTransitionEnd={(event) => {
+          if (event.target === event.currentTarget) setSliding(false);
+        }}
+      >
         <aside
           aria-label="Quellen"
           // `relative` keeps the visually hidden file input of the upload inside the scrolling column.
-          className="border-line bg-card relative hidden flex-col gap-3 overflow-y-auto border-r p-4 md:flex"
+          className={cn(
+            "border-line bg-card relative hidden overflow-x-hidden border-r md:block",
+            collapsed ? "overflow-y-hidden" : "overflow-y-auto",
+          )}
         >
-          <div className="flex items-center gap-2">
-            <h2 className="text-lg">Quellen</h2>
-            <Badge>{sourceCount}</Badge>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="ml-auto"
-              aria-label={editing ? "Bearbeiten beenden" : "Quellen bearbeiten"}
-              onClick={() => setEditing((current) => !current)}
-            >
-              {editing ? <Save aria-hidden /> : <Pencil aria-hidden />}
-            </Button>
+          <div
+            // The panel keeps the width of the expanded column while the aside slides, so the content
+            // does not reflow. Collapsed, it is neither visible nor focusable.
+            inert={collapsed}
+            className={cn(
+              "flex w-(--sources-column) flex-col gap-3 p-4",
+              "transition-[opacity,visibility] duration-(--motion-duration-layout) ease-(--motion-ease-layout) motion-reduce:transition-none",
+              collapsed && "invisible opacity-0",
+            )}
+          >
+            <div className="flex items-center gap-2">
+              <h2 className="text-lg">Quellen</h2>
+              <Badge>{sourceCount}</Badge>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="ml-auto"
+                aria-label={editing ? "Bearbeiten beenden" : "Quellen bearbeiten"}
+                onClick={() => setEditing((current) => !current)}
+              >
+                {editing ? <Save aria-hidden /> : <Pencil aria-hidden />}
+              </Button>
+              <SourcesToggle collapsed={false} onToggle={toggleCollapsed} />
+            </div>
+            {editing ? sourcesEdit : sourcesView}
           </div>
-          {editing ? sourcesEdit : sourcesView}
+          {collapsed && (
+            <div className="absolute top-0 left-0 flex w-(--sources-column-collapsed) flex-col items-center gap-2 py-4">
+              <SourcesToggle collapsed onToggle={toggleCollapsed} />
+              <Badge>{sourceCount}</Badge>
+            </div>
+          )}
         </aside>
 
         <section aria-label="Verlauf" className="flex min-h-0 flex-col">
