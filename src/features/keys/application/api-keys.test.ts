@@ -188,3 +188,38 @@ describe("resolveApiKey", () => {
     expect(await resolveApiKey("u1", "claude", wrongSecret)).toBeNull();
   });
 });
+
+describe("readKeyStatus after the encryption secret changed", () => {
+  const otherSecret: KeyDeps["cipher"] = {
+    encrypt: (plain) => plain,
+    decrypt: () => {
+      throw new Error("wrong secret");
+    },
+  };
+
+  it("treats a key that cannot be decrypted as not set, like resolveApiKey does", async () => {
+    const { deps } = setUp();
+    await saveApiKey("u1", "claude", KEY, deps);
+
+    expect(await readKeyStatus("u1", "claude", { ...deps, cipher: otherSecret })).toEqual({
+      status: "none",
+    });
+  });
+
+  it("still shows a key that decrypts with the current secret", async () => {
+    const { deps } = setUp();
+    await saveApiKey("u1", "claude", KEY, deps);
+
+    expect(await readKeyStatus("u1", "claude", deps)).toEqual({ status: "set", hint: "a1B2" });
+  });
+
+  it("keeps showing the stored key when there is no secret to check it with", async () => {
+    const { deps } = setUp();
+    await saveApiKey("u1", "claude", KEY, deps);
+
+    expect(await readKeyStatus("u1", "claude", { ...deps, cipher: null })).toEqual({
+      status: "set",
+      hint: "a1B2",
+    });
+  });
+});

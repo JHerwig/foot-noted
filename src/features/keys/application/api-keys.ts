@@ -60,14 +60,19 @@ export async function removeApiKey(
 
 export type KeyStatus = { status: "none" } | { status: "set"; hint: string };
 
+// With a cipher, a key that cannot be decrypted (the secret changed) counts as not set, as it does
+// for resolveApiKey. Without one there is nothing to check it with, so it stays visible and the
+// user can still delete it.
 export async function readKeyStatus(
   userId: string,
   provider: KeyProvider,
-  deps: Pick<KeyDeps, "store">,
+  deps: Pick<KeyDeps, "store"> & Partial<Pick<KeyDeps, "cipher">>,
 ): Promise<KeyStatus | { status: "unavailable" }> {
   try {
     const stored = await deps.store.find(userId, provider);
-    return stored ? { status: "set", hint: stored.hint } : { status: "none" };
+    if (!stored) return { status: "none" };
+    if (deps.cipher && !canDecrypt(deps.cipher, stored.ciphertext)) return { status: "none" };
+    return { status: "set", hint: stored.hint };
   } catch {
     return { status: "unavailable" };
   }
@@ -86,5 +91,14 @@ export async function resolveApiKey(
     return stored ? deps.cipher.decrypt(stored.ciphertext) : null;
   } catch {
     return null;
+  }
+}
+
+function canDecrypt(cipher: KeyCipher, ciphertext: string): boolean {
+  try {
+    cipher.decrypt(ciphertext);
+    return true;
+  } catch {
+    return false;
   }
 }
