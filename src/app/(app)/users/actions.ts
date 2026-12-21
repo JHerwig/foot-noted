@@ -1,17 +1,20 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { createSupabaseTokenPool, parsePoolSettings } from "@/features/chat";
 import {
   deleteUser,
   setOperatorKeyApproval,
   setProtection,
   type ChangeResult,
+  type PoolFormState,
 } from "@/features/admin";
 import { listUserFiles, removeFiles } from "@/features/sources";
 import { ROUTES } from "@/shared/config/routes";
 import type { ConfirmDeleteState } from "@/shared/ui/confirm-delete-dialog";
 import { protectAdminArea } from "../../_lib/session";
 import { getNotebookFileServices } from "../../_lib/sources";
+import { getAdminClient } from "../../_lib/supabase-admin";
 import { getUserDirectory } from "../../_lib/users";
 
 const DELETE_MESSAGES: Record<Exclude<ChangeResult["status"], "done">, string> = {
@@ -49,4 +52,27 @@ export async function deleteUserAction(userId: string): Promise<ConfirmDeleteSta
     return { done: true };
   }
   return { formError: DELETE_MESSAGES[result.status] };
+}
+
+const POOL_SAVE_FAILED =
+  "Das Kontingent konnte gerade nicht gespeichert werden. Bitte versuche es noch einmal.";
+
+export async function savePoolAction(
+  _previous: PoolFormState,
+  formData: FormData,
+): Promise<PoolFormState> {
+  await protectAdminArea();
+  const parsed = parsePoolSettings({
+    tokenLimit: formData.get("tokenLimit"),
+    windowHours: formData.get("windowHours"),
+  });
+  if (!parsed.ok) return { fieldErrors: parsed.fieldErrors };
+
+  try {
+    await createSupabaseTokenPool(getAdminClient()).configure(parsed.settings);
+  } catch {
+    return { formError: POOL_SAVE_FAILED };
+  }
+  revalidatePath(ROUTES.users);
+  return { notice: "Kontingent gespeichert." };
 }

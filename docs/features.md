@@ -156,7 +156,7 @@ Beim Speichern prüft der Server den Key beim Anbieter ([ADR 0018](adr/0018-chec
 ### Token-Limits
 
 - Alle, die den Betreiber-Key nutzen (inkl. Admin), teilen sich einen Topf. Er gilt nur für diesen Zugang, nicht für Cloudflare und Groq. Der Admin stellt Limit und Zeitfenster ein. Nach Ablauf des Zeitfensters ist das Kontingent wieder frei.
-- Ist der Topf leer, steht im Verlauf „Möglicherweise unvollständig, Token-Limit erreicht“ und das Eingabefeld ist readonly. Die Agentenauswahl bleibt bedienbar.
+- Ist der Topf leer, wird der Betreiber-Key übergangen und die Frage geht an den nächsten aktiven Zugang des Users. Nur wenn keiner übrig ist, nennt die Antwort das aufgebrauchte gemeinsame Kontingent, getrennt von der Meldung bei Rate Limits der Provider.
 - Die Rate Limits von Cloudflare und Groq gelten für alle, die den jeweiligen Zugang nutzen, gemeinsam. Sie werden getrennt vom Topf erkannt, die Meldung nennt, dass das gemeinsame Kontingent erschöpft ist.
 - Für eigene Keys gelten diese Grenzen nicht. Limits des Providers werden an der API-Antwort erkannt und getrennt angezeigt: Rate Limit (mit Zeitpunkt, ab dem es weitergeht) und aufgebrauchtes Guthaben.
 - Ist der eigene Key abgelehnt oder ohne Guthaben, wird nicht automatisch gewechselt. Der User sieht den Hinweis und das Angebot, zum nächsten aktiven Zugang zu wechseln (#279).

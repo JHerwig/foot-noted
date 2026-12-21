@@ -3,9 +3,15 @@ import type { LlmProvider, LlmRequest, LlmResult } from "./llm-provider";
 type Reason = LlmResult<unknown>["status"];
 
 // Reasons for which the same request is tried at the next access: the first one is at its limit,
-// down, too slow or not set up. A refused key, a key without balance and an invalid answer are
+// down, too slow, not set up or, for the key of the operator, its shared pool is used up. A refused key, a key without balance and an invalid answer are
 // not: the user sees them and decides (docs/features.md, F9).
-const MOVE_ON: readonly Reason[] = ["rate-limited", "timeout", "unavailable", "not-configured"];
+const MOVE_ON: readonly Reason[] = [
+  "rate-limited",
+  "timeout",
+  "unavailable",
+  "not-configured",
+  "pool-empty",
+];
 
 export type ChainEntry = { name: string; provider: LlmProvider };
 

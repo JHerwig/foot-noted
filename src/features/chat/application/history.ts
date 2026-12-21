@@ -67,6 +67,7 @@ export const storedResultSchema: z.ZodType<StoredResult> = z.discriminatedUnion(
       "invalid-output",
       "invalid-key",
       "no-credit",
+      "pool-empty",
     ]),
     ...searchedShape,
   }),

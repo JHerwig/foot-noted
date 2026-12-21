@@ -57,6 +57,8 @@ const PROVIDER_MESSAGES: Record<ProviderFailure, string> = {
     "Die KI hat keine verwertbare Antwort geliefert. Bitte versuche es noch einmal oder formuliere die Frage anders.",
   "no-credit":
     "Das Guthaben deines KI-Zugangs ist aufgebraucht. Lade Guthaben auf oder nutze einen anderen Zugang.",
+  "pool-empty":
+    "Das gemeinsame Token-Kontingent ist aufgebraucht. Es wird nach Ablauf des Zeitfensters wieder frei, oder du hinterlegst einen eigenen Key im Profil.",
   "invalid-key":
     "Der Anbieter hat deinen API-Key abgelehnt. Prüfe ihn in deinem Profil oder hinterlege einen neuen.",
 };

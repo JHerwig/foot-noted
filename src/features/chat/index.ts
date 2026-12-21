@@ -31,3 +31,11 @@ export { verifyClaudeKey } from "./infrastructure/claude-key-check";
 export type { KeyVerdict } from "./infrastructure/claude-key-check";
 export { providersInOrder } from "./application/llm-chain";
 export { asOperatorProvider } from "./application/llm-operator";
+export {
+  isEmpty as poolIsEmpty,
+  parsePoolSettings,
+  resetsAt as poolResetsAt,
+  withTokenPool,
+} from "./application/token-pool";
+export type { PoolStatus, TokenPool } from "./application/token-pool";
+export { createSupabaseTokenPool } from "./infrastructure/supabase-token-pool";
