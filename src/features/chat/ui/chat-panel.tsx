@@ -19,7 +19,10 @@ type ChatPanelProps = {
   initialExchanges: Exchange[];
   ask: (question: string) => Promise<AskOutcome>;
   clear: () => Promise<ConfirmDeleteState>;
-  retry: (exchangeId: string) => Promise<RetryResult>;
+  // `switchAccess`: ask with the next access instead of the one that failed.
+  retry: (exchangeId: string, switchAccess?: boolean) => Promise<RetryResult>;
+  // Whether the user has another access to switch to after a failure of their own key.
+  canSwitchAccess?: boolean;
 };
 
 const RETRY_FAILED =
@@ -36,6 +39,7 @@ export function ChatPanel({
   ask,
   clear,
   retry,
+  canSwitchAccess = false,
 }: Readonly<ChatPanelProps>) {
   const questionId = useId();
   const [question, setQuestion] = useState("");
@@ -76,11 +80,11 @@ export function ChatPanel({
     }
   }
 
-  async function retryExchange(exchangeId: string) {
+  async function retryExchange(exchangeId: string, switchAccess?: boolean) {
     setRetryingId(exchangeId);
     setRetryError(null);
     try {
-      const outcome = await retry(exchangeId);
+      const outcome = await retry(exchangeId, switchAccess);
       if (outcome.status === "retried" && isStorable(outcome.result)) {
         const { result } = outcome;
         setExchanges((current) =>
@@ -131,6 +135,9 @@ export function ChatPanel({
                 result={exchange.result}
                 deletedSourceIds={deletedSourceIds}
                 onRetry={() => void retryExchange(exchange.id)}
+                onSwitchAccess={
+                  canSwitchAccess ? () => void retryExchange(exchange.id, true) : undefined
+                }
                 retrying={retryingId === exchange.id}
               />
             </li>

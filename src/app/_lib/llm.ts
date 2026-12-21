@@ -46,22 +46,24 @@ const providerOf = (provider: LlmProvider | null): LlmProvider =>
 // switched off, in their order. Cloudflare and Groq are two accesses of their own, the next one is
 // asked at a limit, a timeout or an outage. Null when nothing is left. The fake of the E2E tests is
 // for everyone, so that those tests need no keys.
-export async function getLlmProviderFor(user: {
-  id: string;
-  role: string;
-}): Promise<LlmProvider | null> {
+//
+// `skipOwnKey` leaves the own key out, for the question the user asks again with the next access
+// after their key was refused or had no balance. What they may use is decided here, on the
+// server, as for every question.
+export async function getLlmProviderFor(
+  user: { id: string; role: string },
+  options: { skipOwnKey?: boolean } = {},
+): Promise<LlmProvider | null> {
   const selection = getLlmSelection();
   if (selection.LLM_PROVIDER === "fake") {
-    return createFakeLlmProvider({ delayMs: selection.LLM_FAKE_DELAY_MS });
+    return createFakeLlmProvider({
+      delayMs: selection.LLM_FAKE_DELAY_MS,
+      skipOwnKey: options.skipOwnKey,
+    });
   }
 
   const keyDeps = getKeyDeps();
-  const personalKey = await resolveApiKey(user.id, "claude", keyDeps);
-  const usable = await usableSharedAccesses(user, getAccessDeps());
-  const available = new Set<Access>(usable.status === "ok" ? usable.accesses : []);
-  if (personalKey) available.add("own");
-
-  const plan = await planAccesses({ userId: user.id, available }, getPlanDeps());
+  const { plan, personalKey } = await planFor(user, options.skipOwnKey ?? false);
   const operatorKey = plan.includes("operator")
     ? await resolveOperatorKey(createSupabaseOperatorKeyOwner(getAdminClient()), keyDeps)
     : null;
@@ -81,4 +83,21 @@ export async function getLlmProviderFor(user: {
       };
     }),
   );
+}
+
+// Whether there is another access to ask with when the own key fails. The fake of the E2E tests
+// always has one.
+export async function hasAccessBesidesOwnKey(user: { id: string; role: string }): Promise<boolean> {
+  if (getLlmSelection().LLM_PROVIDER === "fake") return true;
+  return (await planFor(user, true)).plan.length > 0;
+}
+
+async function planFor(user: { id: string; role: string }, skipOwnKey: boolean) {
+  const personalKey = skipOwnKey ? null : await resolveApiKey(user.id, "claude", getKeyDeps());
+  const usable = await usableSharedAccesses(user, getAccessDeps());
+  const available = new Set<Access>(usable.status === "ok" ? usable.accesses : []);
+  if (personalKey) available.add("own");
+
+  const plan = await planAccesses({ userId: user.id, available }, getPlanDeps());
+  return { plan, personalKey };
 }
