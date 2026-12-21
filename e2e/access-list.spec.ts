@@ -1,0 +1,42 @@
+import { expect, test } from "@playwright/test";
+import { createTestUser, deleteCreatedUsers } from "../src/test-support/supabase";
+import { signIn } from "./support/sources";
+
+test.afterAll(deleteCreatedUsers);
+
+const labels = (page: import("@playwright/test").Page) => page.locator("li label");
+
+test("a user reorders and switches off accesses, and the choice survives a reload", async ({
+  page,
+}) => {
+  const user = await createTestUser();
+  await signIn(page, user);
+  await page.goto("/profile");
+  await page.waitForLoadState("networkidle");
+  await expect(labels(page)).toHaveText([
+    "Eigener Claude-Key",
+    "Betreiber-Key",
+    "Cloudflare",
+    "Groq",
+  ]);
+
+  await page.getByRole("button", { name: "Groq nach oben" }).click();
+  await page.getByRole("checkbox", { name: "Cloudflare" }).uncheck();
+  await expect(labels(page)).toHaveText([
+    "Eigener Claude-Key",
+    "Betreiber-Key",
+    "Groq",
+    "Cloudflare",
+  ]);
+
+  await page.reload();
+  await page.waitForLoadState("networkidle");
+  await expect(labels(page)).toHaveText([
+    "Eigener Claude-Key",
+    "Betreiber-Key",
+    "Groq",
+    "Cloudflare",
+  ]);
+  await expect(page.getByRole("checkbox", { name: "Cloudflare" })).not.toBeChecked();
+  await expect(page.getByRole("checkbox", { name: "Groq" })).toBeChecked();
+});
