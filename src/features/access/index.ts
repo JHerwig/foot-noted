@@ -17,3 +17,5 @@ export { setAccessActive } from "./application/set-access-active";
 export type { SetActiveDeps } from "./application/set-access-active";
 export { AccessList } from "./ui/access-list";
 export type { ToggleResult } from "./ui/access-list";
+export { changeAccessScope } from "./application/change-access-scope";
+export { AccessScopeSettings } from "./ui/access-scope-settings";

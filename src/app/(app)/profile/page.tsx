@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { AccessList, describeAccesses } from "@/features/access";
+import { AccessList, AccessScopeSettings, describeAccesses } from "@/features/access";
 import {
   ADMIN_DELETE_REASON,
   DeleteAccountDialog,
@@ -8,6 +8,7 @@ import {
   PROTECTED_DELETE_REASON,
 } from "@/features/auth";
 import { ApiKeyForm, readKeyStatus } from "@/features/keys";
+import { ROUTES } from "@/shared/config/routes";
 import { Page } from "@/shared/layout/page";
 import { ThemeSwitch } from "@/shared/theme/theme-switch";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
@@ -17,6 +18,7 @@ import { getProfileGateway, protectPrivateArea } from "../../_lib/session";
 import { getAccessDeps, getPlanDeps } from "../../_lib/access";
 import { getKeyDeps } from "../../_lib/keys";
 import {
+  changeAccessScopeAction,
   changePasswordAction,
   reorderAccessesAction,
   toggleAccessAction,
@@ -48,6 +50,13 @@ export default async function ProfilePage() {
     { hasOwnKey: keyStatus.status === "set" },
     { ...getAccessDeps(), ...getPlanDeps() },
   );
+
+  const scopeSettings =
+    user.role === "admin"
+      ? await getAccessDeps()
+          .settings.read()
+          .catch(() => null)
+      : null;
 
   return (
     <Page title="Profil">
@@ -104,7 +113,7 @@ export default async function ProfilePage() {
           <CardHeader>
             <CardTitle>Zugänge</CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardContent className="flex flex-col gap-4">
             {accesses.status === "unavailable" ? (
               <LoadError>Die Zugänge konnten nicht geladen werden.</LoadError>
             ) : (
@@ -114,6 +123,17 @@ export default async function ProfilePage() {
                 reorder={reorderAccessesAction}
               />
             )}
+            {user.role === "admin" ? (
+              scopeSettings ? (
+                <AccessScopeSettings
+                  settings={scopeSettings}
+                  change={changeAccessScopeAction}
+                  usersHref={ROUTES.users}
+                />
+              ) : (
+                <LoadError>Die Freigaben konnten nicht geladen werden.</LoadError>
+              )
+            ) : null}
           </CardContent>
         </Card>
       </div>

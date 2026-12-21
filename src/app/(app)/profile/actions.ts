@@ -3,11 +3,18 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { changePassword, deleteAccount, updateEmail, type ProfileFormState } from "@/features/auth";
-import { setAccessActive, setAccessOrder, type Access } from "@/features/access";
+import {
+  changeAccessScope,
+  setAccessActive,
+  setAccessOrder,
+  type Access,
+  type AccessScope,
+  type SharedAccess,
+} from "@/features/access";
 import { removeApiKey, saveApiKey, type ApiKeyFormState } from "@/features/keys";
 import { ROUTES } from "@/shared/config/routes";
 import { getAccountRemovalGateway } from "../../_lib/accounts";
-import { getPlanDeps } from "../../_lib/access";
+import { getAccessSettingsAsUser, getPlanDeps } from "../../_lib/access";
 import { getKeyDeps } from "../../_lib/keys";
 import {
   getCredentialGateway,
@@ -145,6 +152,18 @@ export async function reorderAccessesAction(order: Access[]): Promise<{ error?: 
   const user = await protectPrivateArea();
   const result = await setAccessOrder(user.id, order, getPlanDeps());
   if (result !== "saved") return { error: UNAVAILABLE_MESSAGE };
+
+  revalidatePath(ROUTES.profile);
+  return {};
+}
+
+export async function changeAccessScopeAction(
+  access: SharedAccess,
+  scope: AccessScope,
+): Promise<{ error?: string }> {
+  const user = await protectPrivateArea();
+  const result = await changeAccessScope(user, access, scope, await getAccessSettingsAsUser());
+  if (result !== "changed") return { error: UNAVAILABLE_MESSAGE };
 
   revalidatePath(ROUTES.profile);
   return {};
