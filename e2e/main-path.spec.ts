@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { makePdf } from "../src/test-support/pdf";
 import { createTestUser, deleteCreatedUsers } from "../src/test-support/supabase";
+import { waitUntilIndexed } from "./support/indexed-pdf";
 import { openSources, signIn, visible } from "./support/sources";
 
 test.afterAll(deleteCreatedUsers);
@@ -36,7 +37,8 @@ test("login, notebook, upload, question, citation and the jump to the source, st
   isMobile,
 }) => {
   test.setTimeout(PROCESSING_TIMEOUT_MS * 3);
-  await signIn(page, await createTestUser());
+  const user = await createTestUser();
+  await signIn(page, user);
 
   await page.getByRole("button", { name: "Notebook anlegen", exact: true }).click();
   await page.getByLabel("Name").fill(NOTEBOOK_NAME);
@@ -48,6 +50,7 @@ test("login, notebook, upload, question, citation and the jump to the source, st
   await page.locator("input[type=file]").last().setInputFiles(contract);
   await expect(visible(page, "Mietvertrag.pdf")).toBeVisible();
   await expect(visible(page, "Bereit")).toBeVisible({ timeout: PROCESSING_TIMEOUT_MS });
+  await waitUntilIndexed(user);
   if (isMobile) await page.keyboard.press("Escape");
 
   await page.getByLabel("Frage", { exact: true }).fill("Wie lang ist die Kündigungsfrist?");
