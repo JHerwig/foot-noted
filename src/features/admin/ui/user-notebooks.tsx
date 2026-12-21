@@ -6,6 +6,21 @@ import { Button } from "@/shared/ui/button";
 import { ConfirmDeleteDialog, type ConfirmDeleteState } from "@/shared/ui/confirm-delete-dialog";
 import type { ListNotebooksResult, NotebookOverview } from "../application/manage-notebooks";
 import { formatBytes } from "./format-bytes";
+import { sortNotebooks } from "./notebook-sort";
+import { SortButtons } from "./sort-buttons";
+import {
+  NOTEBOOK_SORT_KEYS,
+  toggleSort,
+  type NotebookSortKey,
+  type SortDirection,
+} from "./user-list-query";
+
+// The sorting of all notebook rows, kept by the list so that it lands in the URL.
+export type NotebookSortControl = {
+  key: NotebookSortKey;
+  dir: SortDirection;
+  onChange: (key: NotebookSortKey, dir: SortDirection) => void;
+};
 
 type UserNotebooksProps = {
   userId: string;
@@ -13,6 +28,8 @@ type UserNotebooksProps = {
   // Both are bound to the signed-in admin on the server. The client only names what to act on.
   load: (userId: string) => Promise<ListNotebooksResult>;
   remove: (notebookId: string) => Promise<ConfirmDeleteState>;
+  // Without it the rows come newest question first and cannot be re-sorted.
+  sort?: NotebookSortControl;
 };
 
 type View =
@@ -20,6 +37,17 @@ type View =
   | { status: "loading" }
   | { status: "ready"; notebooks: NotebookOverview[] }
   | { status: "error"; message: string };
+
+const NOTEBOOK_SORT_LABELS: Record<NotebookSortKey, string> = {
+  sources: "Quellen",
+  storage: "Speicher",
+  lastQuestion: "Letzte Frage",
+};
+const NOTEBOOK_SORT_OPTIONS = NOTEBOOK_SORT_KEYS.map((key) => ({
+  key,
+  label: NOTEBOOK_SORT_LABELS[key],
+}));
+const DEFAULT_SORT = { key: "lastQuestion", dir: "desc" } as const;
 
 const NO_QUESTION = "–";
 const LOAD_FAILED = "Die Notebooks konnten nicht geladen werden.";
@@ -40,10 +68,17 @@ function lastQuestion(notebook: NotebookOverview): string {
 }
 
 // One line per notebook of a user: numbers and a date only, never a name or a question.
-export function UserNotebooks({ userId, username, load, remove }: Readonly<UserNotebooksProps>) {
+export function UserNotebooks({
+  userId,
+  username,
+  load,
+  remove,
+  sort,
+}: Readonly<UserNotebooksProps>) {
   const [view, setView] = useState<View>({ status: "closed" });
   const panelId = useId();
   const open = view.status !== "closed";
+  const order = sort ?? DEFAULT_SORT;
 
   async function fetchNotebooks() {
     setView({ status: "loading" });
@@ -99,31 +134,45 @@ export function UserNotebooks({ userId, username, load, remove }: Readonly<UserN
           <p className="text-muted-foreground text-sm">Dieser User hat keine Notebooks.</p>
         ) : null}
         {view.status === "ready" && view.notebooks.length > 0 ? (
-          <ul aria-label={`Notebooks von ${username}`} className="flex flex-col gap-2">
-            {view.notebooks.map((notebook) => (
-              <li
-                key={notebook.id}
-                className="border-line flex items-center justify-between gap-3 rounded-lg border p-2"
-              >
-                <span className="flex flex-col text-sm">
-                  <span className="font-medium">Notebook {notebook.number}</span>
-                  <span className="text-muted-foreground text-xs">
-                    {notebook.sourceCount} {notebook.sourceCount === 1 ? "Quelle" : "Quellen"} ·{" "}
-                    {formatBytes(notebook.storageBytes)} · letzte Frage {lastQuestion(notebook)}
+          <div className="flex flex-col gap-2">
+            {sort && view.notebooks.length > 1 ? (
+              <SortButtons
+                label={`Notebooks von ${username} sortieren`}
+                options={NOTEBOOK_SORT_OPTIONS}
+                sort={sort.key}
+                dir={sort.dir}
+                onSort={(key) => {
+                  const next = toggleSort({ key: sort.key, dir: sort.dir }, key);
+                  sort.onChange(next.key, next.dir);
+                }}
+              />
+            ) : null}
+            <ul aria-label={`Notebooks von ${username}`} className="flex flex-col gap-2">
+              {sortNotebooks(view.notebooks, order.key, order.dir).map((notebook) => (
+                <li
+                  key={notebook.id}
+                  className="border-line flex items-center justify-between gap-3 rounded-lg border p-2"
+                >
+                  <span className="flex flex-col text-sm">
+                    <span className="font-medium">Notebook {notebook.number}</span>
+                    <span className="text-muted-foreground text-xs">
+                      {notebook.sourceCount} {notebook.sourceCount === 1 ? "Quelle" : "Quellen"} ·{" "}
+                      {formatBytes(notebook.storageBytes)} · letzte Frage {lastQuestion(notebook)}
+                    </span>
                   </span>
-                </span>
-                <ConfirmDeleteDialog
-                  triggerLabel={`Notebook ${notebook.number} von ${username} löschen`}
-                  title={`Notebook ${notebook.number} von ${username} löschen?`}
-                  description="Das Notebook mit allen Quellen, Dateien und dem Verlauf wird gelöscht."
-                  triggerTooltip={DELETE_NOTEBOOK}
-                  triggerClassName="min-h-11 min-w-11"
-                  confirmLabel="Notebook löschen"
-                  action={() => removeAndReload(notebook.id)}
-                />
-              </li>
-            ))}
-          </ul>
+                  <ConfirmDeleteDialog
+                    triggerLabel={`Notebook ${notebook.number} von ${username} löschen`}
+                    title={`Notebook ${notebook.number} von ${username} löschen?`}
+                    description="Das Notebook mit allen Quellen, Dateien und dem Verlauf wird gelöscht."
+                    triggerTooltip={DELETE_NOTEBOOK}
+                    triggerClassName="min-h-11 min-w-11"
+                    confirmLabel="Notebook löschen"
+                    action={() => removeAndReload(notebook.id)}
+                  />
+                </li>
+              ))}
+            </ul>
+          </div>
         ) : null}
       </div>
     </div>

@@ -7,19 +7,19 @@ const MAX_FILTER_LENGTH = 64;
 export const USER_SORT_KEYS = ["username", "notebooks", "storage", "lastLogin"] as const;
 export const NOTEBOOK_SORT_KEYS = ["sources", "storage", "lastQuestion"] as const;
 const DIRECTIONS = ["asc", "desc"] as const;
-const TRI_STATE = ["all", "yes", "no"] as const;
+export const TRI_STATES = ["all", "yes", "no"] as const;
 
 export type UserSortKey = (typeof USER_SORT_KEYS)[number];
 export type NotebookSortKey = (typeof NOTEBOOK_SORT_KEYS)[number];
 export type SortDirection = (typeof DIRECTIONS)[number];
-export type TriState = (typeof TRI_STATE)[number];
+export type TriState = (typeof TRI_STATES)[number];
 
 // Everything the page remembers about the list. Values from the URL are untrusted, so each field
 // falls back to its default instead of failing the whole parse.
 const querySchema = z.object({
   q: z.string().trim().max(MAX_FILTER_LENGTH).catch(""),
-  approved: z.enum(TRI_STATE).catch("all"),
-  protected: z.enum(TRI_STATE).catch("all"),
+  approved: z.enum(TRI_STATES).catch("all"),
+  protected: z.enum(TRI_STATES).catch("all"),
   sort: z.enum(USER_SORT_KEYS).catch("username"),
   dir: z.enum(DIRECTIONS).catch("asc"),
   page: z.coerce.number().int().min(1).catch(1),
@@ -45,7 +45,16 @@ export function serializeUserListQuery(query: UserListQuery): string {
 }
 
 export function hasActiveFilter(query: UserListQuery): boolean {
-  return query.q !== "" || query.approved !== "all" || query.protected !== "all";
+  return query.q.trim() !== "" || query.approved !== "all" || query.protected !== "all";
+}
+
+// Clicking the active column flips its direction, any other column starts ascending.
+export function toggleSort<K extends string>(
+  current: { key: K; dir: SortDirection },
+  clicked: K,
+): { key: K; dir: SortDirection } {
+  if (current.key !== clicked) return { key: clicked, dir: "asc" };
+  return { key: clicked, dir: current.dir === "asc" ? "desc" : "asc" };
 }
 
 function matchesTriState(value: boolean, filter: TriState): boolean {
@@ -54,18 +63,14 @@ function matchesTriState(value: boolean, filter: TriState): boolean {
 
 function matches(user: UserOverview, query: UserListQuery): boolean {
   return (
-    user.username.toLowerCase().includes(query.q.toLowerCase()) &&
+    user.username.toLowerCase().includes(query.q.trim().toLowerCase()) &&
     matchesTriState(user.operatorKeyApproved, query.approved) &&
     matchesTriState(user.isProtected, query.protected)
   );
 }
 
 // A missing value (never signed in, no question yet) sorts last in both directions.
-export function compareNullable(
-  a: number | null,
-  b: number | null,
-  dir: SortDirection,
-): number {
+export function compareNullable(a: number | null, b: number | null, dir: SortDirection): number {
   if (a === null || b === null) return a === b ? 0 : a === null ? 1 : -1;
   return dir === "asc" ? a - b : b - a;
 }

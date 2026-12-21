@@ -6,6 +6,7 @@ import {
   pageOfUsers,
   parseUserListQuery,
   serializeUserListQuery,
+  toggleSort,
   USERS_PER_PAGE,
   type UserListQuery,
 } from "./user-list-query";
@@ -89,8 +90,29 @@ describe("hasActiveFilter", () => {
   it("is false for the defaults and true for any single filter", () => {
     expect(hasActiveFilter(DEFAULT_QUERY)).toBe(false);
     expect(hasActiveFilter(query({ q: "a" }))).toBe(true);
+    expect(hasActiveFilter(query({ q: "  " }))).toBe(false);
     expect(hasActiveFilter(query({ approved: "no" }))).toBe(true);
     expect(hasActiveFilter(query({ protected: "yes" }))).toBe(true);
+  });
+});
+
+describe("toggleSort", () => {
+  it("flips the direction of the active column", () => {
+    expect(toggleSort({ key: "storage", dir: "asc" }, "storage")).toEqual({
+      key: "storage",
+      dir: "desc",
+    });
+    expect(toggleSort({ key: "storage", dir: "desc" }, "storage")).toEqual({
+      key: "storage",
+      dir: "asc",
+    });
+  });
+
+  it("starts another column ascending", () => {
+    expect(toggleSort({ key: "storage", dir: "desc" }, "username")).toEqual({
+      key: "username",
+      dir: "asc",
+    });
   });
 });
 
