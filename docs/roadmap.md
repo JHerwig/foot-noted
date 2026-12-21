@@ -147,7 +147,7 @@ Ein Meilenstein ist fertig, wenn:
 - [ ] Aufräumen des Rate Limits in dev und preview prüfen (#178)
 - [ ] Security- und Lizenz-Audit
 - [ ] Accessibility prüfen (WCAG 2.1 AA)
-- [ ] README fertigstellen und mit einem frischen Clone testen
+- [x] README fertigstellen und mit einem frischen Clone testen (#301)
 
 ## Abgabe
 

@@ -6,7 +6,7 @@ Lokal läuft Supabase über die Supabase CLI in Docker ([ADR 0012](adr/0012-envi
 | --- | --- |
 | `pnpm db:start` | Startet die lokale Supabase (beim ersten Mal werden Images geladen) |
 | `pnpm db:status` | Zeigt URL, Keys und Connection String für `.env.local` |
-| `pnpm db:reset` | Setzt die Datenbank auf den Stand aus `supabase/migrations` und `supabase/seed.sql` zurück |
+| `pnpm db:reset` | Setzt die lokale Datenbank auf den Stand aus `supabase/migrations` zurück und ruft danach `pnpm db:seed` auf. Das Seeding läuft gegen die Datenbank aus `.env.local`, zeigt sie auf die Cloud, schreibt es dorthin |
 | `pnpm db:stop` | Stoppt die Container |
 
 ## Seed-Konten
