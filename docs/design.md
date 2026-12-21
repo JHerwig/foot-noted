@@ -43,7 +43,7 @@ Zentrierte Karte mit App-Name, Anmeldefeldern, `Anmelden`, `Passwort zurücksetz
 
 - Karten mit Name, Anzahl Quellen und Fragen. Aktionen als Icon-Buttons: Öffnen (Pfeil), Umbenennen (Stift), Löschen (Mülleimer, rot)
 - Primäraktion `+ Notebook anlegen`
-- Demo-Karte an erster Stelle der Liste: ein Rechteck in der Größe einer Notebook-Karte mit gestricheltem Rand und transparentem Hintergrund, der Knopf steht zentriert darin. Admins sehen `+ Demo Notebook für alle anlegen`, solange es kein geteiltes Demo gibt. Der Knopf zeigt während des Anlegens `Wird angelegt …`, ein Fehler steht als Meldung darunter.
+- Demo-Karte an erster Stelle der Liste: ein Rechteck in der Größe einer Notebook-Karte mit gestricheltem Rand und transparentem Hintergrund, der Knopf steht zentriert darin. Admins sehen `+ Demo Notebook für alle anlegen`, solange es kein geteiltes Demo gibt. User sehen `+ Demo Notebook kopieren`, solange ein geteiltes Demo existiert und sie keine Kopie haben. Der Knopf zeigt während der Aktion `Wird angelegt …` bzw. `Wird kopiert …`, ein Fehler (z. B. zu wenig Speicher) steht als Meldung darunter.
 - Demo-Notebooks tragen in der Karte das Badge `Demo` und stehen vor den übrigen Notebooks
 - Empty State: kurze Erklärung, darunter die Demo-Karte, falls es eine für diese Rolle gibt
 
