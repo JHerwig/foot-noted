@@ -1,8 +1,10 @@
 import { Lock, LockOpen, Share2, X } from "lucide-react";
 import { ConfirmDeleteDialog, type ConfirmDeleteState } from "@/shared/ui/confirm-delete-dialog";
+import type { ListNotebooksResult } from "../application/manage-notebooks";
 import type { UserOverview } from "../application/manage-users";
 import { formatBytes } from "./format-bytes";
 import { UserActionButton } from "./user-action-button";
+import { UserNotebooks } from "./user-notebooks";
 
 type UsersListProps = {
   users: UserOverview[];
@@ -10,6 +12,11 @@ type UsersListProps = {
   setApproval: (userId: string, approved: boolean) => Promise<void>;
   setProtection: (userId: string, isProtected: boolean) => Promise<void>;
   remove: (userId: string) => Promise<ConfirmDeleteState>;
+  // Lets the notebooks of an ordinary user be opened and deleted. Without it the cards stay closed.
+  notebooks?: {
+    load: (userId: string) => Promise<ListNotebooksResult>;
+    remove: (notebookId: string) => Promise<ConfirmDeleteState>;
+  };
 };
 
 const NEVER = "noch nie";
@@ -30,7 +37,13 @@ function lastLogin(user: UserOverview): string {
 }
 
 // A list of cards instead of a table, so that it holds up from 360 px width on.
-export function UsersList({ users, setApproval, setProtection, remove }: Readonly<UsersListProps>) {
+export function UsersList({
+  users,
+  setApproval,
+  setProtection,
+  remove,
+  notebooks,
+}: Readonly<UsersListProps>) {
   return (
     <ul aria-label="User" className="flex flex-col gap-3">
       {users.map((user) => (
@@ -91,6 +104,14 @@ export function UsersList({ users, setApproval, setProtection, remove }: Readonl
               />
             )}
           </div>
+          {notebooks && user.role === "user" ? (
+            <UserNotebooks
+              userId={user.id}
+              username={user.username}
+              load={notebooks.load}
+              remove={notebooks.remove}
+            />
+          ) : null}
         </li>
       ))}
     </ul>
