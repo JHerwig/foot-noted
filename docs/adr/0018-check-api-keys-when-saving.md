@@ -5,7 +5,7 @@
 
 ## Kontext
 
-[ADR 0013](0013-encrypt-api-keys-with-an-env-secret.md) nennt als Konsequenz, dass ein Key beim Speichern nicht beim Anbieter geprüft wird. Ob er gilt, zeigt sich erst bei der Nutzung. Im manuellen Test von #95 hat sich das als unpraktisch erwiesen: Ein Tippfehler im Key fällt erst bei der ersten Frage auf, mit einer Meldung weit weg vom Profil. Die Prüfung der Form (`sk-ant-`, Länge, Zeichen) fängt nur grobe Fehler.
+[ADR 0019](0019-encrypt-api-keys-with-an-env-secret.md) nennt als Konsequenz, dass ein Key beim Speichern nicht beim Anbieter geprüft wird. Ob er gilt, zeigt sich erst bei der Nutzung. Im manuellen Test von #95 hat sich das als unpraktisch erwiesen: Ein Tippfehler im Key fällt erst bei der ersten Frage auf, mit einer Meldung weit weg vom Profil. Die Prüfung der Form (`sk-ant-`, Länge, Zeichen) fängt nur grobe Fehler.
 
 ## Alternativen
 

@@ -9,7 +9,8 @@ const KEY_CHARACTERS = /^[A-Za-z0-9_-]+$/;
 
 export type KeyCheck = { ok: true; key: string } | { ok: false; reason: "invalid" };
 
-// Only the shape is checked here. Whether the provider accepts the key shows when it is used.
+// Only the shape is checked here. Whether the provider accepts the key is checked when it is saved
+// (ADR 0018) and shows again when it is used.
 export function checkApiKey(provider: KeyProvider, input: string): KeyCheck {
   const key = input.trim();
   const plausible =
