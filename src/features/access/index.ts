@@ -10,3 +10,9 @@ export { ACCESSES, DEFAULT_ACCESS_ORDER, parsePreferences } from "./domain/prefe
 export type { Access, AccessPreferences } from "./domain/preferences";
 export { createSupabaseAccessPreferences } from "./infrastructure/supabase-access-preferences";
 export type { AccessPreferencesStore } from "./infrastructure/supabase-access-preferences";
+export { describeAccesses } from "./application/describe-accesses";
+export type { AccessEntry, DescribedAccesses, DescribeDeps } from "./application/describe-accesses";
+export { setAccessActive } from "./application/set-access-active";
+export type { SetActiveDeps } from "./application/set-access-active";
+export { AccessList } from "./ui/access-list";
+export type { ToggleResult } from "./ui/access-list";

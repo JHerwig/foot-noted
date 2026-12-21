@@ -4,6 +4,7 @@ import {
   createSupabaseAccessSettings,
   type AccessDeps,
   type PlanDeps,
+  type SetActiveDeps,
 } from "@/features/access";
 import {
   createSupabaseOperatorAccess,
@@ -14,7 +15,7 @@ import { getKeyDeps } from "./keys";
 import { getAdminClient } from "./supabase-admin";
 
 // The saved choices of the users, and the order of the admin for those who made none.
-export function getPlanDeps(): PlanDeps {
+export function getPlanDeps(): SetActiveDeps & PlanDeps {
   const admin = getAdminClient();
   const preferences = createSupabaseAccessPreferences(admin);
   const owner = createSupabaseOperatorKeyOwner(admin);
