@@ -38,6 +38,7 @@ Registrierung, Login und Trennung der Nutzerdaten.
 - CSRF-Schutz für alle zustandsändernden Requests
 - Rate Limiting auf Login und Registrierung, gegen Brute Force und Massenregistrierung
 - Geschützte Routen und serverseitige Ownership-Prüfung, getestet gegen Zugriff auf fremde Ressourcen. Keine Ausnahme für Admins, bis auf das geteilte Demo-Notebook (siehe F2).
+- Die Seite „Über foot-noted“ (nur nach Login) zeigt Version (gekürzter Commit-Hash und Build-Datum) und die direkten Dependencies mit Version und Lizenz. Die Daten entstehen zur Build-Zeit in `.generated/about.json` (`scripts/generate-about-data.mjs`). Erreichbar im Header (Desktop) und im „Mehr“-Sheet (Mobil).
 - Platzhalter für „E-Mail verifizieren“ und „Passwort zurücksetzen“: sichtbar, aber deaktiviert, mit Tooltip, dass die Funktion noch nicht verfügbar ist. Der Tooltip ist auch per Tastatur und per Tap auf dem Handy erreichbar. Kein Backend dahinter.
 - Der Admin-Account wird beim Seeding angelegt, mit den Credentials aus `.env`. Eine nachträgliche Änderung der Credentials in `.env` wird erst mit einem DB-Reset wirksam. Dieser Hinweis steht auch in README und `.env.example`.
 - User-Profil mit „Passwort ändern“, abgesichert durch Eingabe des aktuellen Passworts

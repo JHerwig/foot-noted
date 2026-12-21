@@ -12,10 +12,10 @@ Klickbares Mockup: https://claude.ai/artifact/A9rREWJ88GRsRNaheFV4Zt (privat). D
 
 ## Navigation
 
-- **Desktop:** Header mit App-Name, Notebooks, User (nur Admin) und Profil, rechts Abmelden, jeweils Icon mit ausgeschriebenem Label
+- **Desktop:** Header mit App-Name, Notebooks, User (nur Admin), Profil und Über foot-noted, rechts Abmelden, jeweils Icon mit ausgeschriebenem Label
 - **Mobil:** Header nur mit App-Name. Navigation am unteren Rand, mit dem Daumen erreichbar:
   - links `⋮` mit fester Breite, daneben Profil und Notebooks als Icon-Buttons, die sich den restlichen Platz teilen
-  - `⋮` öffnet ein Bottom Sheet: Dark/Light-Switch, `User` (nur Admin), `Abmelden`
+  - `⋮` öffnet ein Bottom Sheet: Dark/Light-Switch, `User` (nur Admin), `Über foot-noted`, `Abmelden`
   - Das Sheet endet am oberen Rand der Navigation und deckt sie nicht ab. Die Navigation bleibt bedienbar: `⋮` schaltet das Sheet um, ein anderer Eintrag navigiert und schließt es. So trifft ein zweiter Tipp an der Stelle von `⋮` nie `Abmelden`.
 
 ## Card-Größen
@@ -98,6 +98,10 @@ Dropdown „Zugang“ unter dem Eingabefeld der Frage: `Auto` und die aktiven Zu
 - Aktionen Mobil: `⋮` öffnet die Aktionen als Bottom Sheet
 - User sind aufklappbar. Pro Notebook eine Zeile: Quellen, Speicher, letzte Frage, Löschen (Mülleimer, rot). Sortierbar nach Quellen, Speicher und letzter Frage, Default ist die neueste Frage zuerst, Notebooks ohne Frage zuletzt.
 - Darunter die Karte „Gemeinsames Token-Kontingent“: Verbrauchsbalken, Zeit bis zum Reset, Limit, Zeitfenster, `Speichern`
+
+### Über foot-noted
+
+Seite nur für eingeloggte Nutzer. Eine Karte „Version“ mit gekürztem Commit-Hash und Build-Datum, darunter die Karte „Verwendete Bibliotheken“ als Liste der direkten Dependencies mit Version und Lizenz. Ohne Daten erscheint ein Hinweis, bei einem Ladefehler die Fehlermeldung mit `Erneut versuchen`.
 
 ### Profil
 
