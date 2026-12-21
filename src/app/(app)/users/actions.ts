@@ -4,18 +4,22 @@ import { revalidatePath } from "next/cache";
 import { createSupabaseTokenPool, parsePoolSettings } from "@/features/chat";
 import {
   deleteUser,
+  deleteUserNotebook,
+  listUserNotebooks,
   setOperatorKeyApproval,
   setProtection,
   type ChangeResult,
+  type DeleteNotebookResult,
+  type ListNotebooksResult,
   type PoolFormState,
 } from "@/features/admin";
-import { listUserFiles, removeFiles } from "@/features/sources";
+import { listNotebookFiles, listUserFiles, removeFiles } from "@/features/sources";
 import { ROUTES } from "@/shared/config/routes";
 import type { ConfirmDeleteState } from "@/shared/ui/confirm-delete-dialog";
 import { protectAdminArea } from "../../_lib/session";
 import { getNotebookFileServices } from "../../_lib/sources";
 import { getAdminClient } from "../../_lib/supabase-admin";
-import { getUserDirectory } from "../../_lib/users";
+import { getNotebookDirectory, getUserDirectory } from "../../_lib/users";
 
 const DELETE_MESSAGES: Record<Exclude<ChangeResult["status"], "done">, string> = {
   forbidden: "Dafür fehlt die Berechtigung.",
@@ -52,6 +56,45 @@ export async function deleteUserAction(userId: string): Promise<ConfirmDeleteSta
     return { done: true };
   }
   return { formError: DELETE_MESSAGES[result.status] };
+}
+
+const NOTEBOOK_DELETE_MESSAGES: Record<Exclude<DeleteNotebookResult["status"], "done">, string> = {
+  forbidden: "Dafür fehlt die Berechtigung.",
+  "not-found": "Dieses Notebook gibt es nicht mehr.",
+  "not-allowed": "Notebooks von Admins und das geteilte Demo können nicht gelöscht werden.",
+  unavailable: "Das Notebook konnte gerade nicht gelöscht werden. Bitte versuche es noch einmal.",
+};
+
+export async function loadUserNotebooksAction(userId: string): Promise<ListNotebooksResult> {
+  const admin = await protectAdminArea();
+  return listUserNotebooks(admin, userId, {
+    users: getUserDirectory(),
+    directory: getNotebookDirectory(),
+  });
+}
+
+export async function deleteUserNotebookAction(notebookId: string): Promise<ConfirmDeleteState> {
+  const admin = await protectAdminArea();
+  const { lister, remover } = getNotebookFileServices();
+  const result = await deleteUserNotebook(admin, notebookId, {
+    users: getUserDirectory(),
+    directory: getNotebookDirectory(),
+    cleanup: {
+      async filesOf(id, ownerId) {
+        const files = await listNotebookFiles(id, { ownerId, files: lister });
+        if (files.status === "unavailable") throw new Error("Listing the files failed");
+        return files.paths;
+      },
+      async removeFiles(paths) {
+        await removeFiles(paths, remover);
+      },
+    },
+  });
+  if (result.status === "done") {
+    revalidatePath(ROUTES.users);
+    return { done: true };
+  }
+  return { formError: NOTEBOOK_DELETE_MESSAGES[result.status] };
 }
 
 const POOL_SAVE_FAILED =

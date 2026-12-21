@@ -1,7 +1,8 @@
 import "@/app/globals.css";
 import { describe, expect, it, vi } from "vitest";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
+import type { ListNotebooksResult } from "../application/manage-notebooks";
 import type { UserOverview } from "../application/manage-users";
 import { UsersList } from "./users-list";
 
@@ -98,5 +99,117 @@ describe("UsersList tooltips", () => {
     focusButton("anna schützen");
 
     await expect.element(page.getByRole("tooltip")).toBeInTheDocument();
+  });
+});
+
+const notebook = {
+  id: "44444444-4444-4444-8444-444444444444",
+  number: 1,
+  sourceCount: 2,
+  storageBytes: 2048,
+  lastQuestionAt: new Date("2026-03-01T10:00:00Z"),
+};
+
+async function showWithNotebooks(
+  load: () => Promise<ListNotebooksResult>,
+  remove = vi.fn().mockResolvedValue({ done: true }),
+  overrides: Partial<UserOverview> = {},
+) {
+  await render(
+    <UsersList
+      users={[{ ...user, ...overrides }]}
+      setApproval={vi.fn()}
+      setProtection={vi.fn()}
+      remove={vi.fn()}
+      notebooks={{ load, remove }}
+    />,
+  );
+}
+
+describe("UsersList notebooks", () => {
+  it("shows a line per notebook with numbers and a date after opening it", async () => {
+    await showWithNotebooks(async () => ({ status: "ok", notebooks: [notebook] }));
+
+    await page.getByRole("button", { name: "Notebooks von anna anzeigen" }).click();
+
+    await expect.element(page.getByText("Notebook 1", { exact: true })).toBeVisible();
+    await expect
+      .element(page.getByText("2 Quellen · 2,0 KB · letzte Frage 1.3.2026"))
+      .toBeVisible();
+    await expect
+      .element(page.getByRole("button", { name: "Notebooks von anna ausblenden" }))
+      .toHaveAttribute("aria-expanded", "true");
+  });
+
+  it("shows a dash without a question", async () => {
+    await showWithNotebooks(async () => ({
+      status: "ok",
+      notebooks: [{ ...notebook, lastQuestionAt: null }],
+    }));
+
+    await page.getByRole("button", { name: "Notebooks von anna anzeigen" }).click();
+
+    await expect.element(page.getByText("2 Quellen · 2,0 KB · letzte Frage –")).toBeVisible();
+  });
+
+  it("says so when the user has no notebooks", async () => {
+    await showWithNotebooks(async () => ({ status: "ok", notebooks: [] }));
+
+    await page.getByRole("button", { name: "Notebooks von anna anzeigen" }).click();
+
+    await expect.element(page.getByText("Dieser User hat keine Notebooks.")).toBeVisible();
+  });
+
+  it("shows a loading state while the notebooks are read", async () => {
+    await showWithNotebooks(() => new Promise<ListNotebooksResult>(() => {}));
+
+    await page.getByRole("button", { name: "Notebooks von anna anzeigen" }).click();
+
+    await expect.element(page.getByRole("status")).toHaveTextContent("Notebooks werden geladen …");
+  });
+
+  it("shows an error with a retry that loads again", async () => {
+    const load = vi
+      .fn<() => Promise<ListNotebooksResult>>()
+      .mockResolvedValueOnce({ status: "unavailable" })
+      .mockResolvedValueOnce({ status: "ok", notebooks: [notebook] });
+    await showWithNotebooks(load);
+
+    await page.getByRole("button", { name: "Notebooks von anna anzeigen" }).click();
+    await expect
+      .element(page.getByText("Die Notebooks konnten nicht geladen werden."))
+      .toBeVisible();
+    await page.getByRole("button", { name: "Erneut versuchen" }).click();
+
+    await expect.element(page.getByText("Notebook 1")).toBeVisible();
+  });
+
+  it("offers no notebooks for an admin", async () => {
+    await showWithNotebooks(async () => ({ status: "ok", notebooks: [] }), undefined, {
+      role: "admin",
+    });
+
+    expect(page.getByRole("button", { name: /Notebooks von/ }).elements()).toHaveLength(0);
+  });
+
+  it("deletes a notebook only after the confirmation, which works by keyboard", async () => {
+    const remove = vi.fn().mockResolvedValue({ done: true });
+    const load = vi
+      .fn<() => Promise<ListNotebooksResult>>()
+      .mockResolvedValueOnce({ status: "ok", notebooks: [notebook] })
+      .mockResolvedValueOnce({ status: "ok", notebooks: [] });
+    await showWithNotebooks(load, remove);
+    await page.getByRole("button", { name: "Notebooks von anna anzeigen" }).click();
+
+    await page.getByRole("button", { name: "Notebook 1 von anna löschen" }).click();
+    expect(remove).not.toHaveBeenCalled();
+    await page.getByRole("button", { name: "Abbrechen" }).click();
+    expect(remove).not.toHaveBeenCalled();
+    await page.getByRole("button", { name: "Notebook 1 von anna löschen" }).click();
+    (page.getByRole("button", { name: "Notebook löschen" }).element() as HTMLElement).focus();
+    await userEvent.keyboard("{Enter}");
+
+    await expect.element(page.getByText("Dieser User hat keine Notebooks.")).toBeVisible();
+    expect(remove).toHaveBeenCalledWith(notebook.id);
   });
 });

@@ -74,3 +74,43 @@ test("deleting a user also removes the files in the bucket", async ({ page }) =>
     .poll(async () => (await adminClient().storage.from("sources").list(user.id)).data)
     .toHaveLength(0);
 });
+
+test("an admin opens the notebooks of a user and deletes one with its files", async ({ page }) => {
+  const user = await createTestUser();
+  const kept = await createNotebook(user, "Geheimer Name");
+  const gone = await createNotebook(user, "Wird gelöscht");
+  await insertPdfSource(user, kept, "Vertrauliches.pdf", ["Eine Seite."]);
+  await insertPdfSource(user, gone, "Weg.pdf", ["Eine Seite."]);
+  await signIn(page);
+  await page.goto("/users");
+  const row = page.getByRole("listitem").filter({ hasText: user.username }).first();
+
+  await row.getByRole("button", { name: `Notebooks von ${user.username} anzeigen` }).click();
+
+  const notebooks = row.getByRole("list", { name: `Notebooks von ${user.username}` });
+  await expect(notebooks.getByRole("listitem")).toHaveCount(2);
+  await expect(notebooks).toContainText("1 Quelle");
+  await expect(row).not.toContainText("Geheimer Name");
+  await expect(row).not.toContainText("Vertrauliches.pdf");
+
+  await notebooks.getByRole("button", { name: `Notebook 2 von ${user.username} löschen` }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Notebook löschen" }).click();
+
+  await expect(notebooks.getByRole("listitem")).toHaveCount(1);
+  await expect(row).toContainText("1 Notebook");
+  const { data: left } = await adminClient().from("notebooks").select("id").eq("owner_id", user.id);
+  expect(left?.map((notebook) => notebook.id)).toEqual([kept]);
+  const files = adminClient().storage.from("sources");
+  await expect.poll(async () => (await files.list(`${user.id}/${gone}`)).data).toHaveLength(0);
+  expect((await files.list(`${user.id}/${kept}`)).data).toHaveLength(1);
+});
+
+test("an admin has no notebook rows to open", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/users");
+
+  const admin = page.getByRole("listitem").filter({ hasText: "Admin" }).first();
+
+  await expect(admin).toBeVisible();
+  await expect(admin.getByRole("button", { name: /Notebooks von/ })).toHaveCount(0);
+});

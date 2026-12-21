@@ -8,6 +8,8 @@ import { getAdminClient } from "../../_lib/supabase-admin";
 import { getUserDirectory } from "../../_lib/users";
 import {
   deleteUserAction,
+  deleteUserNotebookAction,
+  loadUserNotebooksAction,
   savePoolAction,
   setApprovalAction,
   setProtectionAction,
@@ -33,6 +35,7 @@ export default async function UsersPage() {
             setApproval={setApprovalAction}
             setProtection={setProtectionAction}
             remove={deleteUserAction}
+            notebooks={{ load: loadUserNotebooksAction, remove: deleteUserNotebookAction }}
           />
         ) : (
           <LoadError>Die User konnten nicht geladen werden.</LoadError>
