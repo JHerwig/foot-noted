@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import {
   CreateNotebookDialog,
+  demoSwitchFor,
   listNotebooks,
   NotebookCard,
   NotebookEmptyState,
@@ -42,6 +43,9 @@ export default async function NotebooksPage() {
             <NotebookCard
               key={notebook.id}
               notebook={notebook}
+              demoSwitch={demoSwitchFor(notebook, result.notebooks, {
+                isAdmin: user.role === "admin",
+              })}
               storageBytes={
                 storage.status === "ok" ? (storage.bytesByNotebookId[notebook.id] ?? 0) : undefined
               }

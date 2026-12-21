@@ -8,12 +8,15 @@ import { Card, CardContent, CardTitle } from "@/shared/ui/card";
 import type { Notebook } from "../application/notebooks";
 import type { NotebookFormState } from "./notebook-form-state";
 import { DeleteNotebookDialog } from "./delete-notebook-dialog";
+import type { DemoSwitch } from "./notebook-name-dialog";
 import { RenameNotebookDialog } from "./rename-notebook-dialog";
 
 type NotebookCardProps = {
   notebook: Notebook;
   // Bytes the sources of the notebook occupy. Missing when they could not be read.
   storageBytes?: number;
+  // Only given to admins, see demoSwitchFor.
+  demoSwitch?: DemoSwitch;
   renameAction: (previous: NotebookFormState, formData: FormData) => Promise<NotebookFormState>;
   deleteAction: (previous: NotebookFormState) => Promise<NotebookFormState>;
 };
@@ -21,6 +24,7 @@ type NotebookCardProps = {
 export function NotebookCard({
   notebook,
   storageBytes,
+  demoSwitch,
   renameAction,
   deleteAction,
 }: Readonly<NotebookCardProps>) {
@@ -42,7 +46,11 @@ export function NotebookCard({
           </p>
         </div>
         <div className="flex gap-2">
-          <RenameNotebookDialog name={notebook.name} action={renameAction} />
+          <RenameNotebookDialog
+            name={notebook.name}
+            demoSwitch={demoSwitch}
+            action={renameAction}
+          />
           <DeleteNotebookDialog name={notebook.name} action={deleteAction} />
           <Button
             variant="outline"
