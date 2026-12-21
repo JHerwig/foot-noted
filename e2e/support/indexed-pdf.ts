@@ -1,3 +1,4 @@
+import { expect } from "@playwright/test";
 import { makePdf } from "../../src/test-support/pdf";
 import { adminClient, type TestUser } from "../../src/test-support/supabase";
 import { insertSource } from "./sources";
@@ -33,4 +34,19 @@ export async function insertIndexedPdfSource(
   });
   if (error) throw error;
   return sourceId;
+}
+
+// "Bereit" shows as soon as the text is extracted, the search index follows a moment later. A
+// question asked in between finds nothing, so a test that uploads for real waits for the index.
+export async function waitUntilIndexed(user: Pick<TestUser, "id">) {
+  await expect
+    .poll(async () => {
+      const { count, error } = await adminClient()
+        .from("source_chunks")
+        .select("id, sources!inner(notebooks!inner(owner_id))", { count: "exact", head: true })
+        .eq("sources.notebooks.owner_id", user.id);
+      if (error) throw error;
+      return count;
+    })
+    .toBeGreaterThan(0);
 }
