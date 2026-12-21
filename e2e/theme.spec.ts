@@ -52,3 +52,21 @@ test("the theme can also be switched from the sheet on mobile", async ({ page, i
 
   await expect(page.locator("html")).toHaveClass(/dark/);
 });
+
+test("the header switch changes the theme on desktop and the profile shows the same state", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, "The header switch only exists on desktop");
+  await page.emulateMedia({ colorScheme: "light" });
+  await signIn(page);
+
+  const headerSwitch = page.getByRole("switch", {
+    name: "Zwischen hellem und dunklem Design wechseln",
+  });
+  await headerSwitch.click();
+
+  await expect(page.locator("html")).toHaveClass(/dark/);
+  await page.goto("/profile");
+  await expect(themeSwitch(page)).toBeChecked();
+});

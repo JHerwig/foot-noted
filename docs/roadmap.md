@@ -129,7 +129,7 @@ Details stehen in [features.md](features.md). Persistenz, Fehlerfälle und Mobil
   - [ ] Chat: Frage-Textfeld nach dem Absenden leeren (#241)
   - [ ] Chat: „Gesucht nach“ nur anzeigen, wenn sie sich von der Frage unterscheidet (#281)
   - [ ] Notebook: Quellen-Spalte auf Desktop ein- und ausklappen (#194)
-  - [ ] Desktop-Header: Dark/Light-Switch mit Sonne und Mond (#254)
+  - [x] Desktop-Header: Dark/Light-Switch mit Sonne und Mond (#254)
   - [ ] API-Key als Placeholder im Eingabefeld anzeigen (#278)
   - [ ] Demo-Notebook: Schalter „Als Demo verwenden“ schaltet aus und tauscht (#276)
   - [ ] Kleine UI-Änderungen (Sammel-Issue, #203)

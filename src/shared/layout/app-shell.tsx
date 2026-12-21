@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { EllipsisVertical } from "lucide-react";
 import { ROUTES } from "@/shared/config/routes";
+import { HeaderThemeSwitch } from "@/shared/theme/header-theme-switch";
 import { ThemeSwitch } from "@/shared/theme/theme-switch";
 import { NavLink } from "@/shared/ui/nav-link";
 import { navItemClass } from "@/shared/ui/nav-styles";
@@ -36,7 +37,10 @@ export function AppShell({ isAdmin, renderLogout, children }: Readonly<AppShellP
               <NavLink key={item.href} {...item} variant="horizontal" />
             ))}
           </div>
-          <div className="ml-auto">{renderLogout(navItemClass("horizontal"))}</div>
+          <div className="ml-auto flex items-center gap-2">
+            <HeaderThemeSwitch />
+            {renderLogout(navItemClass("horizontal"))}
+          </div>
         </nav>
       </header>
 
