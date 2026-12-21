@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
-import { adminClient } from "../src/test-support/supabase";
+import { adminClient } from "@/test-support/supabase";
 
 const PASSWORD = "e2e-correct-horse";
 const usernamePrefix = "e2e-reg-";

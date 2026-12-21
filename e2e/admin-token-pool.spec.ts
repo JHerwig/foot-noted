@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { adminClient } from "../src/test-support/supabase";
+import { adminClient } from "@/test-support/supabase";
 import { signIn } from "./support/sign-in";
 
 let original: { token_limit: number; window_seconds: number } | null = null;

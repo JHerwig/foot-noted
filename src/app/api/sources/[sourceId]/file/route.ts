@@ -1,8 +1,8 @@
 import { getCurrentUser } from "@/features/auth";
 import { readSourceFile } from "@/features/sources";
-import { ownerOfSource } from "../../../../_lib/notebooks";
-import { getSourceFileContext } from "../../../../_lib/sources";
-import { getUserGateway } from "../../../../_lib/session";
+import { ownerOfSource } from "@lib/notebooks";
+import { getSourceFileContext } from "@lib/sources";
+import { getUserGateway } from "@lib/session";
 
 export const dynamic = "force-dynamic";
 

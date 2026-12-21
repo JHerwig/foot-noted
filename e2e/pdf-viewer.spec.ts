@@ -1,5 +1,5 @@
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
-import { createTestUser, deleteCreatedUsers } from "../src/test-support/supabase";
+import { createTestUser, deleteCreatedUsers } from "@/test-support/supabase";
 import { createNotebook, signIn } from "./support/sources";
 import { insertPdfSource } from "./support/pdf-files";
 

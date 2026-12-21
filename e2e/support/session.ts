@@ -1,5 +1,5 @@
 import { expect, type Page } from "@playwright/test";
-import { type Credentials, sessionCookies } from "../../src/test-support/session";
+import { type Credentials, sessionCookies } from "@/test-support/session";
 
 const APP_HOST = "localhost";
 

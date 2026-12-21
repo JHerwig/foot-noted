@@ -4,7 +4,7 @@ import {
   createTestUser,
   deleteCreatedUsers,
   type TestUser,
-} from "../src/test-support/supabase";
+} from "@/test-support/supabase";
 import { enterEditMode } from "./support/sources";
 import { signInWithoutForm } from "./support/session";
 

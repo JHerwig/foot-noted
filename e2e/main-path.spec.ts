@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
-import { makePdf } from "../src/test-support/pdf";
-import { createTestUser, deleteCreatedUsers } from "../src/test-support/supabase";
+import { makePdf } from "@/test-support/pdf";
+import { createTestUser, deleteCreatedUsers } from "@/test-support/supabase";
 import { waitUntilIndexed } from "./support/indexed-pdf";
 import { openSources, signIn, visible } from "./support/sources";
 

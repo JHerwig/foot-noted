@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
-import { makePdf } from "../src/test-support/pdf";
-import { adminClient, createTestUser, deleteCreatedUsers } from "../src/test-support/supabase";
+import { makePdf } from "@/test-support/pdf";
+import { adminClient, createTestUser, deleteCreatedUsers } from "@/test-support/supabase";
 import { createNotebook, insertSource, openSources, signIn, visible } from "./support/sources";
 
 test.afterAll(deleteCreatedUsers);

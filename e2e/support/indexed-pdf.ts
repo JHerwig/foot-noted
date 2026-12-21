@@ -1,6 +1,6 @@
 import { expect } from "@playwright/test";
-import { makePdf } from "../../src/test-support/pdf";
-import { adminClient, type TestUser } from "../../src/test-support/supabase";
+import { makePdf } from "@/test-support/pdf";
+import { adminClient, type TestUser } from "@/test-support/supabase";
 import { insertSource } from "./sources";
 
 const BUCKET = "sources";

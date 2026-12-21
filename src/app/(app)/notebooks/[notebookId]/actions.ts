@@ -40,12 +40,12 @@ import {
   getProcessingContext,
   getRetryContext,
   getUploadContext,
-} from "../../../_lib/sources";
-import { getPlanDeps } from "../../../_lib/access";
-import { getLlmProviderFor } from "../../../_lib/llm";
-import { ownerOfNotebook, ownerOfSource } from "../../../_lib/notebooks";
-import { getAdminClient } from "../../../_lib/supabase-admin";
-import { protectPrivateArea, sessionConfig } from "../../../_lib/session";
+} from "@lib/sources";
+import { getPlanDeps } from "@lib/access";
+import { getLlmProviderFor } from "@lib/llm";
+import { ownerOfNotebook, ownerOfSource } from "@lib/notebooks";
+import { getAdminClient } from "@lib/supabase-admin";
+import { protectPrivateArea, sessionConfig } from "@lib/session";
 
 const CHOOSE_FAILED =
   "Die Auswahl konnte gerade nicht gespeichert werden. Bitte versuche es noch einmal.";

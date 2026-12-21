@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { createTestUser, deleteCreatedUsers, type TestUser } from "../src/test-support/supabase";
+import { createTestUser, deleteCreatedUsers, type TestUser } from "@/test-support/supabase";
 import { signInWithoutForm } from "./support/session";
 
 test.afterAll(deleteCreatedUsers);

@@ -9,9 +9,9 @@ import {
 } from "@/features/auth";
 import { ROUTES } from "@/shared/config/routes";
 import { getMaxAccounts } from "@/shared/config/server-env";
-import { getAccountGateway } from "../_lib/accounts";
-import { getClientIp, getRateLimitDeps } from "../_lib/rate-limit";
-import { getSessionGateway } from "../_lib/session";
+import { getAccountGateway } from "@lib/accounts";
+import { getClientIp, getRateLimitDeps } from "@lib/rate-limit";
+import { getSessionGateway } from "@lib/session";
 
 const LIMIT_MESSAGE = "Aktuell sind keine weiteren Registrierungen möglich.";
 const UNAVAILABLE_MESSAGE =

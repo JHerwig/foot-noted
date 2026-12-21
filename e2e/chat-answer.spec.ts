@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { createTestUser, deleteCreatedUsers } from "../src/test-support/supabase";
+import { createTestUser, deleteCreatedUsers } from "@/test-support/supabase";
 import { insertIndexedSource } from "./support/chat";
 import { createNotebook, signIn } from "./support/sources";
 

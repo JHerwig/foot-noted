@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { adminClient, createTestUser, deleteCreatedUsers } from "../src/test-support/supabase";
+import { adminClient, createTestUser, deleteCreatedUsers } from "@/test-support/supabase";
 import { insertPdfSource } from "./support/pdf-files";
 import { signInWithoutForm } from "./support/session";
 

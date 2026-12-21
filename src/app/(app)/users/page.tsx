@@ -3,9 +3,9 @@ import { createSupabaseTokenPool, poolResetsAt } from "@/features/chat";
 import { listUsers, TokenPoolCard, UsersList } from "@/features/admin";
 import { Page } from "@/shared/layout/page";
 import { LoadError } from "@/shared/ui/load-error";
-import { protectAdminArea } from "../../_lib/session";
-import { getAdminClient } from "../../_lib/supabase-admin";
-import { getUserDirectory } from "../../_lib/users";
+import { protectAdminArea } from "@lib/session";
+import { getAdminClient } from "@lib/supabase-admin";
+import { getUserDirectory } from "@lib/users";
 import {
   deleteUserAction,
   deleteUserNotebookAction,

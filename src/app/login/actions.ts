@@ -8,8 +8,8 @@ import {
   type AuthFormState,
 } from "@/features/auth";
 import { ROUTES } from "@/shared/config/routes";
-import { getClientIp, getRateLimitDeps } from "../_lib/rate-limit";
-import { getPasswordAuthenticator } from "../_lib/session";
+import { getClientIp, getRateLimitDeps } from "@lib/rate-limit";
+import { getPasswordAuthenticator } from "@lib/session";
 
 const INVALID_CREDENTIALS_MESSAGE = "Benutzername oder Passwort stimmt nicht.";
 const UNAVAILABLE_MESSAGE =

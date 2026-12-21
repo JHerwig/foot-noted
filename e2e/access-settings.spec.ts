@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { DEFAULT_ACCESS_SETTINGS } from "../src/features/access";
-import { adminClient, createTestUser, deleteCreatedUsers } from "../src/test-support/supabase";
+import { adminClient, createTestUser, deleteCreatedUsers } from "@/test-support/supabase";
 import { signIn as signInAdmin } from "./support/sign-in";
 import { signIn } from "./support/sources";
 

@@ -19,9 +19,9 @@ import { ThemeSwitch } from "@/shared/theme/theme-switch";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 import { DisabledButton } from "@/shared/ui/disabled-button";
 import { LoadError } from "@/shared/ui/load-error";
-import { getProfileGateway, protectPrivateArea } from "../../_lib/session";
-import { getAccessDeps, getPlanDeps } from "../../_lib/access";
-import { getKeyDeps } from "../../_lib/keys";
+import { getProfileGateway, protectPrivateArea } from "@lib/session";
+import { getAccessDeps, getPlanDeps } from "@lib/access";
+import { getKeyDeps } from "@lib/keys";
 import {
   changeAccessScopeAction,
   changePasswordAction,
