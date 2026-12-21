@@ -14,13 +14,17 @@ export function createSupabaseAccessPreferences(client: SupabaseClient): AccessP
     async read(userId) {
       const { data, error } = await client
         .from("access_preferences")
-        .select("access_order, inactive")
+        .select("access_order, inactive, preferred")
         .eq("user_id", userId)
         .maybeSingle();
       if (error) throw new Error(`Reading the access choice failed: ${error.message}`);
       if (!data) return null;
 
-      const preferences = parsePreferences({ order: data.access_order, inactive: data.inactive });
+      const preferences = parsePreferences({
+        order: data.access_order,
+        inactive: data.inactive,
+        preferred: data.preferred,
+      });
       if (!preferences) throw new Error("The stored access choice is not valid");
       return preferences;
     },
@@ -30,6 +34,7 @@ export function createSupabaseAccessPreferences(client: SupabaseClient): AccessP
         user_id: userId,
         access_order: preferences.order,
         inactive: preferences.inactive,
+        preferred: preferences.preferred ?? null,
       });
       if (error) throw new Error(`Saving the access choice failed: ${error.message}`);
     },

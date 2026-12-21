@@ -12,6 +12,8 @@ export { createSupabaseAccessPreferences } from "./infrastructure/supabase-acces
 export type { AccessPreferencesStore } from "./infrastructure/supabase-access-preferences";
 export { describeAccesses } from "./application/describe-accesses";
 export type { AccessEntry, DescribedAccesses, DescribeDeps } from "./application/describe-accesses";
+export { AUTO, chooseAccess } from "./application/choose-access";
+export { planAccessAfterFailure } from "./application/plan-accesses";
 export { setAccessOrder } from "./application/set-access-order";
 export { setAccessActive } from "./application/set-access-active";
 export type { SetActiveDeps } from "./application/set-access-active";
@@ -19,3 +21,4 @@ export { AccessList } from "./ui/access-list";
 export type { ToggleResult } from "./ui/access-list";
 export { changeAccessScope } from "./application/change-access-scope";
 export { AccessScopeSettings } from "./ui/access-scope-settings";
+export { ACCESS_NAMES } from "./ui/access-names";

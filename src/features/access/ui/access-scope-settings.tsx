@@ -9,18 +9,13 @@ import {
   type AccessSettings,
   type SharedAccess,
 } from "../domain/access";
+import { ACCESS_NAMES } from "./access-names";
 import type { ToggleResult } from "./access-list";
 
 type AccessScopeSettingsProps = {
   settings: AccessSettings;
   change: (access: SharedAccess, scope: AccessScope) => Promise<ToggleResult>;
   usersHref: string;
-};
-
-const NAMES: Record<SharedAccess, string> = {
-  operator: "Betreiber-Key",
-  cloudflare: "Cloudflare",
-  groq: "Groq",
 };
 
 // Only rendered for admins. The server checks the role again when a setting changes.
@@ -66,7 +61,7 @@ export function AccessScopeSettings({
               checked={scopes[access] === "approved"}
               onChange={(event) => toggle(access, event.target.checked)}
             />
-            <label htmlFor={`scope-${access}`}>{NAMES[access]} nur per User-Freigabe</label>
+            <label htmlFor={`scope-${access}`}>{ACCESS_NAMES[access]} nur per User-Freigabe</label>
           </li>
         ))}
       </ul>

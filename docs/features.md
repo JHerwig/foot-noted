@@ -171,16 +171,14 @@ Beim Speichern prüft der Server den Key beim Anbieter ([ADR 0018](adr/0018-chec
 - Kein Lesezugriff auf Inhalte anderer User (Notebooknamen, Dateien, Verläufe), auch nicht per API
 - Admin-Funktionen werden serverseitig autorisiert, getestet gegen Zugriff durch normale User
 
-### Agentenauswahl
+### Zugang wählen
 
-Vorbild ist die Modellauswahl im Chat von VS Code.
+Unter dem Eingabefeld der Frage steht ein Dropdown „Zugang“.
 
-- Am Eingabefeld zeigt ein Button den aktiven Agenten. Ein Klick öffnet die Liste der Agenten, der aktive ist mit einem Häkchen markiert.
-- Funktional sind Claude und der Free Tier. Der Free Tier ist ein einziger Agent, der Fallback von Cloudflare auf Groq ist in der Auswahl nicht sichtbar. OpenAI, OpenRouter und Local LLM werden als Platzhalter angezeigt, ohne Backend.
-- Agenten ohne gültigen Key sind ausgegraut und nicht auswählbar
-- Rechts neben jedem Agenten steht ein Gear-Icon. Bei den funktionalen Agenten öffnet es einen Dialog mit den Konfigurationsoptionen, auch wenn der Agent mangels Key ausgegraut ist.
-- Bei den Platzhaltern sind Agent und Gear-Icon ausgegraut, mit Tooltip „In Entwicklung...“ (auch per Tastatur und Tap erreichbar)
-- Im Dialog kann der User seinen eigenen Key hinterlegen, ersetzen und löschen
+- **Auto** ist die Voreinstellung. Gefragt wird mit den aktiven Zugängen in der Reihenfolge der Liste, bei Limit oder Ausfall kommt der nächste dran.
+- Dazu kommt jeder aktive Zugang der Liste, den der User nutzen darf. Wählt der User einen davon, wird nur dieser benutzt. Fällt er aus oder ist am Limit, erscheint die Meldung mit dem Angebot, zum nächsten aktiven Zugang zu wechseln. Es gibt keinen automatischen Wechsel.
+- Die Wahl wird serverseitig gespeichert (`access_preferences.preferred`) und bleibt nach dem Neuladen. Ist der gewählte Zugang nicht mehr nutzbar oder abgewählt, gilt wieder Auto. Ob ein Zugang genutzt werden darf, entscheidet bei jeder Frage der Server.
+- Hat der eigene Key kein Guthaben oder wird er abgelehnt, bietet die Meldung ebenfalls den Wechsel zum nächsten aktiven Zugang an, nur für diese eine Frage.
 
 ## F10: Feature Previews
 

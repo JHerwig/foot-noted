@@ -6,6 +6,7 @@ import { FormMessage } from "@/shared/ui/form-parts";
 import { Tooltip } from "@/shared/ui/tooltip";
 import type { AccessEntry } from "../application/describe-accesses";
 import type { Access } from "../domain/preferences";
+import { ACCESS_NAMES } from "./access-names";
 
 export type ToggleResult = { error?: string };
 
@@ -14,13 +15,6 @@ type AccessListProps = {
   toggle: (access: Access, active: boolean) => Promise<ToggleResult>;
   // Without it the list cannot be reordered.
   reorder?: (order: Access[]) => Promise<ToggleResult>;
-};
-
-const NAMES: Record<Access, string> = {
-  own: "Eigener Claude-Key",
-  operator: "Betreiber-Key",
-  cloudflare: "Cloudflare",
-  groq: "Groq",
 };
 
 const REASONS: Record<NonNullable<AccessEntry["reason"]>, string> = {
@@ -168,19 +162,19 @@ function AccessRow({ entry, checked, onChange, move }: Readonly<RowProps>) {
         input
       )}
       <label htmlFor={id} className={entry.usable ? "" : "text-muted-foreground"}>
-        {NAMES[entry.access]}
+        {ACCESS_NAMES[entry.access]}
       </label>
       {move ? (
         <span className="ml-auto flex">
           <MoveButton
-            label={`${NAMES[entry.access]} nach oben`}
+            label={`${ACCESS_NAMES[entry.access]} nach oben`}
             disabled={move.first}
             onClick={() => move.by(-1)}
           >
             <ArrowUp aria-hidden className="size-4" />
           </MoveButton>
           <MoveButton
-            label={`${NAMES[entry.access]} nach unten`}
+            label={`${ACCESS_NAMES[entry.access]} nach unten`}
             disabled={move.last}
             onClick={() => move.by(1)}
           >

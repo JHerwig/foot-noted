@@ -45,6 +45,8 @@ type OutcomeProps = {
   onRetry?: () => void;
   // Asks again with the next access. Offered only where the failure is the fault of the own key.
   onSwitchAccess?: () => void;
+  // The user picked an access by hand: any failure offers the next access, not only a refused key.
+  manualAccess?: boolean;
   retrying?: boolean;
   // Sources that are gone: their citations stay, struck through.
   deletedSourceIds: ReadonlySet<string>;
@@ -55,6 +57,7 @@ export function Outcome({
   deletedSourceIds,
   onRetry,
   onSwitchAccess,
+  manualAccess = false,
   retrying = false,
 }: Readonly<OutcomeProps>) {
   if (
@@ -80,7 +83,12 @@ export function Outcome({
       ) : null}
       {result.status === "provider-error" ? (
         <FormMessage
-          action={providerErrorAction(result.reason, { onRetry, onSwitchAccess, retrying })}
+          action={providerErrorAction(result.reason, {
+            onRetry,
+            onSwitchAccess,
+            manualAccess,
+            retrying,
+          })}
         >
           {providerErrorMessage(result.reason)}
         </FormMessage>
@@ -97,7 +105,8 @@ export function Outcome({
 }
 
 // An own key without balance or refused stays so on a plain retry, so there the button asks with
-// the next access instead.
+// the next access instead. After a pick by hand every failure offers it, there is no switch by
+// itself.
 const OWN_KEY_FAILURES: ProviderFailure[] = ["no-credit", "invalid-key"];
 const SWITCH_ACCESS_LABEL = "Mit dem nächsten Zugang erneut versuchen";
 
@@ -106,21 +115,30 @@ function providerErrorAction(
   {
     onRetry,
     onSwitchAccess,
+    manualAccess,
     retrying,
-  }: Pick<OutcomeProps, "onRetry" | "onSwitchAccess" | "retrying">,
+  }: Pick<OutcomeProps, "onRetry" | "onSwitchAccess" | "manualAccess" | "retrying">,
 ) {
-  if (OWN_KEY_FAILURES.includes(reason)) {
-    return onSwitchAccess ? (
+  const ownKeyFailed = OWN_KEY_FAILURES.includes(reason);
+  const disabled = retrying ?? false;
+  const retry =
+    onRetry && !ownKeyFailed ? (
+      <RetryIconButton {...RETRY_IN_MESSAGE} onClick={onRetry} disabled={disabled} />
+    ) : null;
+  const next =
+    onSwitchAccess && (ownKeyFailed || manualAccess) ? (
       <RetryIconButton
         {...RETRY_IN_MESSAGE}
         label={SWITCH_ACCESS_LABEL}
         onClick={onSwitchAccess}
-        disabled={retrying ?? false}
+        disabled={disabled}
       />
-    ) : undefined;
-  }
-  return onRetry ? (
-    <RetryIconButton {...RETRY_IN_MESSAGE} onClick={onRetry} disabled={retrying ?? false} />
+    ) : null;
+  return retry || next ? (
+    <span className="flex gap-2">
+      {retry}
+      {next}
+    </span>
   ) : undefined;
 }
 

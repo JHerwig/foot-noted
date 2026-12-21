@@ -107,11 +107,13 @@ Details stehen in [features.md](features.md). Persistenz, Fehlerfälle und Mobil
   - [x] E2E-Hauptpfad inkl. Reload, Desktop und Mobil (#93)
 - [ ] M7: API-Keys und Token-Limits (F9), inkl. Groq-Fallback. Bis hier nur geschützte Previews. Danach Supabase-Projekt `foot-noted` anlegen und Production aktivieren.
   - [x] Groq als Fallback des Free Tiers (#96)
-  - [ ] API-Keys verschlüsselt speichern (#94)
-  - [ ] Claude-Adapter und Key-Reihenfolge (#95)
+  - [x] API-Keys verschlüsselt speichern (#94)
+  - [x] Claude-Adapter und Key-Reihenfolge (#95)
   - [ ] Admin: Userübersicht und Aktionen (#99)
   - [ ] Gemeinsames Token-Kontingent (#97)
-  - [ ] Agentenauswahl (#98)
+  - [x] Zugänge: Freigabe, Reihenfolge, Liste im Profil, Admin-Einstellung (#280)
+  - [x] Wechsel zum nächsten Zugang bei fehlendem Guthaben (#279)
+  - [x] Zugang wählen (#98)
 - [ ] M8: Feature Previews (F10)
 
 Ein Meilenstein ist fertig, wenn:

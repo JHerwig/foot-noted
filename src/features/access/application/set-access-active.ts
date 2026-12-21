@@ -31,7 +31,11 @@ export async function setAccessActive(
     const order = current?.order ?? (await deps.inheritedOrder.read()) ?? [...DEFAULT_ACCESS_ORDER];
     const others = (current?.inactive ?? []).filter((item) => item !== target);
 
-    const next = parsePreferences({ order, inactive: active ? others : [...others, target] });
+    const next = parsePreferences({
+      order,
+      inactive: active ? others : [...others, target],
+      preferred: current?.preferred,
+    });
     if (!next) return "unavailable";
     await deps.preferences.save(userId, next);
     return "saved";

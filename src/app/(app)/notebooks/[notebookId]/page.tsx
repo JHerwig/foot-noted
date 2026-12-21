@@ -14,12 +14,14 @@ import {
 } from "@/features/sources";
 import { Page } from "@/shared/layout/page";
 import { LoadError } from "@/shared/ui/load-error";
-import { hasAccessBesidesOwnKey } from "../../../_lib/llm";
+import { getAccessChoiceFor } from "../../../_lib/access";
+import { hasAccessAfterFailure } from "../../../_lib/llm";
 import { getNotebookRepository, ownerOfNotebook } from "../../../_lib/notebooks";
 import { protectPrivateArea, sessionConfig } from "../../../_lib/session";
 import { getSourceReader, getSourceSizeReader, getUploadContext } from "../../../_lib/sources";
 import {
   askAction,
+  chooseAccessAction,
   clearHistoryAction,
   completeUploadAction,
   deleteSourceAction,
@@ -56,7 +58,8 @@ export default async function NotebookPage({
 
   // The files of the shared demo count for its owner, whoever works in it.
   const ownerId = await ownerOfNotebook(user, notebookId);
-  const canSwitchAccess = await hasAccessBesidesOwnKey(user);
+  const canSwitchAccess = await hasAccessAfterFailure(user);
+  const accessChoice = await getAccessChoiceFor(user);
   const totalUsage = await getStorageUsage(ownerId, getUploadContext(ownerId));
   const sizes = await getSourceSizes(notebookId, { sizes: await getSourceSizeReader() });
   const usage = notebookStorageUsage(totalUsage, sizes);
@@ -103,6 +106,7 @@ export default async function NotebookPage({
           clear={clearHistoryAction.bind(null, notebookId)}
           retry={retryAction.bind(null, notebookId)}
           canSwitchAccess={canSwitchAccess}
+          accessChoice={accessChoice ? { ...accessChoice, choose: chooseAccessAction } : undefined}
         />
       }
       sourcesEdit={sourcesPanel("edit")}
