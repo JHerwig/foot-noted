@@ -1,4 +1,4 @@
-import { adminClient, type TestUser } from "../../src/test-support/supabase";
+import { adminClient, type TestUser } from "@/test-support/supabase";
 import { insertSource } from "./sources";
 
 // A ready source whose text is already split into one chunk on `pageNumber`.

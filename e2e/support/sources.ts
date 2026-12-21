@@ -1,5 +1,5 @@
 import { type Page } from "@playwright/test";
-import { adminClient, type TestUser } from "../../src/test-support/supabase";
+import { adminClient, type TestUser } from "@/test-support/supabase";
 import { signInWithoutForm } from "./session";
 
 export async function createNotebook(user: TestUser, name = "Mit Quellen"): Promise<string> {

@@ -4,7 +4,7 @@ import {
   deleteCreatedUsers,
   signedInClient,
   type TestUser,
-} from "../src/test-support/supabase";
+} from "@/test-support/supabase";
 import { signIn } from "./support/sign-in";
 import { signInWithoutForm } from "./support/session";
 

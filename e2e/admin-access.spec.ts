@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
-import { adminClient } from "../src/test-support/supabase";
+import { adminClient } from "@/test-support/supabase";
 import { signIn } from "./support/sign-in";
 
 const usernamePrefix = "e2e-adm-";

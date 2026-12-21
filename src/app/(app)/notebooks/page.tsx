@@ -9,9 +9,9 @@ import {
 import { getNotebookStorage } from "@/features/sources";
 import { Page } from "@/shared/layout/page";
 import { LoadError } from "@/shared/ui/load-error";
-import { getNotebookRepository } from "../../_lib/notebooks";
-import { protectPrivateArea } from "../../_lib/session";
-import { getSourceSizeReader } from "../../_lib/sources";
+import { getNotebookRepository } from "@lib/notebooks";
+import { protectPrivateArea } from "@lib/session";
+import { getSourceSizeReader } from "@lib/sources";
 import { createNotebookAction, deleteNotebookAction, renameNotebookAction } from "./actions";
 import { demoCardFor } from "./demo-card-for";
 

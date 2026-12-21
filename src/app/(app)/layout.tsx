@@ -1,7 +1,7 @@
 import { LogoutButton } from "@/features/auth";
 import { AppShell } from "@/shared/layout/app-shell";
 import { LOGOUT_CONTENT } from "@/shared/layout/nav-items";
-import { protectPrivateArea } from "../_lib/session";
+import { protectPrivateArea } from "@lib/session";
 import { logoutAction } from "./actions";
 
 export default async function AppLayout({ children }: Readonly<{ children: React.ReactNode }>) {

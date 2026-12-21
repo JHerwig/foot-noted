@@ -14,6 +14,7 @@ export default defineConfig({
   resolve: {
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),
+      "@lib": fileURLToPath(new URL("./src/app/_lib", import.meta.url)),
       // Next.js resolves this marker itself; outside of Next.js it would throw on import.
       "server-only": fileURLToPath(new URL("./vitest.server-only.mts", import.meta.url)),
     },

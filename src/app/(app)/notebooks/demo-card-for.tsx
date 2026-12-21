@@ -1,6 +1,6 @@
 import type { CurrentUser } from "@/features/auth";
 import { DemoCard, demoCardState, sharedDemoExists, type Notebook } from "@/features/notebooks";
-import { getSharedDemoGateway } from "../../_lib/notebooks";
+import { getSharedDemoGateway } from "@lib/notebooks";
 import { copySharedDemoAction, createSharedDemoAction } from "./actions";
 
 // The card that offers the demo notebook to this user, or nothing. Without an answer about the

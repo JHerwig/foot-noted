@@ -16,10 +16,10 @@ import {
 import { listNotebookFiles, listUserFiles, removeFiles } from "@/features/sources";
 import { ROUTES } from "@/shared/config/routes";
 import type { ConfirmDeleteState } from "@/shared/ui/confirm-delete-dialog";
-import { protectAdminArea } from "../../_lib/session";
-import { getNotebookFileServices } from "../../_lib/sources";
-import { getAdminClient } from "../../_lib/supabase-admin";
-import { getNotebookDirectory, getUserDirectory } from "../../_lib/users";
+import { protectAdminArea } from "@lib/session";
+import { getNotebookFileServices } from "@lib/sources";
+import { getAdminClient } from "@lib/supabase-admin";
+import { getNotebookDirectory, getUserDirectory } from "@lib/users";
 
 const DELETE_MESSAGES: Record<Exclude<ChangeResult["status"], "done">, string> = {
   forbidden: "Dafür fehlt die Berechtigung.",

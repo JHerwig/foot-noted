@@ -1,5 +1,5 @@
 import { expect, type Page } from "@playwright/test";
-import { adminClient } from "../../src/test-support/supabase";
+import { adminClient } from "@/test-support/supabase";
 
 export const NAVIGATION_NOTEBOOK_NAME = "Navigations-Notebook";
 

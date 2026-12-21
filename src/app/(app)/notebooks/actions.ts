@@ -19,9 +19,9 @@ import {
   getNotebookRepository,
   getSharedDemoGateway,
   ownerOfNotebook,
-} from "../../_lib/notebooks";
-import { protectPrivateArea } from "../../_lib/session";
-import { getNotebookFileServices } from "../../_lib/sources";
+} from "@lib/notebooks";
+import { protectPrivateArea } from "@lib/session";
+import { getNotebookFileServices } from "@lib/sources";
 
 const UNAVAILABLE_MESSAGE =
   "Das Notebook konnte nicht angelegt werden. Bitte versuche es in einem Moment erneut.";

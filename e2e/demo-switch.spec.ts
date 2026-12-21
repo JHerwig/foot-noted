@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { adminClient, createTestUser, deleteCreatedUsers } from "../src/test-support/supabase";
+import { adminClient, createTestUser, deleteCreatedUsers } from "@/test-support/supabase";
 import { signInWithoutForm } from "./support/session";
 
 // The shared demo is one notebook for the whole database, so this spec runs alone in its singleton

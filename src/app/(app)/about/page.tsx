@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { AboutView, readAboutData } from "@/features/about";
 import { Page } from "@/shared/layout/page";
-import { protectPrivateArea } from "../../_lib/session";
+import { protectPrivateArea } from "@lib/session";
 
 export const metadata: Metadata = { title: "Über foot-noted" };
 

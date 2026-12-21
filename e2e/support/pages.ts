@@ -1,4 +1,4 @@
-import { adminClient } from "../../src/test-support/supabase";
+import { adminClient } from "@/test-support/supabase";
 
 export async function insertPages(sourceId: string, pages: string[]): Promise<void> {
   const { error } = await adminClient()

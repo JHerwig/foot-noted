@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { LoginForm } from "@/features/auth";
-import { redirectSignedInUser } from "../_lib/session";
+import { redirectSignedInUser } from "@lib/session";
 import { loginAction } from "./actions";
 
 export const metadata: Metadata = { title: "Anmelden" };

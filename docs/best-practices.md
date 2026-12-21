@@ -6,6 +6,7 @@ Verbindliche Regeln für Architektur, Tests, Sicherheit und Zusammenarbeit. Sie 
 
 - Abhängigkeiten zeigen nach innen: UI und Infrastruktur → Use Cases → Domäne. Innere Schichten importieren nichts aus äußeren.
 - Braucht ein Use Case einen externen Dienst, definiert er das Interface. Die Infrastruktur implementiert es.
+- Importe über Ordnergrenzen nutzen Aliase statt tiefer relativer Pfade: `@/*` für `src/*`, `@lib/*` für `src/app/_lib/*`. `@lib` und `@/shared/lib` sind verschiedene Ordner. Importe innerhalb eines Features bleiben relativ.
 - SDK-, ORM- und Framework-Typen verlassen ihren Adapter nicht.
 - Controller bzw. Route Handler validieren, rufen einen Use Case auf und bilden das Ergebnis ab. Keine Fachlogik.
 - Die einfachste Lösung für das aktuelle Problem (KISS, YAGNI).

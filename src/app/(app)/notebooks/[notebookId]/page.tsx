@@ -14,11 +14,11 @@ import {
 } from "@/features/sources";
 import { Page } from "@/shared/layout/page";
 import { LoadError } from "@/shared/ui/load-error";
-import { getAccessChoiceFor } from "../../../_lib/access";
-import { hasAccessAfterFailure } from "../../../_lib/llm";
-import { getNotebookRepository, ownerOfNotebook } from "../../../_lib/notebooks";
-import { protectPrivateArea, sessionConfig } from "../../../_lib/session";
-import { getSourceReader, getSourceSizeReader, getUploadContext } from "../../../_lib/sources";
+import { getAccessChoiceFor } from "@lib/access";
+import { hasAccessAfterFailure } from "@lib/llm";
+import { getNotebookRepository, ownerOfNotebook } from "@lib/notebooks";
+import { protectPrivateArea, sessionConfig } from "@lib/session";
+import { getSourceReader, getSourceSizeReader, getUploadContext } from "@lib/sources";
 import {
   askAction,
   chooseAccessAction,

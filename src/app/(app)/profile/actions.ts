@@ -14,10 +14,10 @@ import {
 import { removeApiKey, saveApiKey, type ApiKeyFormState } from "@/features/keys";
 import { listUserFiles, removeFiles } from "@/features/sources";
 import { ROUTES } from "@/shared/config/routes";
-import { getAccountRemovalGateway } from "../../_lib/accounts";
-import { getAccessSettingsAsUser, getPlanDeps } from "../../_lib/access";
-import { getKeyDeps } from "../../_lib/keys";
-import { getNotebookFileServices } from "../../_lib/sources";
+import { getAccountRemovalGateway } from "@lib/accounts";
+import { getAccessSettingsAsUser, getPlanDeps } from "@lib/access";
+import { getKeyDeps } from "@lib/keys";
+import { getNotebookFileServices } from "@lib/sources";
 import {
   getCredentialGateway,
   getPasswordAuthenticator,
@@ -25,7 +25,7 @@ import {
   getProfileGateway,
   getUserGateway,
   protectPrivateArea,
-} from "../../_lib/session";
+} from "@lib/session";
 
 const PROTECTED_MESSAGE = "Dieses Konto ist geschützt. Diese Änderung ist nicht möglich.";
 const UNAVAILABLE_MESSAGE =
