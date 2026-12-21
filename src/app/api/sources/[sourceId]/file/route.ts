@@ -1,5 +1,6 @@
 import { getCurrentUser } from "@/features/auth";
 import { readSourceFile } from "@/features/sources";
+import { ownerOfSource } from "../../../../_lib/notebooks";
 import { getSourceFileContext } from "../../../../_lib/sources";
 import { getUserGateway } from "../../../../_lib/session";
 
@@ -17,7 +18,10 @@ export async function GET(
   if (!user) return new Response(null, { status: STATUS.unauthorized });
 
   const { sourceId } = await params;
-  const result = await readSourceFile(sourceId, getSourceFileContext(user.id));
+  const result = await readSourceFile(
+    sourceId,
+    getSourceFileContext(await ownerOfSource(user, sourceId)),
+  );
   if (result.status === "not-found") return new Response(null, { status: STATUS.notFound });
   if (result.status === "unavailable") return new Response(null, { status: STATUS.unavailable });
 
