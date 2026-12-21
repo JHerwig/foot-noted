@@ -8,12 +8,14 @@ import {
   createSharedDemo,
   deleteNotebook,
   renameNotebook,
+  renameWithDemo,
   type NotebookFormState,
 } from "@/features/notebooks";
 import { listNotebookFiles, removeFiles } from "@/features/sources";
 import { ROUTES } from "@/shared/config/routes";
 import {
   getDemoCopyContext,
+  getDemoUpdater,
   getNotebookRepository,
   getSharedDemoGateway,
 } from "../../_lib/notebooks";
@@ -97,13 +99,56 @@ const RENAME_UNAVAILABLE_MESSAGE =
   "Das Notebook konnte nicht umbenannt werden. Bitte versuche es in einem Moment erneut.";
 const NOT_FOUND_MESSAGE = "Dieses Notebook gibt es nicht mehr.";
 
+const DEMO_CHANGE_MESSAGES = {
+  forbidden: "Nur Admins bestimmen das Demo-Notebook.",
+  copy: "Eine Kopie kann nicht das Demo-Notebook werden.",
+  "demo-exists":
+    "Es gibt inzwischen ein anderes Demo-Notebook. Lade die Seite neu und versuche es erneut.",
+} as const;
+
+// An admin renames and decides about the demo in one step: name and status change together or not
+// at all.
+async function renameWithDemoSwitch(
+  notebookId: string,
+  formData: FormData,
+): Promise<NotebookFormState> {
+  const result = await renameWithDemo(
+    notebookId,
+    {
+      name: formData.get("name"),
+      shared: formData.get("demo") === "on",
+      replace: formData.get("replace") === "true",
+    },
+    { demo: await getDemoUpdater() },
+  );
+
+  switch (result.status) {
+    case "updated":
+      revalidatePath(ROUTES.notebooks);
+      revalidatePath(ROUTES.notebook(notebookId));
+      return { done: true };
+    case "invalid-input":
+      return { fieldErrors: result.fieldErrors };
+    case "not-found":
+      return { formError: NOT_FOUND_MESSAGE };
+    case "unavailable":
+      return { formError: RENAME_UNAVAILABLE_MESSAGE };
+    default:
+      return { formError: DEMO_CHANGE_MESSAGES[result.status] };
+  }
+}
+
 // The notebook id is bound on the server (see the page), so the form cannot name another one.
 export async function renameNotebookAction(
   notebookId: string,
   _previous: NotebookFormState,
   formData: FormData,
 ): Promise<NotebookFormState> {
-  await protectPrivateArea();
+  const user = await protectPrivateArea();
+  if (user.role === "admin" && formData.has("demo")) {
+    return renameWithDemoSwitch(notebookId, formData);
+  }
+
   const result = await renameNotebook(
     notebookId,
     { name: formData.get("name") },

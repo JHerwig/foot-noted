@@ -1,6 +1,7 @@
 import "server-only";
 import {
   createSupabaseDemoCopyStore,
+  createSupabaseDemoUpdater,
   createSupabaseNotebookRepository,
   createSupabaseSharedDemoGateway,
 } from "@/features/notebooks";
@@ -11,6 +12,10 @@ import { getAdminClient } from "./supabase-admin";
 
 export async function getNotebookRepository() {
   return createSupabaseNotebookRepository(await sessionConfig());
+}
+
+export async function getDemoUpdater() {
+  return createSupabaseDemoUpdater(await sessionConfig());
 }
 
 export async function getSharedDemoGateway() {
