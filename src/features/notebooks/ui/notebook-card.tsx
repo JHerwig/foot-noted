@@ -1,9 +1,8 @@
-import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { ROUTES } from "@/shared/config/routes";
 import { formatMegabytes } from "@/shared/lib/megabytes";
 import { Badge } from "@/shared/ui/badge";
-import { Button } from "@/shared/ui/button";
+import { ButtonLink } from "@/shared/ui/button-link";
 import { Card, CardContent, CardTitle } from "@/shared/ui/card";
 import type { Notebook } from "../application/notebooks";
 import type { NotebookFormState } from "./notebook-form-state";
@@ -56,14 +55,14 @@ export function NotebookCard({
             sharedDemo={notebook.demoKind === "shared"}
             action={deleteAction}
           />
-          <Button
+          <ButtonLink
+            href={ROUTES.notebook(notebook.id)}
             variant="outline"
             size="icon"
             aria-label={`${notebook.name} öffnen`}
-            render={<Link href={ROUTES.notebook(notebook.id)} />}
           >
             <ArrowRight aria-hidden />
-          </Button>
+          </ButtonLink>
         </div>
       </CardContent>
     </Card>
