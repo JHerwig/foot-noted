@@ -65,4 +65,8 @@ Sie werden beim Start und beim Build mit Zod geprüft. Fehlt eine, bricht die Ap
 
 ## Architekturüberblick
 
+## Lizenz
+
+foot-noted steht unter der [MIT-Lizenz](LICENSE). Die Prüfung der Dependency-Lizenzen steht in [docs/license-audit.md](docs/license-audit.md).
+
 ## Bekannte Grenzen
