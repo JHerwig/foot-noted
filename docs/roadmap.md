@@ -122,7 +122,7 @@ Details stehen in [features.md](features.md). Persistenz, Fehlerfälle und Mobil
   - [x] Vorschau „Markdown als Datenquelle“ (#158)
   - [x] Vorschau „Mehrere KI-Provider“ im Profil des Admins (#101)
 - [ ] M10: Refactoring, QoL und kleine Anpassungen. Sammelt Aufräumarbeiten, Komfortverbesserungen und kleine Korrekturen, die keinem Feature-Meilenstein gehören.
-  - [ ] Import-Aliase statt tiefer relativer Pfade (#185)
+  - [x] Import-Aliase statt tiefer relativer Pfade (#185)
   - [x] `ButtonLink` statt `render={<Link />}` (#250)
   - [ ] `db:seed` und `db:reset` schreiben nicht mehr in die Cloud-Datenbank (#266)
   - [x] Chat: Enter sendet die Frage ab, Shift+Enter fügt einen Zeilenumbruch ein (#240)
@@ -130,9 +130,14 @@ Details stehen in [features.md](features.md). Persistenz, Fehlerfälle und Mobil
   - [ ] Chat: „Gesucht nach“ nur anzeigen, wenn sie sich von der Frage unterscheidet (#281)
   - [ ] Notebook: Quellen-Spalte auf Desktop ein- und ausklappen (#194)
   - [x] Desktop-Header: Dark/Light-Switch mit Sonne und Mond (#254)
-  - [ ] API-Key als Placeholder im Eingabefeld anzeigen (#278)
-  - [ ] Demo-Notebook: Schalter „Als Demo verwenden“ schaltet aus und tauscht (#276)
+  - [x] API-Key als Placeholder im Eingabefeld anzeigen (#278)
+  - [x] Demo-Notebook: Schalter „Als Demo verwenden“ schaltet aus und tauscht (#276)
   - [x] Kleine UI-Änderungen (Sammel-Issue, #203)
+  - [x] Admin-Userliste: Platz für den Löschen-Button reservieren (#313)
+  - [x] Benutzerverwaltung: Seitenbezeichnungen im Plural (#314)
+  - [x] Cloud-Datenbank: ungenutzte Spalte `profiles.preferred_agent` entfernen (#315)
+  - [x] Notebooks: Action-Buttons auf jeder Notebook-Card unten rechts (#319)
+  - [ ] Sonne-Mond-Switch im Mehr-Sheet und im Profil statt „Dunkles Design“-Switch (#331)
 
 Ein Meilenstein ist fertig, wenn:
 
