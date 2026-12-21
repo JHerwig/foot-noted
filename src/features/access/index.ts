@@ -22,3 +22,4 @@ export type { ToggleResult } from "./ui/access-list";
 export { changeAccessScope } from "./application/change-access-scope";
 export { AccessScopeSettings } from "./ui/access-scope-settings";
 export { ACCESS_NAMES } from "./ui/access-names";
+export { ProvidersPreview } from "./ui/providers-preview";

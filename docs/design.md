@@ -101,7 +101,7 @@ Dropdown „Zugang“ unter dem Eingabefeld der Frage: `Auto` und die aktiven Zu
 
 ### Profil
 
-Vier Karten: Darstellung (Dark/Light, auf Mobil zusätzlich im `⋮`-Sheet erreichbar), E-Mail-Adresse (mit deaktiviertem `E-Mail verifizieren`), Passwort ändern, Zugänge (dichte Liste mit Checkbox, Griff und Pfeil-Buttons pro Zugang zum Umsortieren, für Admins darunter die Freigabe pro Zugang). Dazu kommt bei einem eigenen Key die Karte Claude-API-Key. Sie stehen als horizontal zentrierte Flex-Spalten (min 17,5 rem, max 32,5 rem, wachsen bis max) nebeneinander, soweit der Platz reicht, brechen in die nächste Zeile um und stehen auf Mobil untereinander.
+Vier Karten: Darstellung (Dark/Light, auf Mobil zusätzlich im `⋮`-Sheet erreichbar), E-Mail-Adresse (mit deaktiviertem `E-Mail verifizieren`), Passwort ändern, Zugänge (dichte Liste mit Checkbox, Griff und Pfeil-Buttons pro Zugang zum Umsortieren, für Admins darunter die Freigabe pro Zugang). Dazu kommt bei einem eigenen Key die Karte Claude-API-Key. Für Admins gibt es zusätzlich die Karte „KI-Provider (Vorschau)“ mit kurzer Beschreibung und dem deaktivierten Button `+ KI-Provider hinzufügen` (Preview). Sie stehen als horizontal zentrierte Flex-Spalten (min 17,5 rem, max 32,5 rem, wachsen bis max) nebeneinander, soweit der Platz reicht, brechen in die nächste Zeile um und stehen auf Mobil untereinander.
 
 Darunter steht „Konto löschen“ als eigene Danger Zone, nicht als vierte Karte: ein abgesetzter Abschnitt mit Rahmen und Titel in `danger` (max 32,5 rem, zentriert), einem Text zu den Folgen und dem Button `Konto löschen` mit Mülleimer-Icon. Bei einem Admin- oder geschützten Konto bleibt der Abschnitt sichtbar, der Button ist dann deaktiviert und erklärt den Grund.
 

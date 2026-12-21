@@ -1,5 +1,10 @@
 import type { Metadata } from "next";
-import { AccessList, AccessScopeSettings, describeAccesses } from "@/features/access";
+import {
+  AccessList,
+  AccessScopeSettings,
+  describeAccesses,
+  ProvidersPreview,
+} from "@/features/access";
 import {
   ADMIN_DELETE_REASON,
   DeleteAccountDialog,
@@ -136,6 +141,16 @@ export default async function ProfilePage() {
             ) : null}
           </CardContent>
         </Card>
+        {user.role === "admin" ? (
+          <Card className={PROFILE_CARD_CLASS}>
+            <CardHeader>
+              <CardTitle>KI-Provider (Vorschau)</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ProvidersPreview />
+            </CardContent>
+          </Card>
+        ) : null}
       </div>
       <section
         aria-labelledby="danger-zone-title"
