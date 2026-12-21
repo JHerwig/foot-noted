@@ -11,7 +11,10 @@ import {
   type Exchange,
   type RetryResult,
 } from "../application/history";
+import { AccessSelect, type AccessChoice } from "./access-select";
 import { Outcome, Progress } from "./chat-outcome";
+
+export type { AccessChoice };
 
 type ChatPanelProps = {
   // The sources get an indicator each while the question runs.
@@ -23,6 +26,8 @@ type ChatPanelProps = {
   retry: (exchangeId: string, switchAccess?: boolean) => Promise<RetryResult>;
   // Whether the user has another access to switch to after a failure of their own key.
   canSwitchAccess?: boolean;
+  // The dropdown below the question field. Without it the panel has none.
+  accessChoice?: AccessChoice;
 };
 
 const RETRY_FAILED =
@@ -40,6 +45,7 @@ export function ChatPanel({
   clear,
   retry,
   canSwitchAccess = false,
+  accessChoice,
 }: Readonly<ChatPanelProps>) {
   const questionId = useId();
   const [question, setQuestion] = useState("");
@@ -135,6 +141,10 @@ export function ChatPanel({
                 result={exchange.result}
                 deletedSourceIds={deletedSourceIds}
                 onRetry={() => void retryExchange(exchange.id)}
+                manualAccess={
+                  accessChoice !== undefined &&
+                  accessChoice.selected !== accessChoice.options[0]?.value
+                }
                 onSwitchAccess={
                   canSwitchAccess ? () => void retryExchange(exchange.id, true) : undefined
                 }
@@ -166,26 +176,25 @@ export function ChatPanel({
         ) : null}
       </div>
 
-      <form
-        onSubmit={submit}
-        className="border-line flex gap-2 border-t p-2"
-        aria-label="Frage stellen"
-      >
-        <label htmlFor={questionId} className="sr-only">
-          Frage
-        </label>
-        <textarea
-          id={questionId}
-          rows={1}
-          value={question}
-          onChange={(event) => setQuestion(event.target.value)}
-          placeholder="Frage zu deinen Quellen"
-          className="border-input bg-card min-h-11 flex-1 resize-none rounded-lg border px-3 py-2"
-        />
-        <Button type="submit" disabled={asking !== null || hasNoSources}>
-          Fragen
-        </Button>
-      </form>
+      <div className="border-line flex flex-col gap-2 border-t p-2">
+        <form onSubmit={submit} className="flex gap-2" aria-label="Frage stellen">
+          <label htmlFor={questionId} className="sr-only">
+            Frage
+          </label>
+          <textarea
+            id={questionId}
+            rows={1}
+            value={question}
+            onChange={(event) => setQuestion(event.target.value)}
+            placeholder="Frage zu deinen Quellen"
+            className="border-input bg-card min-h-11 flex-1 resize-none rounded-lg border px-3 py-2"
+          />
+          <Button type="submit" disabled={asking !== null || hasNoSources}>
+            Fragen
+          </Button>
+        </form>
+        {accessChoice ? <AccessSelect {...accessChoice} /> : null}
+      </div>
     </>
   );
 }

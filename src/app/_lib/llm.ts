@@ -9,7 +9,12 @@ import {
   unconfiguredLlmProvider,
   type LlmProvider,
 } from "@/features/chat";
-import { planAccesses, usableSharedAccesses, type Access } from "@/features/access";
+import {
+  planAccessAfterFailure,
+  planAccesses,
+  usableSharedAccesses,
+  type Access,
+} from "@/features/access";
 import { createSupabaseOperatorKeyOwner, resolveApiKey, resolveOperatorKey } from "@/features/keys";
 import { getGroqEnv, getLlmEnv, getLlmSelection } from "@/shared/config/server-env";
 import { getAccessDeps, getPlanDeps } from "./access";
@@ -47,23 +52,23 @@ const providerOf = (provider: LlmProvider | null): LlmProvider =>
 // asked at a limit, a timeout or an outage. Null when nothing is left. The fake of the E2E tests is
 // for everyone, so that those tests need no keys.
 //
-// `skipOwnKey` leaves the own key out, for the question the user asks again with the next access
-// after their key was refused or had no balance. What they may use is decided here, on the
+// `afterFailure` leaves the access out that the user saw fail (the one they picked by hand, in
+// Auto their own key), for the question they ask again with the next access. What they may use is decided here, on the
 // server, as for every question.
 export async function getLlmProviderFor(
   user: { id: string; role: string },
-  options: { skipOwnKey?: boolean } = {},
+  options: { afterFailure?: boolean } = {},
 ): Promise<LlmProvider | null> {
   const selection = getLlmSelection();
   if (selection.LLM_PROVIDER === "fake") {
     return createFakeLlmProvider({
       delayMs: selection.LLM_FAKE_DELAY_MS,
-      skipOwnKey: options.skipOwnKey,
+      skipOwnKey: options.afterFailure,
     });
   }
 
   const keyDeps = getKeyDeps();
-  const { plan, personalKey } = await planFor(user, options.skipOwnKey ?? false);
+  const { plan, personalKey } = await planFor(user, options.afterFailure ?? false);
   const operatorKey = plan.includes("operator")
     ? await resolveOperatorKey(createSupabaseOperatorKeyOwner(getAdminClient()), keyDeps)
     : null;
@@ -85,19 +90,22 @@ export async function getLlmProviderFor(
   );
 }
 
-// Whether there is another access to ask with when the own key fails. The fake of the E2E tests
+// Whether there is another access to ask with when the access of the user fails. The fake of the E2E tests
 // always has one.
-export async function hasAccessBesidesOwnKey(user: { id: string; role: string }): Promise<boolean> {
+export async function hasAccessAfterFailure(user: { id: string; role: string }): Promise<boolean> {
   if (getLlmSelection().LLM_PROVIDER === "fake") return true;
   return (await planFor(user, true)).plan.length > 0;
 }
 
-async function planFor(user: { id: string; role: string }, skipOwnKey: boolean) {
-  const personalKey = skipOwnKey ? null : await resolveApiKey(user.id, "claude", getKeyDeps());
+async function planFor(user: { id: string; role: string }, afterFailure: boolean) {
+  const personalKey = await resolveApiKey(user.id, "claude", getKeyDeps());
   const usable = await usableSharedAccesses(user, getAccessDeps());
   const available = new Set<Access>(usable.status === "ok" ? usable.accesses : []);
   if (personalKey) available.add("own");
 
-  const plan = await planAccesses({ userId: user.id, available }, getPlanDeps());
+  const plan = await (afterFailure ? planAccessAfterFailure : planAccesses)(
+    { userId: user.id, available },
+    getPlanDeps(),
+  );
   return { plan, personalKey };
 }

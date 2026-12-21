@@ -21,6 +21,7 @@ import {
   type AskOutcome,
 } from "@/features/chat";
 import { z } from "zod";
+import { chooseAccess } from "@/features/access";
 import {
   completeMessage,
   completeUpload,
@@ -40,11 +41,14 @@ import {
   getRetryContext,
   getUploadContext,
 } from "../../../_lib/sources";
+import { getPlanDeps } from "../../../_lib/access";
 import { getLlmProviderFor } from "../../../_lib/llm";
 import { ownerOfNotebook, ownerOfSource } from "../../../_lib/notebooks";
 import { getAdminClient } from "../../../_lib/supabase-admin";
 import { protectPrivateArea, sessionConfig } from "../../../_lib/session";
 
+const CHOOSE_FAILED =
+  "Die Auswahl konnte gerade nicht gespeichert werden. Bitte versuche es noch einmal.";
 const INVALID_REQUEST = "Die Anfrage war ungültig. Bitte versuche es erneut.";
 
 // Client input is untrusted, even though it comes from our own form.
@@ -180,7 +184,7 @@ export async function retryAction(
   }
 
   const ownerId = await ownerOfNotebook(user, notebookId);
-  const llm = await getLlmProviderFor(user, { skipOwnKey: switchAccess === true });
+  const llm = await getLlmProviderFor(user, { afterFailure: switchAccess === true });
   if (!llm) return { status: "unavailable" };
 
   const { config, deps } = await answerDependencies(llm);
@@ -208,4 +212,10 @@ export async function clearHistoryAction(notebookId: unknown): Promise<ConfirmDe
     history: createSupabaseHistoryWriter(getAdminClient()),
   });
   return outcome === "cleared" ? { done: true } : { formError: CLEAR_FAILED };
+}
+
+export async function chooseAccessAction(choice: unknown): Promise<{ error?: string }> {
+  const user = await protectPrivateArea();
+  const result = await chooseAccess(user.id, choice, getPlanDeps());
+  return result === "saved" ? {} : { error: CHOOSE_FAILED };
 }

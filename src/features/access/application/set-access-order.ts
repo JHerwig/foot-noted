@@ -10,7 +10,11 @@ export async function setAccessOrder(
 ): Promise<"saved" | "invalid" | "unavailable"> {
   try {
     const current = await deps.preferences.read(userId);
-    const next = parsePreferences({ order, inactive: current?.inactive ?? [] });
+    const next = parsePreferences({
+      order,
+      inactive: current?.inactive ?? [],
+      preferred: current?.preferred,
+    });
     if (!next) return "invalid";
 
     await deps.preferences.save(userId, next);
