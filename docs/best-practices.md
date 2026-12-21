@@ -64,7 +64,7 @@ Grundlage ist [ADR 0009](adr/0009-pdf-processing-stack.md).
 - Retrieval ist auf die Quellen des autorisierten Notebooks beschränkt, bevor etwas an das Modell geht.
 - Strukturierte Modellausgaben werden schema-validiert, Zitate gegen die Quelle geprüft. Freitext, Markdown und HTML werden vor dem Rendern sanitized.
 - Jeder Aufruf hat Timeout, Token-Limit und begrenzte Retries. Query-Rewriting ist ein LLM-Aufruf und zählt dazu.
-- Fachcode kennt keinen konkreten Provider. Unterschiede zwischen Claude und dem Free-Tier-Provider bleiben in den Adaptern.
+- Fachcode kennt keinen konkreten Provider. Unterschiede zwischen Claude, Cloudflare und Groq bleiben in den Adaptern.
 
 ## API und Fehler
 

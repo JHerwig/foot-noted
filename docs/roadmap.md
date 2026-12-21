@@ -27,7 +27,7 @@ Kopiert ein GitHub-Template nicht mit.
 - [x] Milestones anlegen, Features als Issues erfassen
 - [x] Issues für M0 und M1 refinen
 - [x] Alles committen und pushen
-- [x] Zuletzt `scripts/github-setup.sh` ausführen: Merge nur per Rebase, Label `test-change-approved`, Branch Protection. Danach sind keine direkten Pushes auf `main` mehr möglich.
+- [x] Zuletzt `scripts/github-setup.sh` ausführen: Merge nur per Merge-Commit ([ADR 0013](adr/0013-merge-commits-and-pr-stacks.md)), Label `test-change-approved`, Branch Protection. Danach sind keine direkten Pushes auf `main` mehr möglich.
 
 ## M0: Fundament
 
@@ -52,7 +52,7 @@ Die Oberfläche steht als klickbares, deploytes Gerüst analog zum Mockup (siehe
 - [x] Logout
 - [x] Seitennavigation zwischen den Screens aus dem Mockup, Desktop und Mobil
 - [x] Dark und Light Theme, Default ist die Systemeinstellung
-- [ ] Responsive Design ab 360 px
+- [x] Responsive Design ab 360 px
 - [x] Datenbankanbindung, lokal und im Preview
 - [x] E2E-Test: Login, Navigation, Theme und Logout, Desktop und Mobil
 
@@ -60,13 +60,12 @@ Die Oberfläche steht als klickbares, deploytes Gerüst analog zum Mockup (siehe
 
 Details stehen in [features.md](features.md). Persistenz, Fehlerfälle und Mobile haben keinen eigenen Meilenstein, sie gehören in jeden davon.
 
-- [ ] M2: Authentifizierung (F1)
+- [x] M2: Authentifizierung (F1)
   - [x] Registrierung mit Account-Limit, Login und Logout mit geschützten Routen
   - [x] Rate Limiting auf Login und Registrierung
   - [x] Profiltabelle mit Rollen, RLS und Admin-Seeding, Protected User
   - [x] Profil: Passwort und E-Mail ändern, Konto löschen
   - [x] Platzhalter-Login und seine Tests entfernen (#120)
-  - [ ] Aufräumen des Rate Limits in dev und preview prüfen (#178)
 - [x] M3: Notebooks (F2), ohne Demo-Notebook
   - [x] Notebooks auflisten und anlegen (#75)
   - [x] Notebook umbenennen (#76)
@@ -84,7 +83,7 @@ Details stehen in [features.md](features.md). Persistenz, Fehlerfälle und Mobil
   - [x] Mehrere PDFs gleichzeitig in der Dateiauswahl hochladen (#205)
   - [x] PDF-Upload-Button auf Desktop als Drop-Feld (#206)
   - [x] Quellen-Spalte: nur den Speicher des eigenen Notebooks als belegt anzeigen (#209)
-- [x] M5: Fragen und Antworten (F4), mit erster echter API-Verbindung über Cloudflare Workers AI ([ADR 0011](adr/0011-free-tier-cloudflare-with-groq-fallback.md))
+- [x] M5: Fragen und Antworten (F4), mit erster echter API-Verbindung über Cloudflare Workers AI ([ADR 0011](adr/0011-free-tier-cloudflare-with-groq-fallback.md), abgelöst durch [ADR 0020](adr/0020-accesses-with-order-and-approval.md))
   - [x] LLM-Interface mit Cloudflare-Adapter und Test-Fake (#84)
   - [x] Suche mit Query-Rewriting über alle Quellen (#85)
   - [x] Suchergebnisse in Bereiche gliedern: Treffer, Widersprüche, Fehler (#208)
@@ -105,16 +104,35 @@ Details stehen in [features.md](features.md). Persistenz, Fehlerfälle und Mobil
     - [x] Andere Admins laden hoch, löschen und fragen im geteilten Demo (#259)
     - [x] Löschen des geteilten Demos mit zusätzlicher Warnung (#261)
   - [x] E2E-Hauptpfad inkl. Reload, Desktop und Mobil (#93)
-- [ ] M7: API-Keys und Token-Limits (F9), inkl. Groq-Fallback. Bis hier nur geschützte Previews. Danach Supabase-Projekt `foot-noted` anlegen und Production aktivieren.
-  - [x] Groq als Fallback des Free Tiers (#96)
+- [x] M7: API-Keys und Token-Limits (F9), inkl. Groq-Fallback.
+  - [x] Groq als eigener Zugang (#96)
   - [x] API-Keys verschlüsselt speichern (#94)
   - [x] Claude-Adapter und Key-Reihenfolge (#95)
-  - [ ] Admin: Userübersicht und Aktionen (#99)
-  - [ ] Gemeinsames Token-Kontingent (#97)
+  - [x] Admin: Userübersicht und Aktionen (#99)
+  - [x] Gemeinsames Token-Kontingent für den Betreiber-Key (#97)
+  - [x] Feste Provider-Kette und Free-Tier-Fallback entfernen (#298)
+  - [x] Admin: Notebook-Zeilen und Notebook löschen (#304)
+  - [x] Admin: User-Liste sortieren, filtern und paginieren (#305)
+  - [x] E2E: Protected User kann Passwort nicht ändern, geschützt über die Userverwaltung (#179)
   - [x] Zugänge: Freigabe, Reihenfolge, Liste im Profil, Admin-Einstellung (#280)
   - [x] Wechsel zum nächsten Zugang bei fehlendem Guthaben (#279)
   - [x] Zugang wählen (#98)
 - [ ] M8: Feature Previews (F10)
+  - [ ] Vorschau „URLs als Datenquelle“ (#102)
+  - [ ] Vorschau „Markdown als Datenquelle“ (#158)
+  - [ ] Vorschau „Mehrere KI-Provider“ im Profil des Admins (#101)
+- [ ] M10: Refactoring, QoL und kleine Anpassungen. Sammelt Aufräumarbeiten, Komfortverbesserungen und kleine Korrekturen, die keinem Feature-Meilenstein gehören.
+  - [ ] Import-Aliase statt tiefer relativer Pfade (#185)
+  - [ ] `ButtonLink` statt `render={<Link />}` (#250)
+  - [ ] `db:seed` und `db:reset` schreiben nicht mehr in die Cloud-Datenbank (#266)
+  - [ ] Chat: Enter sendet die Frage ab, Shift+Enter fügt einen Zeilenumbruch ein (#240)
+  - [ ] Chat: Frage-Textfeld nach dem Absenden leeren (#241)
+  - [ ] Chat: „Gesucht nach“ nur anzeigen, wenn sie sich von der Frage unterscheidet (#281)
+  - [ ] Notebook: Quellen-Spalte auf Desktop ein- und ausklappen (#194)
+  - [ ] Desktop-Header: Dark/Light-Switch mit Sonne und Mond (#254)
+  - [ ] API-Key als Placeholder im Eingabefeld anzeigen (#278)
+  - [ ] Demo-Notebook: Schalter „Als Demo verwenden“ schaltet aus und tauscht (#276)
+  - [ ] Kleine UI-Änderungen (Sammel-Issue, #203)
 
 Ein Meilenstein ist fertig, wenn:
 
@@ -125,6 +143,8 @@ Ein Meilenstein ist fertig, wenn:
 
 ## Release
 
+- [ ] Production aktivieren (#100)
+- [ ] Aufräumen des Rate Limits in dev und preview prüfen (#178)
 - [ ] Security- und Lizenz-Audit
 - [ ] Accessibility prüfen (WCAG 2.1 AA)
 - [ ] README fertigstellen und mit einem frischen Clone testen

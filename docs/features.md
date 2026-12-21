@@ -12,7 +12,7 @@ F1 bis F10.
 
 ## Nicht-Ziele
 
-- Andere Quellen als PDFs (Word, Webseiten, YouTube). URLs gibt es nur als Feature Preview (F10).
+- Andere Quellen als PDFs (Word, Webseiten, YouTube). URLs und Markdown-Dateien gibt es nur als Feature Preview (F10).
 - Audio-Zusammenfassungen, Mindmaps und andere Studio-Features von NotebookLM
 - Teilen von Notebooks oder Zusammenarbeit
 - Fragen über mehrere Notebooks hinweg
@@ -74,7 +74,7 @@ PDFs hochladen, verarbeiten und löschen. Siehe [ADR 0001](adr/0001-pdf-processi
 - PDF-Parsing hat ein Zeit- und Speicherlimit, gegen Decompression Bombs
 - Chunking und Indexierung, der Bezug zur Fundstelle bleibt erhalten
 - Sichtbarer Verarbeitungsstatus: in Verarbeitung, bereit, fehlgeschlagen
-- Verwendet der Free-Tier-Provider Inhalte zum Training, weist die UI vor dem Upload darauf hin
+- Verwenden Cloudflare oder Groq Inhalte zum Training, weist die UI vor dem Upload darauf hin
 - Pro Quelle wird das Originaldatum aus den Metadaten des PDFs ausgelesen und in der Quellenliste sowie bei jedem Zitat angezeigt. Ein Tooltip auf dem Datum (Desktop: Hover und Fokus, Mobil: Longpress) erklärt, woher es stammt:
   1. `xmp:CreateDate` (XMP-Metadaten): „Erstellungsdatum der PDF-Datei laut XMP-Metadaten. Es kann vom Datum des Dokuments abweichen, z. B. nach einem Scan oder erneuten Export.“
   2. Fallback `CreationDate` (Document Information Dictionary): „Erstellungsdatum aus den älteren PDF-Dateiinformationen, da keine XMP-Metadaten vorhanden sind. Es wird von manchen Programmen nicht oder falsch gesetzt und kann vom Datum des Dokuments abweichen.“
@@ -85,7 +85,7 @@ PDFs hochladen, verarbeiten und löschen. Siehe [ADR 0001](adr/0001-pdf-processi
 
 Chat über die Quellen eines Notebooks. Siehe [ADR 0002](adr/0002-generated-answers-with-citations.md), zur Suche [ADR 0010](adr/0010-full-text-search-with-query-rewriting.md).
 
-- LLM-Provider hinter einem Interface, mit Implementierungen für Claude, Cloudflare Workers AI und Groq sowie einem Test-Fake. Siehe [ADR 0007](adr/0007-no-subscription-usage-free-tier-provider.md) und [ADR 0011](adr/0011-free-tier-cloudflare-with-groq-fallback.md).
+- LLM-Provider hinter einem Interface, mit Implementierungen für Claude, Cloudflare Workers AI und Groq sowie einem Test-Fake. Siehe [ADR 0007](adr/0007-no-subscription-usage-free-tier-provider.md) und [ADR 0020](adr/0020-accesses-with-order-and-approval.md).
 - Zu jeder Eingabe werden alle Quellen des Notebooks durchsucht, jede mit eigenem Ladeindikator. Retrieval ist auf die Quellen des Notebooks beschränkt, Prompt Injection wird berücksichtigt.
 - Das Ergebnis ist eine generierte Antwort. Darunter stehen alle Quellen, die sie belegen, jeweils mit Seite und Zitat.
 - Zitate werden serverseitig gegen die Quelle validiert. Angezeigt werden nur bestätigte Zitate, eine Antwort ohne bestätigtes Zitat wird nicht angezeigt.
@@ -186,16 +186,19 @@ Sichtbare Platzhalter für mögliche Erweiterungen. Als Vorschau gekennzeichnet,
 
 ### Mehrere KI-Provider
 
-Die funktionalen Provider und der serverseitige Fallback des Free Tiers (F9) sind nicht Teil dieser Vorschau. Vorschau ist die Verwaltung durch den User:
+Die vier Zugänge samt Reihenfolge und Wechsel bei Limit (F9) sind funktional und nicht Teil dieser Vorschau. Vorschau sind die Erweiterungen, als Karte im Profil des Admins:
 
-- Jeder User kann beliebig viele KI-Provider einrichten
-- Er bestimmt ihre Reihenfolge
+- Jeder User kann beliebig viele weitere KI-Provider einrichten
 - Jeder Provider hat ein einstellbares Token-Kontingent
 - Ist das Kontingent erreicht, wird zum nächsten Provider in der Reihenfolge gewechselt
 
 ### URLs als Datenquelle
 
 - Neben PDFs können URLs als Quelle zu einem Notebook hinzugefügt werden
+
+### Markdown als Datenquelle
+
+- Neben PDFs können Markdown-Dateien (`.md`) als Quelle zu einem Notebook hinzugefügt werden
 
 ## Release
 
