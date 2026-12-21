@@ -21,7 +21,7 @@ pnpm exec playwright install chromium   # einmalig, für E2E- und Komponententes
 pnpm db:start                           # startet die lokale Supabase in Docker
 pnpm db:status                          # zeigt URL, Keys und Connection String
 cp .env.example .env.local              # Werte aus `pnpm db:status` eintragen
-pnpm db:seed                            # legt den Admin an
+pnpm db:seed                            # legt den Admin in der lokalen Datenbank an
 ```
 
 In `.env.local` müssen mindestens `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `DATABASE_URL`, `ADMIN_USERNAME` und `ADMIN_PASSWORD` stehen (das Passwort hat mindestens 12 Zeichen). Alles andere ist optional. Ohne Zugang des Betreibers (`CLOUDFLARE_*`, `GROQ_API_KEY`) startet die App ebenfalls, Fragen beantwortet sie dann nur mit Keys der User. Nach dem Start meldet sich der Admin mit `ADMIN_USERNAME` und `ADMIN_PASSWORD` auf `/login` an.
@@ -54,7 +54,7 @@ Sie werden beim Start und beim Build mit Zod geprüft. Fehlt eine, bricht die Ap
 
 | Variable | Bedeutung |
 | --- | --- |
-| `SUPABASE_URL` | URL der Supabase-API, lokal `http://127.0.0.1:54321`. Darf für `pnpm dev` auf ein Cloud-Projekt zeigen. Die Testbefehle ersetzen sie und die drei folgenden Variablen durch die Werte der lokalen Supabase; `pnpm db:seed:e2e` bricht bei einer entfernten URL ab |
+| `SUPABASE_URL` | URL der Supabase-API, lokal `http://127.0.0.1:54321`. Darf für `pnpm dev` auf ein Cloud-Projekt zeigen. Die Testbefehle ersetzen sie und die drei folgenden Variablen durch die Werte der lokalen Supabase; `pnpm db:seed` und `pnpm db:seed:e2e` nutzen immer die lokale Supabase |
 | `SUPABASE_PUBLISHABLE_KEY` | Publishable Key (früher „anon“) |
 | `SUPABASE_SECRET_KEY` | Secret Key (früher „service_role“), nur serverseitig |
 | `DATABASE_URL` | Postgres-Verbindung, in der Cloud über den Transaction Pooler |
