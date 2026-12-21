@@ -6,12 +6,12 @@ Lokal läuft Supabase über die Supabase CLI in Docker ([ADR 0012](adr/0012-envi
 | --- | --- |
 | `pnpm db:start` | Startet die lokale Supabase (beim ersten Mal werden Images geladen) |
 | `pnpm db:status` | Zeigt URL, Keys und Connection String für `.env.local` |
-| `pnpm db:reset` | Setzt die lokale Datenbank auf den Stand aus `supabase/migrations` zurück und ruft danach `pnpm db:seed` auf. Das Seeding läuft gegen die Datenbank aus `.env.local`, zeigt sie auf die Cloud, schreibt es dorthin |
+| `pnpm db:reset` | Setzt die lokale Datenbank auf den Stand aus `supabase/migrations` zurück und ruft danach `pnpm db:seed` auf. Reset und Seeding treffen immer dieselbe, lokale Datenbank, auch wenn `.env.local` auf die Cloud zeigt |
 | `pnpm db:stop` | Stoppt die Container |
 
 ## Seed-Konten
 
-`pnpm db:seed` legt den Admin aus `ADMIN_USERNAME` und `ADMIN_PASSWORD` an oder setzt sein Passwort zurück. `pnpm db:reset` ruft es automatisch auf, weil ein Reset alle User löscht. `pnpm db:seed:e2e` legt das Konto `e2e` mit öffentlichen Zugangsdaten an, mit dem sich die E2E-Suite und der Integrationstest des Session-Gateways anmelden. Es läuft nur gegen eine lokale Datenbank. Die Testbefehle rufen es selbst auf und nutzen immer die lokale Supabase ([ADR 0015](adr/0015-tests-always-use-the-local-database.md)). Mit `.env.local` läuft `db:seed` gegen die dort konfigurierte Datenbank, also auch gegen die Preview-Datenbank, wenn `SUPABASE_URL` darauf zeigt.
+`pnpm db:seed` legt den Admin aus `ADMIN_USERNAME` und `ADMIN_PASSWORD` an oder setzt sein Passwort zurück. `pnpm db:reset` ruft es automatisch auf, weil ein Reset alle User löscht. `pnpm db:seed:e2e` legt das Konto `e2e` mit öffentlichen Zugangsdaten an, mit dem sich die E2E-Suite und der Integrationstest des Session-Gateways anmelden. Beide Seed-Befehle schreiben nie in eine entfernte Datenbank: Sie nehmen URL und Keys der laufenden lokalen Supabase und brechen ab, wenn sie nicht läuft (`pnpm db:start`). Die Testbefehle rufen es selbst auf und nutzen immer die lokale Supabase ([ADR 0015](adr/0015-tests-always-use-the-local-database.md)). Konten in der Cloud entstehen nicht per Seed.
 
 ## Neue Migration
 
