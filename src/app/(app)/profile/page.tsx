@@ -18,6 +18,7 @@ import { getAccessDeps, getPlanDeps } from "../../_lib/access";
 import { getKeyDeps } from "../../_lib/keys";
 import {
   changePasswordAction,
+  reorderAccessesAction,
   toggleAccessAction,
   deleteAccountAction,
   removeClaudeKeyAction,
@@ -107,7 +108,11 @@ export default async function ProfilePage() {
             {accesses.status === "unavailable" ? (
               <LoadError>Die Zugänge konnten nicht geladen werden.</LoadError>
             ) : (
-              <AccessList entries={accesses.entries} toggle={toggleAccessAction} />
+              <AccessList
+                entries={accesses.entries}
+                toggle={toggleAccessAction}
+                reorder={reorderAccessesAction}
+              />
             )}
           </CardContent>
         </Card>
