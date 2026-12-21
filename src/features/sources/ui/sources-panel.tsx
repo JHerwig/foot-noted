@@ -1,6 +1,6 @@
 import { formatMegabytes } from "@/shared/lib/megabytes";
-import { Button } from "@/shared/ui/button";
 import type { ConfirmDeleteState } from "@/shared/ui/confirm-delete-dialog";
+import { DisabledButton } from "@/shared/ui/disabled-button";
 import type { SourceSummary } from "../application/list-sources";
 import type { SourceSizesResult } from "../application/source-sizes";
 import type { StorageUsageResult } from "../application/storage-usage";
@@ -9,6 +9,8 @@ import { groupSources, viewableSources } from "./source-groups";
 import { SourceCard } from "./source-card";
 import { SourcesRefresher } from "./sources-refresher";
 import { UploadSource, type UploadActionResult } from "./upload-source";
+
+const URL_PREVIEW_HINT = "Vorschau: URLs als Quelle sind noch nicht verfügbar.";
 
 export type SourcesMode = "edit" | "view";
 
@@ -92,9 +94,7 @@ export function SourcesPanel({
       {editable ? (
         <>
           <UploadSource notebookId={notebookId} start={start} complete={complete} />
-          <Button variant="outline" disabled>
-            + URL hinzufügen
-          </Button>
+          <DisabledButton reason={URL_PREVIEW_HINT}>+ URL hinzufügen</DisabledButton>
         </>
       ) : null}
     </div>

@@ -118,7 +118,7 @@ Details stehen in [features.md](features.md). Persistenz, Fehlerfälle und Mobil
   - [x] Wechsel zum nächsten Zugang bei fehlendem Guthaben (#279)
   - [x] Zugang wählen (#98)
 - [ ] M8: Feature Previews (F10)
-  - [ ] Vorschau „URLs als Datenquelle“ (#102)
+  - [x] Vorschau „URLs als Datenquelle“ (#102)
   - [ ] Vorschau „Markdown als Datenquelle“ (#158)
   - [ ] Vorschau „Mehrere KI-Provider“ im Profil des Admins (#101)
 - [ ] M10: Refactoring, QoL und kleine Anpassungen. Sammelt Aufräumarbeiten, Komfortverbesserungen und kleine Korrekturen, die keinem Feature-Meilenstein gehören.
