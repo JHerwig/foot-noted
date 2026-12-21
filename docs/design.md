@@ -60,7 +60,7 @@ Kopf der Quellen-Spalte: Titel „Quellen“, dahinter ein Badge mit der Anzahl 
 
 | Quellen (16,25 bis 18,5 rem) | Verlauf | PDF-Viewer |
 | --- | --- | --- |
-| Karte pro Quelle: Name, Seitenzahl, Datum mit Tooltip, Status. Darunter `+ PDF hochladen` und `+ URL hinzufügen` (Preview) | Kopfzeile mit Zurück, Name und Verlauf leeren (Mülleimer, rot). Verlauf. Unten Eingabefeld mit `Fragen`, darunter die Auswahl des Zugangs | Leer bis zum ersten Klick auf Zitat oder Quelle, danach Seite mit markierter Stelle |
+| Karte pro Quelle: Name, Seitenzahl, Datum mit Tooltip, Status. Darunter `+ PDF hochladen` und `+ URL hinzufügen` und `+ Markdown hinzufügen` (jeweils Preview) | Kopfzeile mit Zurück, Name und Verlauf leeren (Mülleimer, rot). Verlauf. Unten Eingabefeld mit `Fragen`, darunter die Auswahl des Zugangs | Leer bis zum ersten Klick auf Zitat oder Quelle, danach Seite mit markierter Stelle |
 
 Bei einem Demo-Notebook steht im Verlauf-Kopf hinter dem Namen das Badge `Demo`. Beim geteilten Demo steht darunter für Admins die Notiz „Demo-Notebook: Alle Admins bearbeiten es, User können es kopieren.“ Die Kopie eines Users hat nur das Badge.
 

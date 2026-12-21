@@ -11,6 +11,7 @@ import { SourcesRefresher } from "./sources-refresher";
 import { UploadSource, type UploadActionResult } from "./upload-source";
 
 const URL_PREVIEW_HINT = "Vorschau: URLs als Quelle sind noch nicht verfügbar.";
+const MARKDOWN_PREVIEW_HINT = "Vorschau: Markdown-Dateien als Quelle sind noch nicht verfügbar.";
 
 export type SourcesMode = "edit" | "view";
 
@@ -95,6 +96,7 @@ export function SourcesPanel({
         <>
           <UploadSource notebookId={notebookId} start={start} complete={complete} />
           <DisabledButton reason={URL_PREVIEW_HINT}>+ URL hinzufügen</DisabledButton>
+          <DisabledButton reason={MARKDOWN_PREVIEW_HINT}>+ Markdown hinzufügen</DisabledButton>
         </>
       ) : null}
     </div>

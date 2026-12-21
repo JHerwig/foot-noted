@@ -34,18 +34,29 @@ const DESKTOP_ONLY_SPECS = [
 // Specs that change something shared by the whole database: the one demo notebook, or the access
 // settings of the admin. They run alone, after all other
 // specs and one after the other, because every admin of a parallel spec would see it (#258).
+// The user list of the admin is paged, so the specs that look for their user in it belong here too:
+// with more than one page of parallel test users, theirs would not be on the first page.
 const SINGLETON_SPECS = [
   "demo-notebook",
   "demo-switch",
   "demo-admin-writes",
   "demo-delete",
   "access-settings",
+  "admin-users",
+  "protected-user",
 ].map((name) => `**/${name}.spec.ts`);
 
-// A project per spec, each one waiting for the one before, so that no two of them run together.
-const singletonProjects = SINGLETON_SPECS.map((spec, index) => ({
+// Singleton specs that have a responsive concern and therefore also run on mobile.
+const MOBILE_SINGLETON_SPECS = ["**/admin-users.spec.ts", "**/protected-user.spec.ts"];
+
+// A project per spec and device, each one waiting for the one before, so that no two of them run together.
+const singletonRuns = SINGLETON_SPECS.flatMap((spec) => [
+  { spec, device: devices["Desktop Chrome"] },
+  ...(MOBILE_SINGLETON_SPECS.includes(spec) ? [{ spec, device: devices["Pixel 7"] }] : []),
+]);
+const singletonProjects = singletonRuns.map(({ spec, device }, index) => ({
   name: `singleton-${index + 1}`,
-  use: devices["Desktop Chrome"],
+  use: device,
   testMatch: spec,
   dependencies: index === 0 ? ["desktop", "mobile"] : [`singleton-${index}`],
 }));
