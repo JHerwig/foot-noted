@@ -60,7 +60,7 @@ Kopf der Quellen-Spalte: Titel „Quellen“, dahinter ein Badge mit der Anzahl 
 
 | Quellen (16,25 bis 18,5 rem) | Verlauf | PDF-Viewer |
 | --- | --- | --- |
-| Karte pro Quelle: Name, Seitenzahl, Datum mit Tooltip, Status. Darunter `+ PDF hochladen` und `+ URL hinzufügen` (Preview) | Kopfzeile mit Zurück, Name und Verlauf leeren (Mülleimer, rot). Verlauf. Unten Eingabefeld, darunter Agentenauswahl und `Fragen` | Leer bis zum ersten Klick auf Zitat oder Quelle, danach Seite mit markierter Stelle |
+| Karte pro Quelle: Name, Seitenzahl, Datum mit Tooltip, Status. Darunter `+ PDF hochladen` und `+ URL hinzufügen` (Preview) | Kopfzeile mit Zurück, Name und Verlauf leeren (Mülleimer, rot). Verlauf. Unten Eingabefeld mit `Fragen`, darunter die Auswahl des Zugangs | Leer bis zum ersten Klick auf Zitat oder Quelle, danach Seite mit markierter Stelle |
 
 Bei einem Demo-Notebook steht im Verlauf-Kopf hinter dem Namen das Badge `Demo`. Beim geteilten Demo steht darunter für Admins die Notiz „Demo-Notebook: Alle Admins bearbeiten es, User können es kopieren.“ Die Kopie eines Users hat nur das Badge.
 
@@ -83,11 +83,11 @@ Mobil: Der Verlauf füllt den Screen. Quellen öffnen über den Button `#Quellen
 - Ergebnis je Frage in bis zu vier aufklappbaren Bereichen, jeder mit Titel und Anzahl als Badge. `Erfolgreiche Treffer` (Badge `success`, geöffnet) zeigt die Antwort mit Zitat und Quelle. Bei mehreren Antworten steht stattdessen die Warnung und darunter `Widersprüchliche Treffer` (Badge `warning`, geöffnet) mit allen Antworten. `Unsichere Treffer` (Badge `warning`) listet Quellen mit gefundener Stelle, die keine angezeigte Antwort zitiert: geöffnet, wenn es keine Antwort gibt, sonst geschlossen. `Fehler` (Badge `danger`, geschlossen) nennt Quellen in Verarbeitung oder mit fehlgeschlagener Suche, je mit dem Knopf `Erneut versuchen`, bis die Funktion kommt (#89) deaktiviert. Kopfzeile mind. 44 px hoch, `aria-expanded`, per Tastatur bedienbar. Quellen ohne passende Stelle stehen nirgends, ebenso fehlerhafte Quellen: Sie werden nicht durchsucht und kommen auch im Suchfortschritt nicht vor. Leere Bereiche entfallen. Findet die Suche keine Passage, steht die Meldung `Keine passende Stelle gefunden`; findet sie Passagen, aber keine belegbare Antwort, steht stattdessen, dass die gefundenen Stellen keine belegbare Antwort enthalten, und die Quellen stehen unter `Unsichere Treffer`.
 - Antwort als Karte, darunter ein Zitat-Button pro Beleg: Dateiname, Seite, Datum, Zitat
 - Widerspruch als eigene Karte in Warnfarbe mit Icon und `Widersprüchliche Quellen`
-- Fehler und Limits als Hinweisbox in Warnfarbe, mit Aktion falls vorhanden (`Erneut versuchen`, `Freigegebenen Key verwenden`)
+- Fehler und Limits als Hinweisbox in Warnfarbe, mit Aktion falls vorhanden (`Erneut versuchen`, `Mit dem nächsten Zugang erneut versuchen`)
 
-### Agentenauswahl
+### Zugang wählen
 
-Popover über dem Eingabefeld. Pro Agent eine Zeile mit Gear-Button rechts, aktiver Agent mit Häkchen. Das Gear öffnet einen Dialog: API-Key, Modell, Key löschen (Mülleimer, rot).
+Dropdown „Zugang“ unter dem Eingabefeld der Frage: `Auto` und die aktiven Zugänge, die der User nutzen darf. Kein Popover, kein Gear.
 
 ### User (Admin)
 
@@ -101,7 +101,7 @@ Popover über dem Eingabefeld. Pro Agent eine Zeile mit Gear-Button rechts, akti
 
 ### Profil
 
-Drei Karten: Darstellung (Dark/Light, auf Mobil zusätzlich im `⋮`-Sheet erreichbar), E-Mail-Adresse (mit deaktiviertem `E-Mail verifizieren`), Passwort ändern. Sie stehen als horizontal zentrierte Flex-Spalten (min 17,5 rem, max 32,5 rem, wachsen bis max) nebeneinander, soweit der Platz reicht, brechen in die nächste Zeile um und stehen auf Mobil untereinander.
+Vier Karten: Darstellung (Dark/Light, auf Mobil zusätzlich im `⋮`-Sheet erreichbar), E-Mail-Adresse (mit deaktiviertem `E-Mail verifizieren`), Passwort ändern, Zugänge (dichte Liste mit Checkbox, Griff und Pfeil-Buttons pro Zugang zum Umsortieren, für Admins darunter die Freigabe pro Zugang). Dazu kommt bei einem eigenen Key die Karte Claude-API-Key. Sie stehen als horizontal zentrierte Flex-Spalten (min 17,5 rem, max 32,5 rem, wachsen bis max) nebeneinander, soweit der Platz reicht, brechen in die nächste Zeile um und stehen auf Mobil untereinander.
 
 Darunter steht „Konto löschen“ als eigene Danger Zone, nicht als vierte Karte: ein abgesetzter Abschnitt mit Rahmen und Titel in `danger` (max 32,5 rem, zentriert), einem Text zu den Folgen und dem Button `Konto löschen` mit Mülleimer-Icon. Bei einem Admin- oder geschützten Konto bleibt der Abschnitt sichtbar, der Button ist dann deaktiviert und erklärt den Grund.
 
