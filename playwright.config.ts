@@ -31,7 +31,9 @@ const DESKTOP_ONLY_SPECS = [
 
 // Specs that create the one shared demo notebook of the database. They run alone, after all other
 // specs and one after the other, because every admin of a parallel spec would see it (#258).
-const SINGLETON_SPECS = ["demo-notebook", "demo-switch"].map((name) => `**/${name}.spec.ts`);
+const SINGLETON_SPECS = ["demo-notebook", "demo-switch", "demo-admin-writes"].map(
+  (name) => `**/${name}.spec.ts`,
+);
 
 // A project per spec, each one waiting for the one before, so that no two of them run together.
 const singletonProjects = SINGLETON_SPECS.map((spec, index) => ({
