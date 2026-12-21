@@ -126,7 +126,7 @@ Details stehen in [features.md](features.md). Persistenz, Fehlerfälle und Mobil
   - [x] `ButtonLink` statt `render={<Link />}` (#250)
   - [ ] `db:seed` und `db:reset` schreiben nicht mehr in die Cloud-Datenbank (#266)
   - [x] Chat: Enter sendet die Frage ab, Shift+Enter fügt einen Zeilenumbruch ein (#240)
-  - [ ] Chat: Frage-Textfeld nach dem Absenden leeren (#241)
+  - [x] Chat: Frage-Textfeld nach dem Absenden leeren (#241)
   - [ ] Chat: „Gesucht nach“ nur anzeigen, wenn sie sich von der Frage unterscheidet (#281)
   - [ ] Notebook: Quellen-Spalte auf Desktop ein- und ausklappen (#194)
   - [x] Desktop-Header: Dark/Light-Switch mit Sonne und Mond (#254)

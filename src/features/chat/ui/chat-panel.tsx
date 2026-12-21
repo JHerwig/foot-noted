@@ -1,7 +1,7 @@
 "use client";
 
 import { Send } from "lucide-react";
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { Button } from "@/shared/ui/button";
 import { ConfirmDeleteDialog, type ConfirmDeleteState } from "@/shared/ui/confirm-delete-dialog";
 import { FormMessage } from "@/shared/ui/form-parts";
@@ -49,6 +49,7 @@ export function ChatPanel({
   accessChoice,
 }: Readonly<ChatPanelProps>) {
   const questionId = useId();
+  const questionField = useRef<HTMLTextAreaElement>(null);
   const [question, setQuestion] = useState("");
   const [asking, setAsking] = useState<string | null>(null);
   const [exchanges, setExchanges] = useState(initialExchanges);
@@ -72,16 +73,22 @@ export function ChatPanel({
     setAsking(asked);
     setError(null);
     setTransient(null);
+    // The question counts as accepted once it is sent. The text comes back if that fails, unless
+    // the user has typed something new in the meantime.
+    setQuestion("");
+    questionField.current?.focus();
+    const restoreQuestion = () => setQuestion((current) => (current === "" ? asked : current));
     try {
       const { result, exchangeId } = await ask(asked);
       if (exchangeId !== null && isStorable(result)) {
         setExchanges((current) => [...current, { id: exchangeId, question: asked, result }]);
-        setQuestion("");
       } else {
         setTransient({ question: asked, result });
+        restoreQuestion();
       }
     } catch {
       setError(ASK_FAILED);
+      restoreQuestion();
     } finally {
       setAsking(null);
     }
@@ -191,6 +198,7 @@ export function ChatPanel({
           </label>
           <textarea
             id={questionId}
+            ref={questionField}
             rows={1}
             value={question}
             onChange={(event) => setQuestion(event.target.value)}
