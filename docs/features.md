@@ -130,12 +130,24 @@ Alle Funktionen sind auf dem Handy benutzbar, ab 360 px.
 
 Regelt, wer mit wessen API-Key das LLM nutzt. Eine Claude Subscription wird nicht verwendet, weder die des Betreibers noch die der User, siehe [ADR 0007](adr/0007-no-subscription-usage-free-tier-provider.md).
 
-### Key-Reihenfolge
+### Zugänge, Freigabe und Reihenfolge
 
-1. Persönlicher API-Key des Users
-2. Key des Betreibers, nur für den Admin und für User, denen der Admin ihn freigegeben hat. Er kommt aus den Umgebungsvariablen, sonst aus der `.env`. Für Testuser ist das der Free Tier: `gpt-oss-120b` über Cloudflare Workers AI, bei Limit oder Ausfall serverseitig über Groq, siehe [ADR 0011](adr/0011-free-tier-cloudflare-with-groq-fallback.md).
+Es gibt vier Zugänge, siehe [ADR 0020](adr/0020-accesses-with-order-and-approval.md):
 
-Ist ein Key ungültig, wird der nächste versucht, für den der User berechtigt ist. Ein User ohne eigenen Key und ohne Freigabe kann nicht suchen und bekommt den Hinweis, einen eigenen Key zu hinterlegen. Es gibt keine Erkennung von Self-Hosting.
+1. **Eigener Claude-Key** des Users. Nutzbar, sobald ein gültiger Key gespeichert ist.
+2. **Betreiber-Key.** Der gespeicherte Claude-Key des Admins, der für freigegebene User mitverwendet wird. Er steht nur zur Verfügung, solange der Admin einen Key gespeichert hat.
+3. **Cloudflare:** `gpt-oss-120b` über Cloudflare Workers AI, siehe [ADR 0011](adr/0011-free-tier-cloudflare-with-groq-fallback.md) für die Modellwahl.
+4. **Groq:** dasselbe Modell über Groq.
+
+Auf der Profilseite steht eine Karte mit der Liste der Zugänge.
+
+- **Aktivieren.** Jeder Eintrag hat eine Checkbox. Ein Zugang, den der User nicht nutzen darf, ist ausgegraut und per Tooltip erklärt (kein Key gespeichert, nicht freigegeben, kein Key des Admins).
+- **Reihenfolge.** Die Liste lässt sich per Drag and Drop umsortieren, gleichwertig per Pfeil-Buttons und Tastatur. Gefragt wird mit den aktiven Zugängen von oben nach unten. Ist einer am Limit, nicht erreichbar oder zu langsam, wird der nächste versucht. Ein abgelehnter Key oder fehlendes Guthaben stoppt die Kette.
+- **Voreinstellung.** Wer nie gewählt hat, bekommt die Reihenfolge des Admins. Es gibt keine eigene globale Voreinstellung.
+- **Freigabe.** Der Admin stellt in derselben Karte pro geteiltem Zugang (Betreiber-Key, Cloudflare, Groq) ein, ob er „für alle“ gilt oder „nur per User-Freigabe“. Voreinstellung: Cloudflare und Groq für alle, Betreiber-Key per Freigabe. Die Freigabe pro User gilt für alle Zugänge, die „nur per User-Freigabe“ sind. Der Admin darf immer.
+- Entzug der Freigabe und Einschränkung eines Zugangs wirken sofort. Was ein User nutzen darf, wird bei jeder Frage serverseitig entschieden. Lässt es sich nicht lesen, wird kein geteilter Zugang verwendet.
+
+Ein User ohne nutzbaren aktiven Zugang kann nicht suchen und bekommt den Hinweis, einen eigenen Key zu hinterlegen. Es gibt keine Erkennung von Self-Hosting.
 
 Hinterlegte API-Keys werden verschlüsselt gespeichert, nie an den Client zurückgegeben und nie geloggt.
 
@@ -143,11 +155,11 @@ Beim Speichern prüft der Server den Key beim Anbieter ([ADR 0018](adr/0018-chec
 
 ### Token-Limits
 
-- Alle, die den Key des Betreibers nutzen (inkl. Admin), teilen sich einen Topf. Der Admin stellt Limit und Zeitfenster ein. Nach Ablauf des Zeitfensters ist das Kontingent wieder frei.
+- Alle, die den Betreiber-Key nutzen (inkl. Admin), teilen sich einen Topf. Er gilt nur für diesen Zugang, nicht für Cloudflare und Groq. Der Admin stellt Limit und Zeitfenster ein. Nach Ablauf des Zeitfensters ist das Kontingent wieder frei.
 - Ist der Topf leer, steht im Verlauf „Möglicherweise unvollständig, Token-Limit erreicht“ und das Eingabefeld ist readonly. Die Agentenauswahl bleibt bedienbar.
-- Die Rate Limits des Free Tiers gelten für alle, die den Key des Betreibers nutzen, gemeinsam. Sie werden getrennt vom Topf erkannt, die Meldung nennt, dass das gemeinsame Kontingent erschöpft ist.
+- Die Rate Limits von Cloudflare und Groq gelten für alle, die den jeweiligen Zugang nutzen, gemeinsam. Sie werden getrennt vom Topf erkannt, die Meldung nennt, dass das gemeinsame Kontingent erschöpft ist.
 - Für eigene Keys gelten diese Grenzen nicht. Limits des Providers werden an der API-Antwort erkannt und getrennt angezeigt: Rate Limit (mit Zeitpunkt, ab dem es weitergeht) und aufgebrauchtes Guthaben.
-- Ist der eigene Key am Limit und der User zusätzlich freigegeben, wird nicht automatisch gewechselt. Der User sieht den Hinweis und einen Button „Freigegebenen Key verwenden“.
+- Ist der eigene Key abgelehnt oder ohne Guthaben, wird nicht automatisch gewechselt. Der User sieht den Hinweis und das Angebot, zum nächsten aktiven Zugang zu wechseln (#279).
 
 ### Admin-Oberfläche
 

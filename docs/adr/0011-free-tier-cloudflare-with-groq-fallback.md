@@ -1,6 +1,6 @@
 # ADR 0011: Free Tier über Cloudflare Workers AI, Groq als Fallback
 
-- **Status:** Accepted
+- **Status:** Superseded by [ADR 0020](0020-accesses-with-order-and-approval.md)
 - **Datum:** 2026-12-17
 
 ## Kontext

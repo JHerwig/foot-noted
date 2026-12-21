@@ -56,9 +56,9 @@ Sie werden beim Start und beim Build mit Zod geprüft. Fehlt eine, bricht die Ap
 | `DATABASE_URL` | Postgres-Verbindung, in der Cloud über den Transaction Pooler |
 | `MAX_ACCOUNTS` | Höchstzahl aller Accounts inkl. Admin und Testuser, Default 10 |
 | `MAX_FILE_MB`, `MAX_PAGES`, `MAX_USER_STORAGE_MB` | Limits für hochgeladene PDFs, Defaults 20 MB pro Datei, 300 Seiten pro PDF, 100 MB Speicher pro User. Der Bucket erlaubt höchstens 20 MB |
-| `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`, `LLM_MODEL` | Free-Tier-KI des Betreibers (Cloudflare Workers AI). Beide Zugangswerte setzen oder keinen; ohne sie läuft die App, beantwortet aber keine Fragen. Modell-Default `@cf/openai/gpt-oss-120b` |
+| `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`, `LLM_MODEL` | Zugang „Cloudflare“ (Workers AI, Free Tier des Betreibers). Beide Zugangswerte setzen oder keinen; ohne sie ist dieser Zugang nicht verfügbar. Ohne Zugang beantwortet die App nur mit Keys der User. Modell-Default `@cf/openai/gpt-oss-120b` |
 | `KEY_ENCRYPTION_SECRET` | Verschlüsselt die API-Keys der Nutzer (32 zufällige Bytes, base64). Ohne ihn läuft die App, Keys lassen sich aber nicht speichern. Ein geänderter Wert macht gespeicherte Keys unlesbar |
-| `GROQ_API_KEY`, `GROQ_MODEL` | Fallback der Free-Tier-KI (Groq): Bei Limit, Ausfall oder Timeout von Cloudflare geht derselbe Request serverseitig an Groq (siehe ADR 0011). Optional; ohne Cloudflare-Zugang beantwortet Groq allein. Modell-Default `openai/gpt-oss-120b` |
+| `GROQ_API_KEY`, `GROQ_MODEL` | Zugang „Groq“, getrennt von Cloudflare. Die Reihenfolge bestimmt der User auf der Profilseite, die Freigabe der Admin (siehe ADR 0020). Optional. Modell-Default `openai/gpt-oss-120b` |
 | `LLM_PROVIDER`, `LLM_FAKE_DELAY_MS` | Nur für Tests: `fake` ersetzt die KI durch eine deterministische Attrappe (E2E setzt es selbst). Auf einer Production-Umgebung wird der Wert abgelehnt |
 | `RATE_LIMIT_SCALE` | Vervielfacht die Limits für Login und Registrierung, Default 1. Nur für Testläufe erhöhen (E2E setzt es selbst) |
 | `ADMIN_USERNAME`, `ADMIN_PASSWORD` | Admin-Account, angelegt von `pnpm db:seed`. Geänderte Werte wirken erst nach `pnpm db:reset` |
