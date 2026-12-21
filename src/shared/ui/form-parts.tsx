@@ -88,11 +88,28 @@ export function Field({
   );
 }
 
-export function FormMessage({ children }: Readonly<{ children: React.ReactNode }>) {
+const MESSAGE_BOX = "bg-warn-bg text-warn rounded-lg p-3 text-sm";
+
+// `action` (e.g. a retry button) sits in a column to the right of the message, inside the box.
+export function FormMessage({
+  children,
+  action,
+}: Readonly<{ children: React.ReactNode; action?: React.ReactNode }>) {
+  if (!action) {
+    return (
+      <p role="alert" className={MESSAGE_BOX}>
+        {children}
+      </p>
+    );
+  }
+
   return (
-    <p role="alert" className="bg-warn-bg text-warn rounded-lg p-3 text-sm">
-      {children}
-    </p>
+    <div className={cn(MESSAGE_BOX, "flex items-center gap-3")}>
+      <p role="alert" className="min-w-0 flex-1">
+        {children}
+      </p>
+      <div className="shrink-0">{action}</div>
+    </div>
   );
 }
 
