@@ -2,7 +2,6 @@ import Link from "next/link";
 import { EllipsisVertical } from "lucide-react";
 import { ROUTES } from "@/shared/config/routes";
 import { HeaderThemeSwitch } from "@/shared/theme/header-theme-switch";
-import { ThemeSwitch } from "@/shared/theme/theme-switch";
 import { NavLink } from "@/shared/ui/nav-link";
 import { navItemClass } from "@/shared/ui/nav-styles";
 import { MoreSheet } from "./more-sheet";
@@ -51,8 +50,8 @@ export function AppShell({ isAdmin, renderLogout, children }: Readonly<AppShellP
         className="bg-card border-line flex h-(--footer-height) items-stretch gap-1 border-t p-1 md:hidden"
       >
         <MoreSheet title="Mehr" triggerIcon={<EllipsisVertical aria-hidden className="size-5" />}>
-          <div className="px-2">
-            <ThemeSwitch />
+          <div className="flex justify-end px-2">
+            <HeaderThemeSwitch />
           </div>
           {isAdmin && <NavLink {...USERS_ITEM} variant="horizontal" className={SHEET_ITEM_CLASS} />}
           <NavLink {...ABOUT_ITEM} variant="horizontal" className={SHEET_ITEM_CLASS} />
