@@ -18,6 +18,7 @@ import {
   getDemoUpdater,
   getNotebookRepository,
   getSharedDemoGateway,
+  ownerOfNotebook,
 } from "../../_lib/notebooks";
 import { protectPrivateArea } from "../../_lib/session";
 import { getNotebookFileServices } from "../../_lib/sources";
@@ -174,8 +175,10 @@ const DELETE_UNAVAILABLE_MESSAGE =
 export async function deleteNotebookAction(notebookId: string): Promise<NotebookFormState> {
   const user = await protectPrivateArea();
   const { lister, remover } = getNotebookFileServices();
-  // The files are listed first: once the notebook is gone, nothing says where they were.
-  const files = await listNotebookFiles(notebookId, { ownerId: user.id, files: lister });
+  // The files of the shared demo lie under the path of its owner, whoever deletes it. They are
+  // listed first: once the notebook is gone, nothing says where they were.
+  const ownerId = await ownerOfNotebook(user, notebookId);
+  const files = await listNotebookFiles(notebookId, { ownerId, files: lister });
   if (files.status === "unavailable") return { formError: DELETE_UNAVAILABLE_MESSAGE };
 
   const result = await deleteNotebook(notebookId, { notebooks: await getNotebookRepository() });

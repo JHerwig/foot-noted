@@ -20,6 +20,8 @@ type ConfirmDeleteDialogProps = {
   triggerLabel: string;
   title: string;
   description: string;
+  // An extra warning under the description, for what the deletion means beyond the thing itself.
+  warning?: string;
   confirmLabel: string;
   // Already bound to the thing to delete, so that the client never names it itself.
   action: () => Promise<ConfirmDeleteState>;
@@ -35,6 +37,7 @@ export function ConfirmDeleteDialog({
   triggerLabel,
   title,
   description,
+  warning,
   confirmLabel,
   action,
   triggerClassName,
@@ -63,6 +66,11 @@ export function ConfirmDeleteDialog({
       <AlertDialogContent>
         <AlertDialogTitle>{title}</AlertDialogTitle>
         <AlertDialogDescription>{description}</AlertDialogDescription>
+        {warning && (
+          <p role="note" className="bg-warn-bg text-warn rounded-lg p-3 text-sm">
+            {warning}
+          </p>
+        )}
         {state.formError && <FormMessage>{state.formError}</FormMessage>}
         <form action={formAction} className="flex flex-col gap-2 sm:flex-row-reverse">
           <Button type="submit" variant="destructive" disabled={isPending}>
