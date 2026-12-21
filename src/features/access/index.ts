@@ -12,6 +12,7 @@ export { createSupabaseAccessPreferences } from "./infrastructure/supabase-acces
 export type { AccessPreferencesStore } from "./infrastructure/supabase-access-preferences";
 export { describeAccesses } from "./application/describe-accesses";
 export type { AccessEntry, DescribedAccesses, DescribeDeps } from "./application/describe-accesses";
+export { setAccessOrder } from "./application/set-access-order";
 export { setAccessActive } from "./application/set-access-active";
 export type { SetActiveDeps } from "./application/set-access-active";
 export { AccessList } from "./ui/access-list";
