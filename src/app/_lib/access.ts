@@ -1,5 +1,10 @@
 import "server-only";
-import { createSupabaseAccessSettings, type AccessDeps } from "@/features/access";
+import {
+  createSupabaseAccessPreferences,
+  createSupabaseAccessSettings,
+  type AccessDeps,
+  type PlanDeps,
+} from "@/features/access";
 import {
   createSupabaseOperatorAccess,
   createSupabaseOperatorKeyOwner,
@@ -7,6 +12,22 @@ import {
 } from "@/features/keys";
 import { getKeyDeps } from "./keys";
 import { getAdminClient } from "./supabase-admin";
+
+// The saved choices of the users, and the order of the admin for those who made none.
+export function getPlanDeps(): PlanDeps {
+  const admin = getAdminClient();
+  const preferences = createSupabaseAccessPreferences(admin);
+  const owner = createSupabaseOperatorKeyOwner(admin);
+  return {
+    preferences,
+    inheritedOrder: {
+      read: async () => {
+        const adminId = await owner.findId();
+        return adminId ? ((await preferences.read(adminId))?.order ?? null) : null;
+      },
+    },
+  };
+}
 
 // What decides, at every question, which shared accesses a user may use (docs/features.md, F9).
 export function getAccessDeps(): AccessDeps {
