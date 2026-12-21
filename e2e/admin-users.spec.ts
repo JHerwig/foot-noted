@@ -1,0 +1,55 @@
+import { expect, test } from "@playwright/test";
+import { adminClient, createTestUser, deleteCreatedUsers } from "../src/test-support/supabase";
+import { signIn } from "./support/sign-in";
+
+test.afterAll(deleteCreatedUsers);
+
+async function flagsOf(userId: string) {
+  const { data } = await adminClient()
+    .from("profiles")
+    .select("operator_key_approved, is_protected")
+    .eq("id", userId)
+    .single();
+  return data;
+}
+
+test("an admin approves, protects and deletes a user", async ({ page }) => {
+  const user = await createTestUser();
+  await signIn(page);
+  await page.goto("/users");
+  const row = page.getByRole("listitem").filter({ hasText: user.username });
+  await expect(row).toContainText("0 Notebooks");
+
+  await row.getByRole("button", { name: `Freigabe für ${user.username} erteilen` }).click();
+  await expect(
+    row.getByRole("button", { name: `Freigabe für ${user.username} entziehen` }),
+  ).toBeVisible();
+  await expect(row.getByRole("img", { name: "freigegeben" })).toBeVisible();
+  expect(await flagsOf(user.id)).toMatchObject({ operator_key_approved: true });
+
+  await row.getByRole("button", { name: `${user.username} schützen` }).click();
+  await expect(row.getByRole("img", { name: "geschützt" })).toBeVisible();
+  await expect(row.getByRole("button", { name: `${user.username} löschen` })).toHaveCount(0);
+  expect(await flagsOf(user.id)).toMatchObject({ is_protected: true });
+
+  await row.getByRole("button", { name: `Schutz für ${user.username} aufheben` }).click();
+  await expect(row.getByRole("button", { name: `${user.username} löschen` })).toBeVisible();
+
+  await row.getByRole("button", { name: `${user.username} löschen` }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Abbrechen" }).click();
+  await expect(row).toBeVisible();
+  await row.getByRole("button", { name: `${user.username} löschen` }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "User löschen" }).click();
+
+  await expect(page.getByRole("listitem").filter({ hasText: user.username })).toHaveCount(0);
+});
+
+test("the admin cannot be deleted from the list", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/users");
+
+  const admin = page.getByRole("listitem").filter({ hasText: "Admin" }).first();
+
+  await expect(admin).toBeVisible();
+  await expect(admin.getByRole("button", { name: /löschen/ })).toHaveCount(0);
+});
