@@ -1,7 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
 import { signIn } from "./support/sign-in";
 
-const themeSwitch = (page: Page) => page.getByRole("switch", { name: "Dunkles Design" });
+const SWITCH_NAME = "Zwischen hellem und dunklem Design wechseln";
+const themeSwitch = (page: Page) =>
+  page.getByRole("main").getByRole("switch", { name: SWITCH_NAME });
 
 for (const systemTheme of ["light", "dark"] as const) {
   test(`without a manual choice the app follows the ${systemTheme} system setting`, async ({
@@ -48,7 +50,7 @@ test("the theme can also be switched from the sheet on mobile", async ({ page, i
   await signIn(page);
 
   await page.getByRole("button", { name: "Mehr" }).click();
-  await page.getByRole("dialog").getByRole("switch", { name: "Dunkles Design" }).click();
+  await page.getByRole("dialog").getByRole("switch", { name: SWITCH_NAME }).click();
 
   await expect(page.locator("html")).toHaveClass(/dark/);
 });
@@ -61,9 +63,7 @@ test("the header switch changes the theme on desktop and the profile shows the s
   await page.emulateMedia({ colorScheme: "light" });
   await signIn(page);
 
-  const headerSwitch = page.getByRole("switch", {
-    name: "Zwischen hellem und dunklem Design wechseln",
-  });
+  const headerSwitch = page.getByRole("switch", { name: SWITCH_NAME });
   await headerSwitch.click();
 
   await expect(page.locator("html")).toHaveClass(/dark/);

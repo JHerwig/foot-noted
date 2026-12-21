@@ -15,7 +15,7 @@ Klickbares Mockup: https://claude.ai/artifact/A9rREWJ88GRsRNaheFV4Zt (privat). D
 - **Desktop:** Header mit App-Name, Notebooks, User (nur Admin), Profil und Über foot-noted, rechts ein Dark/Light-Switch mit Sonne und Mond (textlos, mit `aria-label`) und Abmelden, jeweils Icon mit ausgeschriebenem Label
 - **Mobil:** Header nur mit App-Name. Navigation am unteren Rand, mit dem Daumen erreichbar:
   - links `⋮` mit fester Breite, daneben Profil und Notebooks als Icon-Buttons, die sich den restlichen Platz teilen
-  - `⋮` öffnet ein Bottom Sheet: Dark/Light-Switch, `User` (nur Admin), `Über foot-noted`, `Abmelden`
+  - `⋮` öffnet ein Bottom Sheet: Dark/Light-Switch mit Sonne und Mond (rechtsbündig), `User` (nur Admin), `Über foot-noted`, `Abmelden`
   - Das Sheet endet am oberen Rand der Navigation und deckt sie nicht ab. Die Navigation bleibt bedienbar: `⋮` schaltet das Sheet um, ein anderer Eintrag navigiert und schließt es. So trifft ein zweiter Tipp an der Stelle von `⋮` nie `Abmelden`.
 
 ## Card-Größen
@@ -105,7 +105,7 @@ Seite nur für eingeloggte Nutzer. Eine Karte „Version“ mit gekürztem Commi
 
 ### Profil
 
-Vier Karten: Darstellung (Dark/Light, auf Mobil zusätzlich im `⋮`-Sheet erreichbar), E-Mail-Adresse (mit deaktiviertem `E-Mail verifizieren`), Passwort ändern, Zugänge (dichte Liste mit Checkbox, Griff und Pfeil-Buttons pro Zugang zum Umsortieren, für Admins darunter die Freigabe pro Zugang). Dazu kommt bei einem eigenen Key die Karte Claude-API-Key. Für Admins gibt es zusätzlich die Karte „KI-Provider (Vorschau)“ mit kurzer Beschreibung und dem deaktivierten Button `+ KI-Provider hinzufügen` (Preview). Sie stehen als horizontal zentrierte Flex-Spalten (min 17,5 rem, max 32,5 rem, wachsen bis max) nebeneinander, soweit der Platz reicht, brechen in die nächste Zeile um und stehen auf Mobil untereinander.
+Vier Karten: Darstellung (Dark/Light-Switch mit Sonne und Mond, rechtsbündig, auf Mobil zusätzlich im `⋮`-Sheet erreichbar), E-Mail-Adresse (mit deaktiviertem `E-Mail verifizieren`), Passwort ändern, Zugänge (dichte Liste mit Checkbox, Griff und Pfeil-Buttons pro Zugang zum Umsortieren, für Admins darunter die Freigabe pro Zugang). Dazu kommt bei einem eigenen Key die Karte Claude-API-Key. Für Admins gibt es zusätzlich die Karte „KI-Provider (Vorschau)“ mit kurzer Beschreibung und dem deaktivierten Button `+ KI-Provider hinzufügen` (Preview). Sie stehen als horizontal zentrierte Flex-Spalten (min 17,5 rem, max 32,5 rem, wachsen bis max) nebeneinander, soweit der Platz reicht, brechen in die nächste Zeile um und stehen auf Mobil untereinander.
 
 Darunter steht „Konto löschen“ als eigene Danger Zone, nicht als vierte Karte: ein abgesetzter Abschnitt mit Rahmen und Titel in `danger` (max 32,5 rem, zentriert), einem Text zu den Folgen und dem Button `Konto löschen` mit Mülleimer-Icon. Bei einem Admin- oder geschützten Konto bleibt der Abschnitt sichtbar, der Button ist dann deaktiviert und erklärt den Grund.
 

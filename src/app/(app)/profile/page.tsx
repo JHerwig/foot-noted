@@ -15,7 +15,7 @@ import {
 import { ApiKeyForm, readKeyStatus } from "@/features/keys";
 import { ROUTES } from "@/shared/config/routes";
 import { Page } from "@/shared/layout/page";
-import { ThemeSwitch } from "@/shared/theme/theme-switch";
+import { HeaderThemeSwitch } from "@/shared/theme/header-theme-switch";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 import { DisabledButton } from "@/shared/ui/disabled-button";
 import { LoadError } from "@/shared/ui/load-error";
@@ -70,8 +70,8 @@ export default async function ProfilePage() {
           <CardHeader>
             <CardTitle>Darstellung</CardTitle>
           </CardHeader>
-          <CardContent>
-            <ThemeSwitch />
+          <CardContent className="flex justify-end">
+            <HeaderThemeSwitch />
           </CardContent>
         </Card>
         <Card className={PROFILE_CARD_CLASS}>
