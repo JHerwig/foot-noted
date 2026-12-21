@@ -28,6 +28,9 @@ playwright/.auth/
 supabase/.temp/
 supabase/.branches/
 
+# Generated before dev and build by scripts/generate-about-data.mjs
+.generated/
+
 # Logs
 *.log
 
