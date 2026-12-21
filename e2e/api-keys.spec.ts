@@ -24,12 +24,18 @@ test("a user stores, replaces and deletes a key, and it never comes back to the 
   await page.getByLabel("Claude-API-Key", { exact: true }).fill(KEY);
   await page.getByRole("button", { name: "Key hinterlegen" }).click();
   await expect(page.getByText("Key gespeichert.")).toBeVisible();
-  await expect(page.getByText("…a1B2")).toBeVisible();
+  await expect(page.getByLabel("Claude-API-Key ersetzen")).toHaveAttribute(
+    "placeholder",
+    "••••a1B2",
+  );
   await expect(page.getByLabel("Claude-API-Key ersetzen")).toHaveValue("");
 
   await page.reload();
   await page.waitForLoadState("networkidle");
-  await expect(page.getByText("…a1B2")).toBeVisible();
+  await expect(page.getByLabel("Claude-API-Key ersetzen")).toHaveAttribute(
+    "placeholder",
+    "••••a1B2",
+  );
   expect(await page.content()).not.toContain(KEY);
 
   const stored = await adminClient()
@@ -40,7 +46,10 @@ test("a user stores, replaces and deletes a key, and it never comes back to the 
 
   await page.getByLabel("Claude-API-Key ersetzen").fill(OTHER_KEY);
   await page.getByRole("button", { name: "Key ersetzen" }).click();
-  await expect(page.getByText("…zZ9y")).toBeVisible();
+  await expect(page.getByLabel("Claude-API-Key ersetzen")).toHaveAttribute(
+    "placeholder",
+    "••••zZ9y",
+  );
 
   await page.getByRole("button", { name: "Key löschen" }).click();
   await expect(page.getByText("Key gelöscht.")).toBeVisible();
@@ -55,7 +64,10 @@ test("the key of one user is not shown to another", async ({ page, browser, base
   await page.waitForLoadState("networkidle");
   await page.getByLabel("Claude-API-Key", { exact: true }).fill(KEY);
   await page.getByRole("button", { name: "Key hinterlegen" }).click();
-  await expect(page.getByText("…a1B2")).toBeVisible();
+  await expect(page.getByLabel("Claude-API-Key ersetzen")).toHaveAttribute(
+    "placeholder",
+    "••••a1B2",
+  );
 
   const stranger = await browser.newContext({ baseURL });
   const strangerPage = await stranger.newPage();

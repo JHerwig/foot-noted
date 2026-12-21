@@ -36,7 +36,8 @@ export default async function ProfilePage() {
     isProtected: false,
   };
 
-  const keyStatus = await readKeyStatus(user.id, "claude", getKeyDeps());
+  const keyDeps = getKeyDeps();
+  const keyStatus = await readKeyStatus(user.id, "claude", keyDeps);
 
   return (
     <Page title="Profil">
@@ -81,6 +82,7 @@ export default async function ProfilePage() {
             ) : (
               <ApiKeyForm
                 providerLabel="Claude"
+                encryptionReady={keyDeps.cipher !== null}
                 hint={keyStatus.status === "set" ? keyStatus.hint : null}
                 save={saveClaudeKeyAction}
                 remove={removeClaudeKeyAction}
