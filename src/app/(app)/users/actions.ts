@@ -7,9 +7,11 @@ import {
   setProtection,
   type ChangeResult,
 } from "@/features/admin";
+import { listUserFiles, removeFiles } from "@/features/sources";
 import { ROUTES } from "@/shared/config/routes";
 import type { ConfirmDeleteState } from "@/shared/ui/confirm-delete-dialog";
 import { protectAdminArea } from "../../_lib/session";
+import { getNotebookFileServices } from "../../_lib/sources";
 import { getUserDirectory } from "../../_lib/users";
 
 const DELETE_MESSAGES: Record<Exclude<ChangeResult["status"], "done">, string> = {
@@ -34,8 +36,15 @@ export async function setProtectionAction(userId: string, isProtected: boolean):
 
 export async function deleteUserAction(userId: string): Promise<ConfirmDeleteState> {
   const admin = await protectAdminArea();
+  // The files are listed first: once the user is gone, nothing says where they were.
+  const { lister, remover } = getNotebookFileServices();
+  const files = await listUserFiles(userId, { files: lister });
+  if (files.status === "unavailable") return { formError: DELETE_MESSAGES.unavailable };
+
   const result = await deleteUser(admin, userId, getUserDirectory());
   if (result.status === "done") {
+    // Files that could not be removed are not reachable through the app any more.
+    await removeFiles(files.paths, remover);
     revalidatePath(ROUTES.users);
     return { done: true };
   }

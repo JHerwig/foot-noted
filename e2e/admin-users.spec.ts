@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { adminClient, createTestUser, deleteCreatedUsers } from "../src/test-support/supabase";
+import { insertPdfSource } from "./support/pdf-files";
 import { signIn } from "./support/sign-in";
+import { createNotebook } from "./support/sources";
 
 test.afterAll(deleteCreatedUsers);
 
@@ -52,4 +54,23 @@ test("the admin cannot be deleted from the list", async ({ page }) => {
 
   await expect(admin).toBeVisible();
   await expect(admin.getByRole("button", { name: /löschen/ })).toHaveCount(0);
+});
+
+test("deleting a user also removes the files in the bucket", async ({ page }) => {
+  const user = await createTestUser();
+  const notebookId = await createNotebook(user);
+  await insertPdfSource(user, notebookId, "Vertrag.pdf", ["Eine Seite."]);
+  const { data: before } = await adminClient().storage.from("sources").list(user.id);
+  expect(before).toHaveLength(1);
+  await signIn(page);
+  await page.goto("/users");
+  const row = page.getByRole("listitem").filter({ hasText: user.username });
+
+  await row.getByRole("button", { name: `${user.username} löschen` }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "User löschen" }).click();
+  await expect(row).toHaveCount(0);
+
+  await expect
+    .poll(async () => (await adminClient().storage.from("sources").list(user.id)).data)
+    .toHaveLength(0);
 });

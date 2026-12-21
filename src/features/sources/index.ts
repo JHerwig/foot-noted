@@ -33,6 +33,7 @@ export { createSupabaseIndexStore } from "./infrastructure/supabase-index-store"
 export { createSupabaseChunkSearch } from "./infrastructure/supabase-chunk-search";
 export { deleteSource } from "./application/delete-source";
 export { listNotebookFiles, removeFiles } from "./application/notebook-files";
+export { listUserFiles } from "./application/user-files";
 export {
   createSupabaseFileRemover,
   createSupabaseNotebookFiles,

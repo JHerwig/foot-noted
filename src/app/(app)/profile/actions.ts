@@ -12,10 +12,12 @@ import {
   type SharedAccess,
 } from "@/features/access";
 import { removeApiKey, saveApiKey, type ApiKeyFormState } from "@/features/keys";
+import { listUserFiles, removeFiles } from "@/features/sources";
 import { ROUTES } from "@/shared/config/routes";
 import { getAccountRemovalGateway } from "../../_lib/accounts";
 import { getAccessSettingsAsUser, getPlanDeps } from "../../_lib/access";
 import { getKeyDeps } from "../../_lib/keys";
+import { getNotebookFileServices } from "../../_lib/sources";
 import {
   getCredentialGateway,
   getPasswordAuthenticator,
@@ -82,7 +84,12 @@ export async function changePasswordAction(
 }
 
 export async function deleteAccountAction(): Promise<{ formError?: string }> {
-  await protectPrivateArea();
+  const user = await protectPrivateArea();
+  // The files are listed first: once the account is gone, nothing says where they were.
+  const { lister, remover } = getNotebookFileServices();
+  const files = await listUserFiles(user.id, { files: lister });
+  if (files.status === "unavailable") return { formError: UNAVAILABLE_MESSAGE };
+
   const result = await deleteAccount({
     users: await getUserGateway(),
     profile: await getProfileGateway(),
@@ -92,6 +99,8 @@ export async function deleteAccountAction(): Promise<{ formError?: string }> {
 
   switch (result.status) {
     case "deleted":
+      // Files that could not be removed are not reachable through the app any more.
+      await removeFiles(files.paths, remover);
       redirect(ROUTES.login);
     case "not-allowed":
       return { formError: "Dieses Konto kann nicht gelöscht werden." };

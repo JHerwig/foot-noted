@@ -5,7 +5,9 @@ import {
   deleteCreatedUsers,
   type TestUser,
 } from "../src/test-support/supabase";
+import { insertPdfSource } from "./support/pdf-files";
 import { signInWithoutForm } from "./support/session";
+import { createNotebook } from "./support/sources";
 
 test.afterAll(deleteCreatedUsers);
 
@@ -86,4 +88,19 @@ test("the delete button sits in its own danger zone below the cards", async ({ p
   const cardsBottom = (await page.getByText("Passwort ändern").first().boundingBox())?.y ?? 0;
   const zoneTop = (await dangerZone.boundingBox())?.y ?? 0;
   expect(zoneTop).toBeGreaterThan(cardsBottom);
+});
+
+test("a confirmed deletion also removes the files in the bucket", async ({ page }) => {
+  const user = await createTestUser();
+  const notebookId = await createNotebook(user);
+  await insertPdfSource(user, notebookId, "Vertrag.pdf", ["Eine Seite."]);
+  await signInAs(page, user);
+
+  await openDialog(page);
+  await page.getByRole("button", { name: "Konto endgültig löschen" }).click();
+  await expect(page).toHaveURL(/\/login$/);
+
+  await expect
+    .poll(async () => (await adminClient().storage.from("sources").list(user.id)).data)
+    .toHaveLength(0);
 });
