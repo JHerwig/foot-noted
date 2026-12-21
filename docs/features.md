@@ -139,6 +139,8 @@ Ist ein Key ungültig, wird der nächste versucht, für den der User berechtigt 
 
 Hinterlegte API-Keys werden verschlüsselt gespeichert, nie an den Client zurückgegeben und nie geloggt.
 
+Beim Speichern prüft der Server den Key beim Anbieter ([ADR 0018](adr/0018-check-api-keys-when-saving.md)). Ein Key ohne Guthaben oder am Limit gilt als gültig. Ein abgelehnter Key wird nicht gespeichert, der User sieht eine Warnung. Ist der Anbieter nicht erreichbar, wird der Key ebenfalls nicht gespeichert, mit dem Hinweis, es später noch einmal zu versuchen.
+
 ### Token-Limits
 
 - Alle, die den Key des Betreibers nutzen (inkl. Admin), teilen sich einen Topf. Der Admin stellt Limit und Zeitfenster ein. Nach Ablauf des Zeitfensters ist das Kontingent wieder frei.
