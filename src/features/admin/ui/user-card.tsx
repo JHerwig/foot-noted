@@ -43,6 +43,7 @@ export function UserCard({
   notebooks,
   notebookSort,
 }: Readonly<UsersListActions & { user: UserOverview; notebookSort: NotebookSortControl }>) {
+  const cannotBeDeleted = user.role === "admin" || user.isProtected;
   return (
     <li className="border-line bg-card flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3">
       <div className="flex min-w-0 flex-col gap-1">
@@ -83,7 +84,8 @@ export function UserCard({
         >
           {user.isProtected ? <Lock aria-hidden /> : <LockOpen aria-hidden />}
         </UserActionButton>
-        {user.role === "admin" || user.isProtected ? null : (
+        {/* The slot stays when the button is unavailable, so the other buttons never shift under a fast tap. */}
+        <div className={cannotBeDeleted ? "invisible" : undefined}>
           <ConfirmDeleteDialog
             triggerLabel={`${user.username} löschen`}
             title={`${user.username} löschen?`}
@@ -92,7 +94,7 @@ export function UserCard({
             confirmLabel="User löschen"
             action={remove.bind(null, user.id)}
           />
-        )}
+        </div>
       </div>
       {notebooks && user.role === "user" ? (
         <UserNotebooks
