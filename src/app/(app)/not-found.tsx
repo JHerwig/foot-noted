@@ -1,7 +1,6 @@
-import Link from "next/link";
 import { ROUTES } from "@/shared/config/routes";
 import { Page } from "@/shared/layout/page";
-import { Button } from "@/shared/ui/button";
+import { ButtonLink } from "@/shared/ui/button-link";
 
 export default function NotFound() {
   return (
@@ -10,9 +9,9 @@ export default function NotFound() {
         <p className="text-muted-foreground text-sm">
           Diese Seite gibt es nicht, oder sie gehört zu einem anderen Konto.
         </p>
-        <Button variant="outline" render={<Link href={ROUTES.notebooks} />}>
+        <ButtonLink variant="outline" href={ROUTES.notebooks}>
           Zu den Notebooks
-        </Button>
+        </ButtonLink>
       </div>
     </Page>
   );

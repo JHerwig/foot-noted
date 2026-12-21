@@ -123,16 +123,16 @@ Details stehen in [features.md](features.md). Persistenz, Fehlerfälle und Mobil
   - [x] Vorschau „Mehrere KI-Provider“ im Profil des Admins (#101)
 - [ ] M10: Refactoring, QoL und kleine Anpassungen. Sammelt Aufräumarbeiten, Komfortverbesserungen und kleine Korrekturen, die keinem Feature-Meilenstein gehören.
   - [ ] Import-Aliase statt tiefer relativer Pfade (#185)
-  - [ ] `ButtonLink` statt `render={<Link />}` (#250)
+  - [x] `ButtonLink` statt `render={<Link />}` (#250)
   - [ ] `db:seed` und `db:reset` schreiben nicht mehr in die Cloud-Datenbank (#266)
-  - [ ] Chat: Enter sendet die Frage ab, Shift+Enter fügt einen Zeilenumbruch ein (#240)
-  - [ ] Chat: Frage-Textfeld nach dem Absenden leeren (#241)
+  - [x] Chat: Enter sendet die Frage ab, Shift+Enter fügt einen Zeilenumbruch ein (#240)
+  - [x] Chat: Frage-Textfeld nach dem Absenden leeren (#241)
   - [ ] Chat: „Gesucht nach“ nur anzeigen, wenn sie sich von der Frage unterscheidet (#281)
   - [ ] Notebook: Quellen-Spalte auf Desktop ein- und ausklappen (#194)
   - [x] Desktop-Header: Dark/Light-Switch mit Sonne und Mond (#254)
   - [ ] API-Key als Placeholder im Eingabefeld anzeigen (#278)
   - [ ] Demo-Notebook: Schalter „Als Demo verwenden“ schaltet aus und tauscht (#276)
-  - [ ] Kleine UI-Änderungen (Sammel-Issue, #203)
+  - [x] Kleine UI-Änderungen (Sammel-Issue, #203)
 
 Ein Meilenstein ist fertig, wenn:
 

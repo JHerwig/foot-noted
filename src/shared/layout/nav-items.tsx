@@ -8,7 +8,7 @@ export const NOTEBOOKS_ITEM = {
 };
 export const USERS_ITEM = {
   href: ROUTES.users,
-  label: "User",
+  label: "Users",
   icon: <Users aria-hidden className="size-5" />,
 };
 export const PROFILE_ITEM = {
