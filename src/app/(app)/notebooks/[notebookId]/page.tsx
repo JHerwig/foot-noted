@@ -14,7 +14,7 @@ import {
 } from "@/features/sources";
 import { Page } from "@/shared/layout/page";
 import { LoadError } from "@/shared/ui/load-error";
-import { getNotebookRepository } from "../../../_lib/notebooks";
+import { getNotebookRepository, ownerOfNotebook } from "../../../_lib/notebooks";
 import { protectPrivateArea, sessionConfig } from "../../../_lib/session";
 import { getSourceReader, getSourceSizeReader, getUploadContext } from "../../../_lib/sources";
 import {
@@ -53,7 +53,9 @@ export default async function NotebookPage({
     );
   }
 
-  const totalUsage = await getStorageUsage(user.id, getUploadContext(user.id));
+  // The files of the shared demo count for its owner, whoever works in it.
+  const ownerId = await ownerOfNotebook(user, notebookId);
+  const totalUsage = await getStorageUsage(ownerId, getUploadContext(ownerId));
   const sizes = await getSourceSizes(notebookId, { sizes: await getSourceSizeReader() });
   const usage = notebookStorageUsage(totalUsage, sizes);
 

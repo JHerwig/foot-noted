@@ -40,6 +40,7 @@ import {
   getUploadContext,
 } from "../../../_lib/sources";
 import { getLlmProvider } from "../../../_lib/llm";
+import { ownerOfNotebook, ownerOfSource } from "../../../_lib/notebooks";
 import { getAdminClient } from "../../../_lib/supabase-admin";
 import { protectPrivateArea, sessionConfig } from "../../../_lib/session";
 
@@ -59,7 +60,8 @@ export async function startUploadAction(
   const parsed = startInput.safeParse(input);
   if (!parsed.success) return { ok: false, message: INVALID_REQUEST };
 
-  const result = await startUpload(parsed.data, getUploadContext(user.id));
+  const ownerId = await ownerOfNotebook(user, parsed.data.notebookId);
+  const result = await startUpload(parsed.data, getUploadContext(ownerId));
   if (result.status === "ready-to-upload") {
     return { ok: true, sourceId: result.sourceId, uploadUrl: result.uploadUrl };
   }
@@ -73,10 +75,11 @@ export async function completeUploadAction(sourceId: unknown): Promise<UploadAct
   const user = await protectPrivateArea();
   if (typeof sourceId !== "string") return { ok: false, message: INVALID_REQUEST };
 
-  const result = await completeUpload(sourceId, getUploadContext(user.id));
+  const ownerId = await ownerOfSource(user, sourceId);
+  const result = await completeUpload(sourceId, getUploadContext(ownerId));
   if (result.status === "processing") {
     // The response must not wait for the extraction, which can take up to its time limit.
-    after(() => processAndIndexSource(sourceId, getProcessingContext(user.id)));
+    after(() => processAndIndexSource(sourceId, getProcessingContext(ownerId)));
     return { ok: true };
   }
   return { ok: false, message: completeMessage(result, getMaxFileMb()) };
@@ -86,9 +89,10 @@ export async function retrySourceAction(sourceId: unknown): Promise<UploadAction
   const user = await protectPrivateArea();
   if (typeof sourceId !== "string") return { ok: false, message: INVALID_REQUEST };
 
-  const result = await retrySource(sourceId, getRetryContext(user.id));
+  const ownerId = await ownerOfSource(user, sourceId);
+  const result = await retrySource(sourceId, getRetryContext(ownerId));
   if (result.status === "restarted") {
-    after(() => processAndIndexSource(sourceId, getProcessingContext(user.id)));
+    after(() => processAndIndexSource(sourceId, getProcessingContext(ownerId)));
   }
   const message = retryMessage(result);
   return message ? { ok: false, message } : { ok: true };
@@ -101,8 +105,9 @@ export async function deleteSourceAction(sourceId: unknown): Promise<ConfirmDele
   const user = await protectPrivateArea();
   if (typeof sourceId !== "string") return { formError: INVALID_REQUEST };
 
-  const { sources, storage } = getUploadContext(user.id);
-  const result = await deleteSource(sourceId, { ownerId: user.id, sources, storage });
+  const ownerId = await ownerOfSource(user, sourceId);
+  const { sources, storage } = getUploadContext(ownerId);
+  const result = await deleteSource(sourceId, { ownerId, sources, storage });
   // A source that is already gone is what the user wanted.
   if (result.status === "unavailable") return { formError: DELETE_FAILED };
   revalidatePath(ROUTES.notebooks, "layout");
@@ -132,6 +137,7 @@ export async function askAction(notebookId: unknown, question: unknown): Promise
     return { result: NOT_A_QUESTION, exchangeId: null };
   }
 
+  const ownerId = await ownerOfNotebook(user, notebookId);
   const { config, deps } = await answerDependencies();
   const history = await loadHistory(notebookId, { history: createSupabaseHistoryReader(config) });
   const result = await answerQuestion(
@@ -147,7 +153,7 @@ export async function askAction(notebookId: unknown, question: unknown): Promise
   try {
     const exchangeId = await createSupabaseHistoryWriter(getAdminClient()).append(
       notebookId,
-      user.id,
+      ownerId,
       question.trim(),
       result,
     );
@@ -164,11 +170,12 @@ export async function retryAction(notebookId: unknown, exchangeId: unknown): Pro
     return { status: "not-found" };
   }
 
+  const ownerId = await ownerOfNotebook(user, notebookId);
   const { config, deps } = await answerDependencies();
   const reader = createSupabaseHistoryReader(config);
   const writer = createSupabaseHistoryWriter(getAdminClient());
   const outcome = await retryExchange(
-    { notebookId, exchangeId, ownerId: user.id },
+    { notebookId, exchangeId, ownerId },
     {
       history: { list: (id) => reader.list(id), replace: (...args) => writer.replace(...args) },
       answer: (question, context) =>
@@ -184,7 +191,8 @@ export async function clearHistoryAction(notebookId: unknown): Promise<ConfirmDe
   const user = await protectPrivateArea();
   if (typeof notebookId !== "string") return { formError: INVALID_REQUEST };
 
-  const outcome = await clearHistory(notebookId, user.id, {
+  const ownerId = await ownerOfNotebook(user, notebookId);
+  const outcome = await clearHistory(notebookId, ownerId, {
     history: createSupabaseHistoryWriter(getAdminClient()),
   });
   return outcome === "cleared" ? { done: true } : { formError: CLEAR_FAILED };
