@@ -7,3 +7,6 @@ export { ApiKeyForm } from "./ui/api-key-form";
 export type { ApiKeyFormState } from "./ui/api-key-form";
 export { createSupabaseOperatorAccess } from "./infrastructure/supabase-operator-access";
 export type { OperatorAccess } from "./infrastructure/supabase-operator-access";
+export { resolveOperatorKey } from "./application/operator-key";
+export type { OperatorKeyOwner } from "./application/operator-key";
+export { createSupabaseOperatorKeyOwner } from "./infrastructure/supabase-operator-key-owner";
