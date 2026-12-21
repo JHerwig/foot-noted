@@ -17,7 +17,7 @@ import {
 
 const SECONDS_PER_HOUR = 3600;
 
-export const metadata: Metadata = { title: "User" };
+export const metadata: Metadata = { title: "Users" };
 
 export default async function UsersPage() {
   const admin = await protectAdminArea();
@@ -27,7 +27,7 @@ export default async function UsersPage() {
     .catch(() => null);
 
   return (
-    <Page title="User">
+    <Page title="Users">
       <div className="flex flex-col gap-6">
         {result.status === "ok" ? (
           <UsersList
