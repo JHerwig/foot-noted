@@ -114,3 +114,48 @@ test("an admin has no notebook rows to open", async ({ page }) => {
   await expect(admin).toBeVisible();
   await expect(admin.getByRole("button", { name: /Notebooks von/ })).toHaveCount(0);
 });
+
+test("an admin filters the user list and the filter survives a reload", async ({ page }) => {
+  const user = await createTestUser();
+  await signIn(page);
+  await page.goto("/users");
+
+  await page.getByRole("searchbox", { name: "Nickname" }).fill(user.username);
+
+  const list = page.getByRole("list", { name: "User", exact: true });
+  await expect(list.getByRole("listitem")).toHaveCount(1);
+  await expect(page.getByText(/^1 von \d+ Usern$/)).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`q=${user.username}`));
+  await page.reload();
+  await expect(page.getByRole("searchbox", { name: "Nickname" })).toHaveValue(user.username);
+  await expect(list.getByRole("listitem")).toHaveCount(1);
+
+  await page.getByRole("combobox", { name: "Freigegeben" }).selectOption("yes");
+  await expect(page.getByText("Kein User passt zu den Filtern.")).toBeVisible();
+  await page.getByRole("button", { name: "Filter zurücksetzen" }).click();
+  await expect(page.getByRole("searchbox", { name: "Nickname" })).toHaveValue("");
+  await expect(page).not.toHaveURL(/q=/);
+});
+
+test("an admin sorts the user list, the sorting is in the URL and the controls are touchable", async ({
+  page,
+}) => {
+  await signIn(page);
+  await page.goto("/users?sort=storage&dir=desc&page=nonsense");
+
+  await expect(
+    page.getByRole("button", { name: "Speicher sortieren, aktuell absteigend" }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: /^Nickname sortieren/ }).click();
+  await expect(page).toHaveURL(/\/users$/);
+
+  const controls = [
+    page.getByRole("searchbox", { name: "Nickname" }),
+    page.getByRole("combobox", { name: "Freigegeben" }),
+    page.getByRole("combobox", { name: "Geschützt" }),
+    ...(await page.getByRole("group", { name: "User sortieren" }).getByRole("button").all()),
+  ];
+  for (const control of controls) {
+    expect((await control.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+  }
+});
