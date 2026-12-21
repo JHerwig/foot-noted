@@ -4,3 +4,9 @@ export { ACCESS_SCOPES, DEFAULT_ACCESS_SETTINGS, SHARED_ACCESSES } from "./domai
 export type { AccessScope, AccessSettings, SharedAccess } from "./domain/access";
 export { createSupabaseAccessSettings } from "./infrastructure/supabase-access-settings";
 export type { AccessSettingsStore } from "./infrastructure/supabase-access-settings";
+export { planAccesses } from "./application/plan-accesses";
+export type { PlanDeps } from "./application/plan-accesses";
+export { ACCESSES, DEFAULT_ACCESS_ORDER, parsePreferences } from "./domain/preferences";
+export type { Access, AccessPreferences } from "./domain/preferences";
+export { createSupabaseAccessPreferences } from "./infrastructure/supabase-access-preferences";
+export type { AccessPreferencesStore } from "./infrastructure/supabase-access-preferences";
