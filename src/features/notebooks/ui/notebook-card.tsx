@@ -30,7 +30,7 @@ export function NotebookCard({
 }: Readonly<NotebookCardProps>) {
   return (
     <Card>
-      <CardContent className="flex flex-wrap items-center justify-between gap-2">
+      <CardContent className="flex flex-col gap-2">
         <div className="flex min-w-0 flex-col gap-1">
           <div>
             <div className="flex flex-wrap items-center gap-2">
@@ -45,7 +45,7 @@ export function NotebookCard({
             {notebook.sourceCount} Quellen · {notebook.questionCount} Fragen
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex gap-2 self-end">
           <RenameNotebookDialog
             name={notebook.name}
             demoSwitch={demoSwitch}
