@@ -30,8 +30,16 @@ const DESKTOP_ONLY_SPECS = [
 ];
 
 // Specs that create the one shared demo notebook of the database. They run alone, after all other
-// specs, because every admin of a parallel spec would see it (#258).
-const SINGLETON_SPECS = ["**/demo-*.spec.ts"];
+// specs and one after the other, because every admin of a parallel spec would see it (#258).
+const SINGLETON_SPECS = ["demo-notebook", "demo-switch"].map((name) => `**/${name}.spec.ts`);
+
+// A project per spec, each one waiting for the one before, so that no two of them run together.
+const singletonProjects = SINGLETON_SPECS.map((spec, index) => ({
+  name: `singleton-${index + 1}`,
+  use: devices["Desktop Chrome"],
+  testMatch: spec,
+  dependencies: index === 0 ? ["desktop", "mobile"] : [`singleton-${index}`],
+}));
 
 // The same for single cases of specs that otherwise have a responsive concern (#214). Each entry
 // is the start of the title of a case, so a renamed case shows up as a case that runs on mobile
@@ -102,12 +110,7 @@ export default defineConfig({
       testIgnore: [...DESKTOP_ONLY_SPECS, ...SINGLETON_SPECS],
       grepInvert: desktopOnlyCases,
     },
-    {
-      name: "singleton",
-      use: devices["Desktop Chrome"],
-      testMatch: SINGLETON_SPECS,
-      dependencies: ["desktop", "mobile"],
-    },
+    ...singletonProjects,
   ],
   webServer: {
     // The CI job builds in parallel to the database start, see ci.yml.

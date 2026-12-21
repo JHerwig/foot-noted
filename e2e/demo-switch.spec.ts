@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { adminClient, createTestUser, deleteCreatedUsers } from "../src/test-support/supabase";
 import { signInWithoutForm } from "./support/session";
 
-// The shared demo is one notebook for the whole database, so this spec runs alone in the singleton
+// The shared demo is one notebook for the whole database, so this spec runs alone in its singleton
 // project (see playwright.config.ts).
 async function removeDemos() {
   const { error } = await adminClient().from("notebooks").delete().not("demo_kind", "is", null);
