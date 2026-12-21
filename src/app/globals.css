@@ -34,6 +34,12 @@
   --radius-sheet: 20px;
   --sources-column-min: 16.25rem;
   --sources-column-max: 18.5rem;
+  --sources-column-collapsed: 3.5rem;
+  --sources-column: clamp(var(--sources-column-min), 25vw, var(--sources-column-max));
+
+  /* Slide of the sources column and the PDF viewer when the column collapses or expands. */
+  --motion-duration-layout: 250ms;
+  --motion-ease-layout: cubic-bezier(0.2, 0, 0, 1);
 
   /* Bottom navigation: one 44px touch target, 4px padding on both sides and the 1px top border. The
      mobile sheet ends at this height so that it never covers the navigation. */
