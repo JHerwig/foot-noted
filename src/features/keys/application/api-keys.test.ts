@@ -223,3 +223,63 @@ describe("readKeyStatus after the encryption secret changed", () => {
     });
   });
 });
+
+describe("saveApiKey with a check at the provider", () => {
+  const verifying = (verdict: "valid" | "invalid" | "unreachable") => {
+    const checked: string[] = [];
+    const verifier: NonNullable<KeyDeps["verifier"]> = {
+      async verify(_provider, key) {
+        checked.push(key);
+        return verdict;
+      },
+    };
+    return { verifier, checked };
+  };
+
+  it("stores a key the provider accepts, after checking it", async () => {
+    const { verifier, checked } = verifying("valid");
+    const { deps, rows } = setUp({ verifier });
+
+    expect(await saveApiKey("u1", "claude", ` ${KEY} `, deps)).toEqual({
+      status: "saved",
+      hint: "a1B2",
+    });
+    expect(checked).toEqual([KEY]);
+    expect(rows.has("u1:claude")).toBe(true);
+  });
+
+  it("does not store a key the provider refuses", async () => {
+    const { deps, rows } = setUp({ verifier: verifying("invalid").verifier });
+
+    expect(await saveApiKey("u1", "claude", KEY, deps)).toEqual({ status: "rejected" });
+    expect(rows.size).toBe(0);
+  });
+
+  it("does not store a key it could not check, and says so", async () => {
+    const { deps, rows } = setUp({ verifier: verifying("unreachable").verifier });
+
+    expect(await saveApiKey("u1", "claude", KEY, deps)).toEqual({ status: "unverifiable" });
+    expect(rows.size).toBe(0);
+  });
+
+  it("keeps the old key when the new one is refused", async () => {
+    const { deps, rows } = setUp();
+    await saveApiKey("u1", "claude", KEY, deps);
+    const before = rows.get("u1:claude");
+
+    const other = `sk-ant-${"zZ9y".repeat(8)}`;
+    await saveApiKey("u1", "claude", other, { ...deps, verifier: verifying("invalid").verifier });
+
+    expect(rows.get("u1:claude")).toEqual(before);
+  });
+
+  it("asks the provider neither for a key of the wrong shape nor without a secret", async () => {
+    const { verifier, checked } = verifying("valid");
+    const { deps } = setUp({ verifier });
+
+    await saveApiKey("u1", "claude", "nope", deps);
+    await saveApiKey("u1", "claude", KEY, { ...deps, cipher: null });
+
+    expect(checked).toEqual([]);
+  });
+});

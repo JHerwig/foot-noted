@@ -1,6 +1,5 @@
 import { Loader2 } from "lucide-react";
 import { Accordion } from "@/shared/ui/accordion";
-import { Button } from "@/shared/ui/button";
 import { FormMessage } from "@/shared/ui/form-parts";
 import { RetryIconButton } from "@/shared/ui/retry-icon-button";
 import { OpenInViewerButton } from "@/shared/viewer/open-in-viewer-button";
@@ -18,6 +17,11 @@ import {
 } from "./search-messages";
 
 const FIRST_PAGE = 1;
+
+// In the warning box the button has a neutral background and an icon in the warning color, so that it stands out from the message.
+const RETRY_IN_MESSAGE = {
+  className: "border-border bg-card text-warn shadow-sm hover:bg-secondary",
+};
 
 type SourceRef = { id: string; name: string };
 
@@ -72,10 +76,15 @@ export function Outcome({
         <FormMessage>{noAnswerMessage(result.reason)}</FormMessage>
       ) : null}
       {result.status === "provider-error" ? (
-        <FormMessage>{providerErrorMessage(result.reason)}</FormMessage>
-      ) : null}
-      {result.status === "provider-error" && onRetry ? (
-        <RetryButton onRetry={onRetry} retrying={retrying} />
+        <FormMessage
+          action={
+            onRetry ? (
+              <RetryIconButton {...RETRY_IN_MESSAGE} onClick={onRetry} disabled={retrying} />
+            ) : undefined
+          }
+        >
+          {providerErrorMessage(result.reason)}
+        </FormMessage>
       ) : null}
       <Groups
         groups={groups}
@@ -189,21 +198,5 @@ function SourceTitle({ source }: Readonly<{ source: SourceSearchResult }>) {
     >
       {name}
     </OpenInViewerButton>
-  );
-}
-
-function RetryButton({ onRetry, retrying }: Readonly<{ onRetry: () => void; retrying: boolean }>) {
-  return (
-    <Button
-      type="button"
-      variant="outline"
-      size="sm"
-      className="min-h-11 self-start"
-      aria-label="Erneut versuchen"
-      disabled={retrying}
-      onClick={onRetry}
-    >
-      {retrying ? "Wird erneut versucht …" : "Erneut versuchen"}
-    </Button>
   );
 }

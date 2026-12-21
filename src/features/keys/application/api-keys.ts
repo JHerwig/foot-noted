@@ -16,12 +16,23 @@ export type KeyCipher = {
   decrypt(cipher: string): string;
 };
 
-// `cipher` is null when no encryption secret is set up. Then no key can be stored or used.
-export type KeyDeps = { store: KeyStore; cipher: KeyCipher | null };
+// Asks the provider whether it accepts a key. A key without balance or at its limit counts as
+// valid, only a refusal makes it invalid. "unreachable" means nothing is known.
+export type KeyVerifier = {
+  verify(provider: KeyProvider, key: string): Promise<"valid" | "invalid" | "unreachable">;
+};
+
+// `cipher` is null when no encryption secret is set up. Then no key can be stored or used. Without
+// a `verifier` a key is stored without asking the provider.
+export type KeyDeps = { store: KeyStore; cipher: KeyCipher | null; verifier?: KeyVerifier };
 
 export type SaveKeyResult =
   | { status: "saved"; hint: string }
   | { status: "invalid" }
+  // The provider does not accept the key.
+  | { status: "rejected" }
+  // The provider could not be asked, so the key is not stored.
+  | { status: "unverifiable" }
   | { status: "not-configured" }
   | { status: "unavailable" };
 
@@ -35,6 +46,12 @@ export async function saveApiKey(
   const checked = checkApiKey(provider, input);
   if (!checked.ok) return { status: "invalid" };
   if (!deps.cipher) return { status: "not-configured" };
+
+  if (deps.verifier) {
+    const verdict = await deps.verifier.verify(provider, checked.key);
+    if (verdict === "invalid") return { status: "rejected" };
+    if (verdict === "unreachable") return { status: "unverifiable" };
+  }
 
   const hint = hintOf(checked.key);
   try {

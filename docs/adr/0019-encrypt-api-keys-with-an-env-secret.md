@@ -1,4 +1,4 @@
-# ADR 0013: API-Keys mit AES-GCM und einem Secret aus der Umgebung verschlüsseln
+# ADR 0019: API-Keys mit AES-GCM und einem Secret aus der Umgebung verschlüsseln
 
 - **Status:** Accepted
 - **Datum:** 2026-12-17

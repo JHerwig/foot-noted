@@ -93,6 +93,10 @@ export async function deleteAccountAction(): Promise<{ formError?: string }> {
 
 const KEY_MESSAGES = {
   invalid: "Das ist kein gültiger Claude-API-Key. Er beginnt mit „sk-ant-“.",
+  rejected:
+    "Der Anbieter hat diesen Key abgelehnt. Prüfe, ob du ihn vollständig und richtig kopiert hast.",
+  unverifiable:
+    "Der Key konnte gerade nicht beim Anbieter geprüft werden und wurde deshalb nicht gespeichert. Bitte versuche es in einem Moment noch einmal.",
   "not-configured": "Das Speichern von Keys ist auf diesem Server nicht eingerichtet.",
   unavailable: "Der Key konnte gerade nicht gespeichert werden. Bitte versuche es noch einmal.",
 } as const;

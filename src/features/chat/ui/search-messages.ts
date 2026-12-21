@@ -17,12 +17,14 @@ export function describeSourceResult(result: SourceSearchResult): string {
   }
 }
 
-type Refusal = Exclude<SearchNotebookResult["status"], "ok">;
+type Refusal = Exclude<SearchNotebookResult["status"], "ok"> | "no-access";
 
 const REFUSALS: Record<Refusal, string> = {
   "invalid-question":
     "Bitte formuliere eine Frage mit mindestens einem Wort (höchstens 1000 Zeichen).",
   "no-sources": "Lade zuerst ein PDF hoch, dann kannst du Fragen dazu stellen.",
+  "no-access":
+    "Du hast noch keinen KI-Zugang. Hinterlege in deinem Profil einen eigenen Claude-API-Key oder bitte den Admin um Freigabe.",
   "not-configured":
     "In dieser Installation ist noch keine KI eingerichtet, deshalb kann ich keine Fragen beantworten.",
   unavailable:
@@ -53,6 +55,10 @@ const PROVIDER_MESSAGES: Record<ProviderFailure, string> = {
   unavailable: "Die KI ist gerade nicht erreichbar. Bitte versuche es in einem Moment erneut.",
   "invalid-output":
     "Die KI hat keine verwertbare Antwort geliefert. Bitte versuche es noch einmal oder formuliere die Frage anders.",
+  "no-credit":
+    "Das Guthaben deines KI-Zugangs ist aufgebraucht. Lade Guthaben auf oder nutze einen anderen Zugang.",
+  "invalid-key":
+    "Der Anbieter hat deinen API-Key abgelehnt. Prüfe ihn in deinem Profil oder hinterlege einen neuen.",
 };
 
 export function providerErrorMessage(reason: ProviderFailure): string {

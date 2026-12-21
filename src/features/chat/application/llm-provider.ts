@@ -16,6 +16,10 @@ export type LlmResult<T> =
   | { status: "rate-limited" }
   | { status: "timeout" }
   | { status: "unavailable" }
+  // The provider refused the personal key of the user.
+  | { status: "invalid-key" }
+  // The key is valid, but its balance is used up.
+  | { status: "no-credit" }
   | { status: "invalid-output" }
   // No provider is set up in this installation.
   | { status: "not-configured" };

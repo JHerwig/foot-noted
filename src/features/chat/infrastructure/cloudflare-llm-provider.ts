@@ -6,7 +6,7 @@ import {
   type LlmResult,
   type TokenUsage,
 } from "../application/llm-provider";
-import { postJson } from "./llm-http";
+import { operatorFailure, postJson } from "./llm-http";
 
 export const CLOUDFLARE_DEFAULT_MODEL = "@cf/openai/gpt-oss-120b";
 export const CLOUDFLARE_TIMEOUT_MS = 20_000;
@@ -86,7 +86,7 @@ export function createCloudflareLlmProvider(config: CloudflareConfig): LlmProvid
         timeoutMs,
         fetch: doFetch,
       });
-      if (!outcome.ok) return { status: outcome.failure };
+      if (!outcome.ok) return { status: operatorFailure(outcome.failure) };
 
       const envelope = envelopeSchema.safeParse(outcome.json);
       if (!envelope.success || !envelope.data.success) return { status: "invalid-output" };

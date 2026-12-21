@@ -5,7 +5,7 @@ import {
   type LlmRequest,
   type LlmResult,
 } from "../application/llm-provider";
-import { postJson } from "./llm-http";
+import { operatorFailure, postJson } from "./llm-http";
 
 export const GROQ_DEFAULT_MODEL = "openai/gpt-oss-120b";
 export const GROQ_TIMEOUT_MS = 20_000;
@@ -54,7 +54,7 @@ export function createGroqLlmProvider(config: GroqConfig): LlmProvider {
         timeoutMs,
         fetch: doFetch,
       });
-      if (!outcome.ok) return { status: outcome.failure };
+      if (!outcome.ok) return { status: operatorFailure(outcome.failure) };
 
       const completion = completionSchema.safeParse(outcome.json);
       const text = completion.success ? completion.data.choices[0]?.message.content : null;
