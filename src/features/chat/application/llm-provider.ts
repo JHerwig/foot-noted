@@ -20,6 +20,8 @@ export type LlmResult<T> =
   | { status: "invalid-key" }
   // The key is valid, but its balance is used up.
   | { status: "no-credit" }
+  // The shared pool of tokens for the key of the operator is used up.
+  | { status: "pool-empty" }
   | { status: "invalid-output" }
   // No provider is set up in this installation.
   | { status: "not-configured" };

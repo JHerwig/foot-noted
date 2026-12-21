@@ -26,6 +26,8 @@ export async function verifyClaudeKey(
     case "timeout":
     case "unavailable":
     case "not-configured":
+    // Only the shared pool of the operator reports this, never the provider itself.
+    case "pool-empty":
       return "unreachable";
     case "ok":
     case "invalid-output":

@@ -7,6 +7,8 @@ import {
   createGroqLlmProvider,
   providersInOrder,
   unconfiguredLlmProvider,
+  withTokenPool,
+  createSupabaseTokenPool,
   type LlmProvider,
 } from "@/features/chat";
 import {
@@ -47,6 +49,12 @@ function claudeProvider(apiKey: string | null): LlmProvider | null {
 const providerOf = (provider: LlmProvider | null): LlmProvider =>
   provider ?? unconfiguredLlmProvider;
 
+// Everyone who uses the key of the operator shares one pool of tokens. It is not for the other
+// accesses.
+function sharedOperatorProvider(provider: LlmProvider): LlmProvider {
+  return withTokenPool(asOperatorProvider(provider), createSupabaseTokenPool(getAdminClient()));
+}
+
 // What the user may ask with (docs/features.md, F9): the accesses they may use and have not
 // switched off, in their order. Cloudflare and Groq are two accesses of their own, the next one is
 // asked at a limit, a timeout or an outage. Null when nothing is left. The fake of the E2E tests is
@@ -84,7 +92,7 @@ export async function getLlmProviderFor(
       const provider = providerOf(providers[access]);
       return {
         name: access,
-        provider: access === "operator" ? asOperatorProvider(provider) : provider,
+        provider: access === "operator" ? sharedOperatorProvider(provider) : provider,
       };
     }),
   );
