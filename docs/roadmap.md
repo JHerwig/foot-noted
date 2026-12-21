@@ -132,7 +132,7 @@ Details stehen in [features.md](features.md). Persistenz, Fehlerfälle und Mobil
   - [x] Desktop-Header: Dark/Light-Switch mit Sonne und Mond (#254)
   - [ ] API-Key als Placeholder im Eingabefeld anzeigen (#278)
   - [ ] Demo-Notebook: Schalter „Als Demo verwenden“ schaltet aus und tauscht (#276)
-  - [ ] Kleine UI-Änderungen (Sammel-Issue, #203)
+  - [x] Kleine UI-Änderungen (Sammel-Issue, #203)
 
 Ein Meilenstein ist fertig, wenn:
 

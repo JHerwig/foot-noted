@@ -1,5 +1,6 @@
 "use client";
 
+import { Send } from "lucide-react";
 import { useId, useState } from "react";
 import { Button } from "@/shared/ui/button";
 import { ConfirmDeleteDialog, type ConfirmDeleteState } from "@/shared/ui/confirm-delete-dialog";
@@ -190,6 +191,7 @@ export function ChatPanel({
             className="border-input bg-card min-h-11 flex-1 resize-none rounded-lg border px-3 py-2"
           />
           <Button type="submit" disabled={asking !== null || hasNoSources}>
+            <Send aria-hidden />
             Fragen
           </Button>
         </form>
