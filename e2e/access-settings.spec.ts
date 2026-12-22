@@ -13,7 +13,7 @@ test.afterEach(async () => {
   }
 });
 
-const GROQ_SETTING = "Groq nur per User-Freigabe";
+const GROQ_SETTING = "Groq nur für freigegebene Nutzer";
 
 test("an admin restricts an access, and it applies at once and after a reload", async ({
   page,

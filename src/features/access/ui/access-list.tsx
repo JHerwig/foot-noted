@@ -19,7 +19,7 @@ type AccessListProps = {
 
 const REASONS: Record<NonNullable<AccessEntry["reason"]>, string> = {
   "no-key": "Du hast noch keinen Claude-Key gespeichert.",
-  "not-approved": "Der Admin hat diesen Zugang für dich nicht freigegeben.",
+  "not-approved": "Der Admin hat diesen Anbieter für dich nicht freigegeben.",
   "no-operator-key": "Der Admin hat noch keinen Claude-Key hinterlegt.",
 };
 
@@ -62,8 +62,12 @@ export function AccessList({ entries, toggle, reorder }: Readonly<AccessListProp
   return (
     <div className="flex flex-col gap-3">
       <p className="text-muted-foreground text-sm">
-        Fragen laufen über die aktiven Zugänge, von oben nach unten. Ist einer am Limit oder
+        Deine Fragen gehen von oben nach unten an den ersten aktiven Anbieter. Ist er am Limit oder
         ausgefallen, kommt der nächste dran.
+      </p>
+      <p className="text-muted-foreground text-sm">
+        Der Haken schaltet einen Anbieter ein oder aus, ein ausgeschalteter Anbieter wird nicht
+        benutzt. Die Reihenfolge änderst du per Ziehen oder mit den Pfeilen.
       </p>
       <ul className="flex flex-col">
         {order

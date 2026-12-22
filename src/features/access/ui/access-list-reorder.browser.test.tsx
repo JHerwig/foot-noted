@@ -30,7 +30,7 @@ describe("AccessList reordering", () => {
     await vi.waitFor(() =>
       expect(reorder).toHaveBeenCalledWith(["own", "operator", "groq", "cloudflare"] as Access[]),
     );
-    expect(names()).toEqual(["Eigener Claude-Key", "Betreiber-Key", "Groq", "Cloudflare"]);
+    expect(names()).toEqual(["Eigener Claude-Key", "Admins Claude-Key", "Groq", "Cloudflare"]);
   });
 
   it("moves an access down", async () => {
@@ -60,7 +60,7 @@ describe("AccessList reordering", () => {
     await page.getByRole("button", { name: "Groq nach oben" }).click();
 
     await expect.element(page.getByText("Das konnte nicht gespeichert werden.")).toBeVisible();
-    expect(names()).toEqual(["Eigener Claude-Key", "Betreiber-Key", "Cloudflare", "Groq"]);
+    expect(names()).toEqual(["Eigener Claude-Key", "Admins Claude-Key", "Cloudflare", "Groq"]);
   });
 
   it("moves an access by drag and drop", async () => {

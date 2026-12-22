@@ -44,12 +44,12 @@ export function AccessScopeSettings({
   return (
     <div className="flex flex-col gap-3 border-t pt-4">
       <p className="text-muted-foreground text-sm">
-        Freigabe: Ist ein Zugang „nur per User-Freigabe“, nutzen ihn nur Nutzer, die du auf der
-        Seite{" "}
+        Freigabe: Ohne Haken darf jeder Nutzer den Anbieter verwenden. Mit Haken nur Nutzer, die du
+        in der{" "}
         <Link href={usersHref} className="underline">
           Nutzerverwaltung
         </Link>{" "}
-        freigegeben hast, und du. Sonst darf ihn jeder nutzen. Die Änderung gilt sofort.
+        freigegeben hast, und du. Die Änderung gilt sofort.
       </p>
       <ul className="flex flex-col">
         {SHARED_ACCESSES.map((access) => (
@@ -61,7 +61,9 @@ export function AccessScopeSettings({
               checked={scopes[access] === "approved"}
               onChange={(event) => toggle(access, event.target.checked)}
             />
-            <label htmlFor={`scope-${access}`}>{ACCESS_NAMES[access]} nur per User-Freigabe</label>
+            <label htmlFor={`scope-${access}`}>
+              {ACCESS_NAMES[access]} nur für freigegebene Nutzer
+            </label>
           </li>
         ))}
       </ul>

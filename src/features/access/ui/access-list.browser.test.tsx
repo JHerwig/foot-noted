@@ -30,7 +30,9 @@ describe("AccessList", () => {
     await expect.element(page.getByRole("checkbox", { name: "Eigener Claude-Key" })).toBeChecked();
     await expect.element(page.getByRole("checkbox", { name: "Cloudflare" })).toBeChecked();
     await expect.element(page.getByRole("checkbox", { name: "Groq" })).not.toBeChecked();
-    await expect.element(page.getByRole("checkbox", { name: "Betreiber-Key" })).not.toBeChecked();
+    await expect
+      .element(page.getByRole("checkbox", { name: "Admins Claude-Key" }))
+      .not.toBeChecked();
   });
 
   it("switches an access off and on, and tells the server", async () => {
@@ -48,7 +50,7 @@ describe("AccessList", () => {
   it("does not switch on an access the user may not use, and says why", async () => {
     const toggle = await show();
 
-    const operator = page.getByRole("checkbox", { name: "Betreiber-Key" });
+    const operator = page.getByRole("checkbox", { name: "Admins Claude-Key" });
     await expect.element(operator).toHaveAttribute("aria-disabled", "true");
     await operator.click({ force: true });
 
@@ -56,7 +58,7 @@ describe("AccessList", () => {
     await expect.element(operator).not.toBeChecked();
     await expect
       .element(page.getByRole("tooltip"))
-      .toHaveTextContent("Der Admin hat diesen Zugang für dich nicht freigegeben.");
+      .toHaveTextContent("Der Admin hat diesen Anbieter für dich nicht freigegeben.");
   });
 
   it("names the reason for each kind of missing access", async () => {

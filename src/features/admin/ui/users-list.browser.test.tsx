@@ -42,7 +42,7 @@ describe("UsersList tooltips", () => {
     await expect
       .element(page.getByRole("tooltip"))
       .toHaveTextContent(
-        "Freigabe erteilen: Der User darf alle Zugänge nutzen, die auf „nur per User-Freigabe“ stehen.",
+        "Freigabe erteilen: Der User darf alle KI-Anbieter nutzen, die nur für freigegebene Nutzer gelten.",
       );
     await expect.element(button).toHaveAttribute("aria-describedby");
   });
@@ -55,7 +55,7 @@ describe("UsersList tooltips", () => {
     await expect
       .element(page.getByRole("tooltip"))
       .toHaveTextContent(
-        "Freigabe entziehen: Der User verliert sofort alle Zugänge, die auf „nur per User-Freigabe“ stehen.",
+        "Freigabe entziehen: Der User verliert sofort alle KI-Anbieter, die nur für freigegebene Nutzer gelten.",
       );
   });
 
