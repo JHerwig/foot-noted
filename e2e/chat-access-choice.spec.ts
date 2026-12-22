@@ -21,15 +21,15 @@ test("a user picks an access below the question field, it stays after a reload a
   await page.goto(`/notebooks/${notebookId}`);
   await page.waitForLoadState("networkidle");
 
-  const select = page.getByRole("combobox", { name: "Zugang" });
+  const select = page.getByRole("combobox", { name: "KI-Anbieter" });
   await expect(select).toHaveValue("auto");
-  await expect(select.getByRole("option")).toHaveText(["Auto", "Cloudflare", "Groq"]);
+  await expect(select.getByRole("option")).toHaveText(["Automatisch", "Cloudflare", "Groq"]);
 
   await select.selectOption("groq");
   await expect(select).toHaveValue("groq");
   await page.reload();
   await page.waitForLoadState("networkidle");
-  await expect(page.getByRole("combobox", { name: "Zugang" })).toHaveValue("groq");
+  await expect(page.getByRole("combobox", { name: "KI-Anbieter" })).toHaveValue("groq");
 
   await page
     .getByLabel("Frage", { exact: true })

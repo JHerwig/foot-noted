@@ -6,7 +6,7 @@ import type { Exchange, RetryResult, StoredResult } from "../application/history
 import { ChatPanel, type AccessChoice } from "./chat-panel";
 
 const OPTIONS = [
-  { value: "auto", label: "Auto" },
+  { value: "auto", label: "Automatisch" },
   { value: "own", label: "Eigener Claude-Key" },
   { value: "groq", label: "Groq" },
 ];
@@ -47,7 +47,7 @@ describe("ChatPanel choosing the access", () => {
   it("offers Auto and the active accesses, Auto selected", async () => {
     await show();
 
-    const select = page.getByRole("combobox", { name: "Zugang" });
+    const select = page.getByRole("combobox", { name: "KI-Anbieter" });
     await expect.element(select).toHaveValue("auto");
     await expect
       .element(select.getByRole("option", { name: "Eigener Claude-Key" }))
@@ -58,10 +58,10 @@ describe("ChatPanel choosing the access", () => {
   it("saves the choice on the server", async () => {
     const choose = await show();
 
-    await page.getByRole("combobox", { name: "Zugang" }).selectOptions("groq");
+    await page.getByRole("combobox", { name: "KI-Anbieter" }).selectOptions("groq");
 
     await vi.waitFor(() => expect(choose).toHaveBeenCalledWith("groq"));
-    await expect.element(page.getByRole("combobox", { name: "Zugang" })).toHaveValue("groq");
+    await expect.element(page.getByRole("combobox", { name: "KI-Anbieter" })).toHaveValue("groq");
   });
 
   it("goes back and says so when saving fails", async () => {
@@ -69,10 +69,10 @@ describe("ChatPanel choosing the access", () => {
       choose: vi.fn().mockResolvedValue({ error: "Das konnte nicht gespeichert werden." }),
     });
 
-    await page.getByRole("combobox", { name: "Zugang" }).selectOptions("groq");
+    await page.getByRole("combobox", { name: "KI-Anbieter" }).selectOptions("groq");
 
     await expect.element(page.getByText("Das konnte nicht gespeichert werden.")).toBeVisible();
-    await expect.element(page.getByRole("combobox", { name: "Zugang" })).toHaveValue("auto");
+    await expect.element(page.getByRole("combobox", { name: "KI-Anbieter" })).toHaveValue("auto");
   });
 
   it("offers the next access after any failure of an access picked by hand", async () => {
@@ -101,5 +101,34 @@ describe("ChatPanel choosing the access", () => {
       .element(page.getByRole("button", { name: "Mit dem nächsten Zugang erneut versuchen" }))
       .not.toBeInTheDocument();
     await expect.element(page.getByRole("button", { name: "Erneut versuchen" })).toBeVisible();
+  });
+});
+
+describe("ChatPanel pill of the provider", () => {
+  const withHint = [
+    { value: "auto", label: "Automatisch", pill: "Automatisch · Groq" },
+    { value: "groq", label: "Groq" },
+  ];
+
+  it("names the first provider Automatisch asks", async () => {
+    await show({ options: withHint });
+
+    await expect.element(page.getByText("Automatisch · Groq")).toBeVisible();
+  });
+
+  it("shows only Automatisch without a provider to ask", async () => {
+    await show({ options: [{ value: "auto", label: "Automatisch" }] });
+
+    await expect.element(page.getByText("Automatisch · Groq")).not.toBeInTheDocument();
+    await expect.element(page.getByText("Automatisch", { exact: true }).first()).toBeVisible();
+  });
+
+  it("shows the picked provider", async () => {
+    await show({ options: withHint });
+
+    await page.getByRole("combobox", { name: "KI-Anbieter" }).selectOptions("groq");
+
+    await expect.element(page.getByText("Groq", { exact: true }).first()).toBeVisible();
+    await expect.element(page.getByText("Automatisch · Groq")).not.toBeInTheDocument();
   });
 });

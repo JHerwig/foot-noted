@@ -58,20 +58,24 @@ export async function getAccessSettingsAsUser(): Promise<AccessSettingsStore> {
 
 // The dropdown below the question field: Auto and the accesses the user may use and has not
 // switched off. Null if that cannot be read, then the chat has no dropdown and asks in Auto.
-export async function getAccessChoiceFor(user: {
-  id: string;
-  role: string;
-}): Promise<{ options: { value: string; label: string }[]; selected: string } | null> {
+export async function getAccessChoiceFor(user: { id: string; role: string }): Promise<{
+  options: { value: string; label: string; pill?: string }[];
+  selected: string;
+} | null> {
   const hasOwnKey = (await readKeyStatus(user.id, "claude", getKeyDeps())).status === "set";
   const deps = { ...getAccessDeps(), ...getPlanDeps() };
   const described = await describeAccesses(user, { hasOwnKey }, deps);
   if (described.status === "unavailable") return null;
 
+  const usable = described.entries.filter((entry) => entry.usable && entry.active);
   const options = [
-    { value: AUTO, label: "Auto" },
-    ...described.entries
-      .filter((entry) => entry.usable && entry.active)
-      .map((entry) => ({ value: entry.access, label: ACCESS_NAMES[entry.access] })),
+    {
+      value: AUTO,
+      label: "Automatisch",
+      // The provider Automatisch asks first, so the user sees which one answers.
+      pill: usable[0] ? `Automatisch · ${ACCESS_NAMES[usable[0].access]}` : undefined,
+    },
+    ...usable.map((entry) => ({ value: entry.access, label: ACCESS_NAMES[entry.access] })),
   ];
   const picked = await deps.preferences.read(user.id).catch(() => null);
   const selected = options.some((option) => option.value === picked?.preferred)
