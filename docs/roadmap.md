@@ -121,14 +121,14 @@ Details stehen in [features.md](features.md). Persistenz, Fehlerfälle und Mobil
   - [x] Vorschau „URLs als Datenquelle“ (#102)
   - [x] Vorschau „Markdown als Datenquelle“ (#158)
   - [x] Vorschau „Mehrere KI-Provider“ im Profil des Admins (#101)
-- [ ] M10: Refactoring, QoL und kleine Anpassungen. Sammelt Aufräumarbeiten, Komfortverbesserungen und kleine Korrekturen, die keinem Feature-Meilenstein gehören.
+- [x] M10: Refactoring, QoL und kleine Anpassungen. Sammelt Aufräumarbeiten, Komfortverbesserungen und kleine Korrekturen, die keinem Feature-Meilenstein gehören.
   - [x] Import-Aliase statt tiefer relativer Pfade (#185)
   - [x] `ButtonLink` statt `render={<Link />}` (#250)
-  - [ ] `db:seed` und `db:reset` schreiben nicht mehr in die Cloud-Datenbank (#266)
+  - [x] `db:seed` und `db:reset` schreiben nicht mehr in die Cloud-Datenbank (#266)
   - [x] Chat: Enter sendet die Frage ab, Shift+Enter fügt einen Zeilenumbruch ein (#240)
   - [x] Chat: Frage-Textfeld nach dem Absenden leeren (#241)
-  - [ ] Chat: „Gesucht nach“ nur anzeigen, wenn sie sich von der Frage unterscheidet (#281)
-  - [ ] Notebook: Quellen-Spalte auf Desktop ein- und ausklappen (#194)
+  - [x] Chat: „Gesucht nach“ nur anzeigen, wenn sie sich von der Frage unterscheidet (#281)
+  - [x] Notebook: Quellen-Spalte auf Desktop ein- und ausklappen (#194)
   - [x] Desktop-Header: Dark/Light-Switch mit Sonne und Mond (#254)
   - [x] API-Key als Placeholder im Eingabefeld anzeigen (#278)
   - [x] Demo-Notebook: Schalter „Als Demo verwenden“ schaltet aus und tauscht (#276)
@@ -137,7 +137,7 @@ Details stehen in [features.md](features.md). Persistenz, Fehlerfälle und Mobil
   - [x] Benutzerverwaltung: Seitenbezeichnungen im Plural (#314)
   - [x] Cloud-Datenbank: ungenutzte Spalte `profiles.preferred_agent` entfernen (#315)
   - [x] Notebooks: Action-Buttons auf jeder Notebook-Card unten rechts (#319)
-  - [ ] Sonne-Mond-Switch im Mehr-Sheet und im Profil statt „Dunkles Design“-Switch (#331)
+  - [x] Sonne-Mond-Switch im Mehr-Sheet und im Profil statt „Dunkles Design“-Switch (#331)
 
 Ein Meilenstein ist fertig, wenn:
 
@@ -150,6 +150,8 @@ Ein Meilenstein ist fertig, wenn:
 
 - [ ] Production aktivieren (#100)
 - [ ] Aufräumen des Rate Limits in dev und preview prüfen (#178)
+- [ ] Manueller Test: Retry bei Teilausfällen (#247)
+- [ ] Manueller Test: Zwei-Finger-Gesten im PDF-Viewer auf einem echten Smartphone (#256)
 - [ ] Security- und Lizenz-Audit
 - [ ] Accessibility prüfen (WCAG 2.1 AA)
 - [x] README fertigstellen und mit einem frischen Clone testen (#301)
