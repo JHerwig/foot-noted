@@ -15,7 +15,7 @@ test("a user reorders and switches off accesses, and the choice survives a reloa
   await page.waitForLoadState("networkidle");
   await expect(labels(page)).toHaveText([
     "Eigener Claude-Key",
-    "Betreiber-Key",
+    "Admins Claude-Key",
     "Cloudflare",
     "Groq",
   ]);
@@ -24,7 +24,7 @@ test("a user reorders and switches off accesses, and the choice survives a reloa
   await page.getByRole("checkbox", { name: "Cloudflare" }).uncheck();
   await expect(labels(page)).toHaveText([
     "Eigener Claude-Key",
-    "Betreiber-Key",
+    "Admins Claude-Key",
     "Groq",
     "Cloudflare",
   ]);
@@ -44,7 +44,7 @@ test("a user reorders and switches off accesses, and the choice survives a reloa
   await page.waitForLoadState("networkidle");
   await expect(labels(page)).toHaveText([
     "Eigener Claude-Key",
-    "Betreiber-Key",
+    "Admins Claude-Key",
     "Groq",
     "Cloudflare",
   ]);

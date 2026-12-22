@@ -116,11 +116,11 @@ export default async function ProfilePage() {
         </Card>
         <Card className={PROFILE_CARD_CLASS}>
           <CardHeader>
-            <CardTitle>Zugänge</CardTitle>
+            <CardTitle>KI-Anbieter &amp; Keys</CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
             {accesses.status === "unavailable" ? (
-              <LoadError>Die Zugänge konnten nicht geladen werden.</LoadError>
+              <LoadError>Die KI-Anbieter konnten nicht geladen werden.</LoadError>
             ) : (
               <AccessList
                 entries={accesses.entries}

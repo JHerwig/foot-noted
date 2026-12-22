@@ -131,25 +131,25 @@ Alle Funktionen sind auf dem Handy benutzbar, ab 360 px.
 
 Regelt, wer mit wessen API-Key das LLM nutzt. Eine Claude Subscription wird nicht verwendet, weder die des Betreibers noch die der User, siehe [ADR 0007](adr/0007-no-subscription-usage-free-tier-provider.md).
 
-### Zugänge, Freigabe und Reihenfolge
+### KI-Anbieter, Freigabe und Reihenfolge
 
-Es gibt vier Zugänge, siehe [ADR 0020](adr/0020-accesses-with-order-and-approval.md):
+Es gibt vier KI-Anbieter, siehe [ADR 0020](adr/0020-accesses-with-order-and-approval.md):
 
 1. **Eigener Claude-Key** des Users. Nutzbar, sobald ein gültiger Key gespeichert ist.
-2. **Betreiber-Key.** Der gespeicherte Claude-Key des Admins, der für freigegebene User mitverwendet wird. Er steht nur zur Verfügung, solange der Admin einen Key gespeichert hat.
+2. **Admins Claude-Key.** Der gespeicherte Claude-Key des Admins, der für freigegebene User mitverwendet wird. Er steht nur zur Verfügung, solange der Admin einen Key gespeichert hat.
 3. **Cloudflare:** `gpt-oss-120b` über Cloudflare Workers AI, siehe [ADR 0011](adr/0011-free-tier-cloudflare-with-groq-fallback.md) für die Modellwahl.
 4. **Groq:** dasselbe Modell über Groq.
 
-Auf der Profilseite steht eine Karte mit der Liste der Zugänge.
+Auf der Profilseite steht eine Karte „KI-Anbieter & Keys“ mit der Liste der Anbieter.
 
-- **Aktivieren.** Jeder Eintrag hat eine Checkbox. Ein Zugang, den der User nicht nutzen darf, ist ausgegraut und per Tooltip erklärt (kein Key gespeichert, nicht freigegeben, kein Key des Admins).
-- **Reihenfolge.** Die Liste lässt sich per Drag and Drop umsortieren, gleichwertig per Pfeil-Buttons und Tastatur. Gefragt wird mit den aktiven Zugängen von oben nach unten. Ist einer am Limit, nicht erreichbar oder zu langsam, wird der nächste versucht. Ein abgelehnter Key oder fehlendes Guthaben stoppt die Kette.
-- **Antwort von.** Über jeder Antwort und über „keine passende Stelle“ steht „Antwort von: <Zugang>“, auch bei „Auto“ und nach einem Wechsel bei Limit, Timeout oder Ausfall: Genannt wird der Zugang, der die Antwort geliefert hat, nach „Mit dem nächsten Zugang erneut versuchen“ also der nächste. Der Zugang wird im gespeicherten Ergebnis der Frage abgelegt und bleibt im Verlauf erhalten. Bei Fehlermeldungen ohne Antwort und bei Antworten von vor dieser Funktion steht keine Zeile. Die Umformulierung der Frage zählt nicht.
+- **Aktivieren.** Jeder Eintrag hat eine Checkbox. Ein Anbieter, den der User nicht nutzen darf, ist ausgegraut und per Tooltip erklärt (kein Key gespeichert, nicht freigegeben, kein Key des Admins).
+- **Reihenfolge.** Die Liste lässt sich per Drag and Drop umsortieren, gleichwertig per Pfeil-Buttons und Tastatur. Gefragt wird mit den aktiven Anbietern von oben nach unten. Ist einer am Limit, nicht erreichbar oder zu langsam, wird der nächste versucht. Ein abgelehnter Key oder fehlendes Guthaben stoppt die Kette.
+- **Antwort von.** Über jeder Antwort und über „keine passende Stelle“ steht „Antwort von: <Anbieter>“, auch bei „Automatisch“ und nach einem Wechsel bei Limit, Timeout oder Ausfall: Genannt wird der Anbieter, der die Antwort geliefert hat, nach „Mit dem nächsten Zugang erneut versuchen“ also der nächste. Der Anbieter wird im gespeicherten Ergebnis der Frage abgelegt und bleibt im Verlauf erhalten. Bei Fehlermeldungen ohne Antwort und bei Antworten von vor dieser Funktion steht keine Zeile. Die Umformulierung der Frage zählt nicht.
 - **Voreinstellung.** Wer nie gewählt hat, bekommt die Reihenfolge des Admins. Es gibt keine eigene globale Voreinstellung.
-- **Freigabe.** Der Admin stellt in derselben Karte pro geteiltem Zugang (Betreiber-Key, Cloudflare, Groq) ein, ob er „für alle“ gilt oder „nur per User-Freigabe“. Voreinstellung: Cloudflare und Groq für alle, Betreiber-Key per Freigabe. Die Freigabe pro User gilt für alle Zugänge, die „nur per User-Freigabe“ sind. Der Admin darf immer.
-- Entzug der Freigabe und Einschränkung eines Zugangs wirken sofort. Was ein User nutzen darf, wird bei jeder Frage serverseitig entschieden. Lässt es sich nicht lesen, wird kein geteilter Zugang verwendet.
+- **Freigabe.** Der Admin stellt in derselben Karte pro geteiltem Anbieter (Admins Claude-Key, Cloudflare, Groq) per Checkbox „<Anbieter> nur für freigegebene Nutzer“ ein, ob er für alle gilt oder nur für freigegebene Nutzer. Voreinstellung: Cloudflare und Groq für alle, Admins Claude-Key nur für freigegebene Nutzer. Die Freigabe pro User gilt für alle Anbieter, die nur für freigegebene Nutzer gelten. Der Admin darf immer.
+- Entzug der Freigabe und Einschränkung eines Anbieters wirken sofort. Was ein User nutzen darf, wird bei jeder Frage serverseitig entschieden. Lässt es sich nicht lesen, wird kein geteilter Anbieter verwendet.
 
-Ein User ohne nutzbaren aktiven Zugang kann nicht suchen und bekommt den Hinweis, einen eigenen Key zu hinterlegen. Es gibt keine Erkennung von Self-Hosting.
+Ein User ohne nutzbaren aktiven Anbieter kann nicht suchen und bekommt den Hinweis, einen eigenen Key zu hinterlegen. Es gibt keine Erkennung von Self-Hosting.
 
 Hinterlegte API-Keys werden verschlüsselt gespeichert, nie an den Client zurückgegeben und nie geloggt.
 
@@ -157,30 +157,30 @@ Beim Speichern prüft der Server den Key beim Anbieter ([ADR 0018](adr/0018-chec
 
 ### Token-Limits
 
-- Alle, die den Betreiber-Key nutzen (inkl. Admin), teilen sich einen Topf. Er gilt nur für diesen Zugang, nicht für Cloudflare und Groq. Der Admin stellt Limit und Zeitfenster ein. Nach Ablauf des Zeitfensters ist das Kontingent wieder frei.
-- Ist der Topf leer, wird der Betreiber-Key übergangen und die Frage geht an den nächsten aktiven Zugang des Users. Nur wenn keiner übrig ist, nennt die Antwort das aufgebrauchte gemeinsame Kontingent, getrennt von der Meldung bei Rate Limits der Provider.
-- Die Rate Limits von Cloudflare und Groq gelten für alle, die den jeweiligen Zugang nutzen, gemeinsam. Sie werden getrennt vom Topf erkannt, die Meldung nennt, dass das gemeinsame Kontingent erschöpft ist.
+- Alle, die den Admins Claude-Key nutzen (inkl. Admin), teilen sich einen Topf. Er gilt nur für diesen Anbieter, nicht für Cloudflare und Groq. Der Admin stellt Limit und Zeitfenster ein. Nach Ablauf des Zeitfensters ist das Kontingent wieder frei.
+- Ist der Topf leer, wird der Admins Claude-Key übergangen und die Frage geht an den nächsten aktiven Anbieter des Users. Nur wenn keiner übrig ist, nennt die Antwort das aufgebrauchte gemeinsame Kontingent, getrennt von der Meldung bei Rate Limits der Provider.
+- Die Rate Limits von Cloudflare und Groq gelten für alle, die den jeweiligen Anbieter nutzen, gemeinsam. Sie werden getrennt vom Topf erkannt, die Meldung nennt, dass das gemeinsame Kontingent erschöpft ist.
 - Für eigene Keys gelten diese Grenzen nicht. Limits des Providers werden an der API-Antwort erkannt und getrennt angezeigt: Rate Limit (mit Zeitpunkt, ab dem es weitergeht) und aufgebrauchtes Guthaben.
-- Ist der eigene Key abgelehnt oder ohne Guthaben, wird nicht automatisch gewechselt. Der User sieht den Hinweis und das Angebot, zum nächsten aktiven Zugang zu wechseln (#279).
+- Ist der eigene Key abgelehnt oder ohne Guthaben, wird nicht automatisch gewechselt. Der User sieht den Hinweis und das Angebot, zum nächsten aktiven Anbieter zu wechseln (#279).
 
 ### Admin-Oberfläche
 
 - Pro User sichtbar: Nickname, Anzahl der Notebooks, belegter Speicherplatz, letzter Login, freigegeben, protected
 - Ein User ist aufklappbar. Pro Notebook sichtbar: Anzahl der Quellen, belegter Speicherplatz, Datum der letzten Frage. Notebooks werden nur nummeriert, ohne ihren Namen.
-- Aktionen: Freigabe erteilen und entziehen (sie gilt für alle Zugänge, die auf „nur per User-Freigabe“ stehen, siehe F9), „protected“ setzen, User löschen, Limit und Zeitfenster des Topfs einstellen
+- Aktionen: Freigabe erteilen und entziehen (sie gilt für alle Anbieter, die nur für freigegebene Nutzer gelten, siehe F9), „protected“ setzen, User löschen, Limit und Zeitfenster des Topfs einstellen
 - „Notebook löschen“ für einzelne Notebooks anderer User, mit Bestätigung. Entfernt auch Quellen, Dateien, Index und Verlauf. Serverseitig nur für Admins.
 - „User löschen“ mit Bestätigung. Löscht alle Daten des Users wie bei „Konto löschen“ (F1) und macht seinen Registrierungsplatz frei. Auch die Dateien des Users im Speicher werden entfernt, ebenso bei „Konto löschen“. Admins und protected User können nicht gelöscht werden, serverseitig durchgesetzt.
 - Kein Lesezugriff auf Inhalte anderer User (Notebooknamen, Dateien, Verläufe), auch nicht per API
 - Admin-Funktionen werden serverseitig autorisiert, getestet gegen Zugriff durch normale User
 
-### Zugang wählen
+### KI-Anbieter wählen
 
-Unter dem Eingabefeld der Frage steht ein Dropdown „Zugang“.
+Unter dem Eingabefeld der Frage steht eine kompakte Auswahl als Pill ohne sichtbares Label (für Screenreader „KI-Anbieter“). Die Pill zeigt den Wert, bei „Automatisch“ zusätzlich den ersten aktiven und nutzbaren Anbieter der Reihenfolge, z. B. „Automatisch · Groq“. Ohne solchen Anbieter steht dort nur „Automatisch“.
 
-- **Auto** ist die Voreinstellung. Gefragt wird mit den aktiven Zugängen in der Reihenfolge der Liste, bei Limit oder Ausfall kommt der nächste dran.
-- Dazu kommt jeder aktive Zugang der Liste, den der User nutzen darf. Wählt der User einen davon, wird nur dieser benutzt. Fällt er aus oder ist am Limit, erscheint die Meldung mit dem Angebot, zum nächsten aktiven Zugang zu wechseln. Es gibt keinen automatischen Wechsel.
-- Die Wahl wird serverseitig gespeichert (`access_preferences.preferred`) und bleibt nach dem Neuladen. Ist der gewählte Zugang nicht mehr nutzbar oder abgewählt, gilt wieder Auto. Ob ein Zugang genutzt werden darf, entscheidet bei jeder Frage der Server.
-- Hat der eigene Key kein Guthaben oder wird er abgelehnt, bietet die Meldung ebenfalls den Wechsel zum nächsten aktiven Zugang an, nur für diese eine Frage.
+- **Automatisch** ist die Voreinstellung. Gefragt wird mit den aktiven Anbietern in der Reihenfolge der Liste, bei Limit oder Ausfall kommt der nächste dran.
+- Dazu kommt jeder aktive Anbieter der Liste, den der User nutzen darf. Wählt der User einen davon, wird nur dieser benutzt. Fällt er aus oder ist am Limit, erscheint die Meldung mit dem Angebot, zum nächsten aktiven Anbieter zu wechseln. Es gibt keinen automatischen Wechsel.
+- Die Wahl wird serverseitig gespeichert (`access_preferences.preferred`) und bleibt nach dem Neuladen. Ist der gewählte Anbieter nicht mehr nutzbar oder abgewählt, gilt wieder Automatisch. Ob ein Anbieter genutzt werden darf, entscheidet bei jeder Frage der Server.
+- Hat der eigene Key kein Guthaben oder wird er abgelehnt, bietet die Meldung ebenfalls den Wechsel zum nächsten aktiven Anbieter an, nur für diese eine Frage.
 
 ## F10: Feature Previews
 
@@ -188,7 +188,7 @@ Sichtbare Platzhalter für mögliche Erweiterungen. Als Vorschau gekennzeichnet,
 
 ### Mehrere KI-Provider
 
-Die vier Zugänge samt Reihenfolge und Wechsel bei Limit (F9) sind funktional und nicht Teil dieser Vorschau. Vorschau sind die Erweiterungen, als Karte im Profil des Admins:
+Die vier Anbieter samt Reihenfolge und Wechsel bei Limit (F9) sind funktional und nicht Teil dieser Vorschau. Vorschau sind die Erweiterungen, als Karte im Profil des Admins:
 
 - Jeder User kann beliebig viele weitere KI-Provider einrichten
 - Jeder Provider hat ein einstellbares Token-Kontingent
@@ -205,7 +205,7 @@ Die vier Zugänge samt Reihenfolge und Wechsel bei Limit (F9) sind funktional un
 ## Release
 
 - Deployment auf Vercel und Supabase Cloud, siehe [ADR 0008](adr/0008-hosting-vercel-and-supabase.md)
-- Testuser für die Abgabe: reproduzierbar anlegbar, protected, mit Freigabe für den Key des Betreibers, keine Zugangsdaten im Repo
+- Testuser für die Abgabe: reproduzierbar anlegbar, protected, mit Freigabe für den Admins Claude-Key, keine Zugangsdaten im Repo
 - README: Setup, Start, Tests, Env-Variablen, Architekturüberblick, bekannte Grenzen
 
 ## Optional: Scans

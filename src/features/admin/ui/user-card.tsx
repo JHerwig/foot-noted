@@ -21,9 +21,9 @@ export type UsersListActions = {
 const NEVER = "noch nie";
 
 const GRANT_APPROVAL =
-  "Freigabe erteilen: Der User darf alle Zugänge nutzen, die auf „nur per User-Freigabe“ stehen.";
+  "Freigabe erteilen: Der User darf alle KI-Anbieter nutzen, die nur für freigegebene Nutzer gelten.";
 const WITHDRAW_APPROVAL =
-  "Freigabe entziehen: Der User verliert sofort alle Zugänge, die auf „nur per User-Freigabe“ stehen.";
+  "Freigabe entziehen: Der User verliert sofort alle KI-Anbieter, die nur für freigegebene Nutzer gelten.";
 const SET_PROTECTION =
   "Schützen: Der User kann Passwort und E-Mail-Adresse nicht mehr ändern und nicht gelöscht werden.";
 const LIFT_PROTECTION =
