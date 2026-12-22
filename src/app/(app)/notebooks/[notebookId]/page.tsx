@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { ACCESS_NAMES } from "@/features/access";
 import { getNotebook, NotebookWorkspace } from "@/features/notebooks";
 import { ChatPanel, createSupabaseHistoryReader, forDisplay, loadHistory } from "@/features/chat";
 import {
@@ -106,6 +107,7 @@ export default async function NotebookPage({
           clear={clearHistoryAction.bind(null, notebookId)}
           retry={retryAction.bind(null, notebookId)}
           canSwitchAccess={canSwitchAccess}
+          providerNames={ACCESS_NAMES}
           accessChoice={accessChoice ? { ...accessChoice, choose: chooseAccessAction } : undefined}
         />
       }

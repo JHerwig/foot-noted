@@ -29,7 +29,7 @@ export { createGroqLlmProvider } from "./infrastructure/groq-llm-provider";
 export { createClaudeLlmProvider } from "./infrastructure/claude-llm-provider";
 export { verifyClaudeKey } from "./infrastructure/claude-key-check";
 export type { KeyVerdict } from "./infrastructure/claude-key-check";
-export { providersInOrder } from "./application/llm-chain";
+export { namedProvider, providersInOrder } from "./application/llm-chain";
 export { asOperatorProvider } from "./application/llm-operator";
 export {
   isEmpty as poolIsEmpty,

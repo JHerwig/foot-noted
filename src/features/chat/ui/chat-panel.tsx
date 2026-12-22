@@ -29,6 +29,8 @@ type ChatPanelProps = {
   canSwitchAccess?: boolean;
   // The dropdown below the question field. Without it the panel has none.
   accessChoice?: AccessChoice;
+  // How the accesses are called, to name the one that answered.
+  providerNames?: Readonly<Record<string, string>>;
 };
 
 const RETRY_FAILED =
@@ -47,6 +49,7 @@ export function ChatPanel({
   retry,
   canSwitchAccess = false,
   accessChoice,
+  providerNames,
 }: Readonly<ChatPanelProps>) {
   const questionId = useId();
   const questionField = useRef<HTMLTextAreaElement>(null);
@@ -156,6 +159,7 @@ export function ChatPanel({
                 question={exchange.question}
                 result={exchange.result}
                 deletedSourceIds={deletedSourceIds}
+                providerNames={providerNames}
                 onRetry={() => void retryExchange(exchange.id)}
                 manualAccess={
                   accessChoice !== undefined &&
@@ -175,6 +179,7 @@ export function ChatPanel({
                 question={transient.question}
                 result={transient.result}
                 deletedSourceIds={deletedSourceIds}
+                providerNames={providerNames}
               />
             </li>
           ) : null}

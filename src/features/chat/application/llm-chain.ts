@@ -13,6 +13,17 @@ const MOVE_ON: readonly Reason[] = [
   "pool-empty",
 ];
 
+// Marks every answer of `provider` with the name of its access, so that whoever asked can tell
+// which one of the chain answered after a switch.
+export function namedProvider(name: string, provider: LlmProvider): LlmProvider {
+  return {
+    async generate<T>(request: LlmRequest<T>): Promise<LlmResult<T>> {
+      const result = await provider.generate(request);
+      return result.status === "ok" ? { ...result, provider: name } : result;
+    },
+  };
+}
+
 export type ChainEntry = { name: string; provider: LlmProvider };
 
 // The user sees one provider: the switch happens here on the server and is not shown. Null when

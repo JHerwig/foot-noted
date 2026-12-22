@@ -55,12 +55,15 @@ type OutcomeProps = {
   retrying?: boolean;
   // Sources that are gone: their citations stay, struck through.
   deletedSourceIds: ReadonlySet<string>;
+  // How the accesses are called, to name the one that answered.
+  providerNames?: Readonly<Record<string, string>>;
 };
 
 export function Outcome({
   question,
   result,
   deletedSourceIds,
+  providerNames = {},
   onRetry,
   onSwitchAccess,
   manualAccess = false,
@@ -87,6 +90,11 @@ export function Outcome({
 
   return (
     <div className="flex flex-col gap-3">
+      {result.status !== "provider-error" && result.provider ? (
+        <p className="text-muted-foreground text-xs break-words">
+          Antwort von: {providerNames[result.provider] ?? result.provider}
+        </p>
+      ) : null}
       {isSameQuestion(question, result.understood) ? null : (
         <p className="text-sm">
           <span className="text-muted-foreground">Gesucht nach: </span>
