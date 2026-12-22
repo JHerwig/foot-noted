@@ -24,6 +24,8 @@ Alle übrigen Variablen sind optional und stehen mit Bedeutung und Defaults in d
 
 `pnpm build` erzeugt vorher `.generated/about.json` mit Version (Commit-Hash aus `VERCEL_GIT_COMMIT_SHA` oder Git, Build-Datum) und den direkten Dependencies samt Lizenz für die Seite „Über foot-noted“. Die Lizenzprüfung steht in [license-audit.md](license-audit.md).
 
+`prebuild` bündelt außerdem den PDF-Extraktions-Worker mit `pdfjs-dist` nach `.generated/extract-worker.mjs` (`scripts/build-extract-worker.mjs`, [ADR 0022](adr/0022-bundle-the-extraction-worker.md)). Der Worker läuft als eigener Prozess, deshalb sieht ihn der File Tracer von Next.js nicht. Die Datei steht in `outputFileTracingIncludes` und ist das Einzige, was im Deployment dafür vorhanden sein muss. Stürzt der Worker ab, steht das Ende seiner stderr-Ausgabe im Server-Log (`PDF extraction worker crashed`). In der Tabelle `sources` steht dann nur `failure_reason = unknown`.
+
 ## Preview-Datenbank
 
 Das Supabase-Projekt `foot-noted-dev` ist die Preview-Datenbank. Migrationen werden nach jedem Merge auf `main`, der `supabase/migrations/` ändert, per Workflow `Preview migrations` ausgerollt. Der Workflow lässt sich auch von Hand starten.
