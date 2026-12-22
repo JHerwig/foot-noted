@@ -8,12 +8,10 @@ const nextConfig: NextConfig = {
   // Repository rules live in CLAUDE.md; keep `next dev` from generating AGENTS.md.
   agentRules: false,
   // The extraction worker is started as its own process, so the file tracer never sees it.
+  // It is bundled with pdfjs-dist beforehand (scripts/build-extract-worker.mjs).
   outputFileTracingIncludes: {
     "/about": ["./.generated/about.json"],
-    "/notebooks/[notebookId]": [
-      "./src/features/sources/infrastructure/extract-worker.ts",
-      "./node_modules/pdfjs-dist/legacy/build/**",
-    ],
+    "/notebooks/[notebookId]": ["./.generated/extract-worker.mjs"],
   },
   turbopack: {
     rules: {

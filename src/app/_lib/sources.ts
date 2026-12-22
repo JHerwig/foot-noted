@@ -54,10 +54,7 @@ export function getSourceFileContext(ownerId: string) {
   };
 }
 
-const EXTRACT_WORKER_PATH = join(
-  process.cwd(),
-  "src/features/sources/infrastructure/extract-worker.ts",
-);
+const EXTRACT_WORKER_PATH = join(process.cwd(), ".generated/extract-worker.mjs");
 const EXTRACT_TIMEOUT_MS = 30_000;
 const EXTRACT_MAX_RSS_BYTES = megabytesToBytes(512);
 
@@ -74,6 +71,7 @@ export function getProcessingContext(ownerId: string) {
       maxPages: getUploadLimits().MAX_PAGES,
       timeoutMs: EXTRACT_TIMEOUT_MS,
       maxRssBytes: EXTRACT_MAX_RSS_BYTES,
+      onWorkerCrash: (diagnostic) => console.error("PDF extraction worker crashed:", diagnostic),
     }),
   };
 }
