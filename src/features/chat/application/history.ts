@@ -51,11 +51,13 @@ export const storedResultSchema: z.ZodType<StoredResult> = z.discriminatedUnion(
   z.object({
     status: z.literal("answered"),
     answers: z.array(z.object({ text: z.string(), citations: z.array(citationSchema) })),
+    provider: z.string().optional(),
     ...searchedShape,
   }),
   z.object({
     status: z.literal("no-answer"),
     reason: z.enum(["no-passage", "unconfirmed"]),
+    provider: z.string().optional(),
     ...searchedShape,
   }),
   z.object({

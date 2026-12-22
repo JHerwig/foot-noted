@@ -5,6 +5,7 @@ import {
   createCloudflareLlmProvider,
   createFakeLlmProvider,
   createGroqLlmProvider,
+  namedProvider,
   providersInOrder,
   unconfiguredLlmProvider,
   withTokenPool,
@@ -69,10 +70,15 @@ export async function getLlmProviderFor(
 ): Promise<LlmProvider | null> {
   const selection = getLlmSelection();
   if (selection.LLM_PROVIDER === "fake") {
-    return createFakeLlmProvider({
-      delayMs: selection.LLM_FAKE_DELAY_MS,
-      skipOwnKey: options.afterFailure,
-    });
+    // The fake plays the own key, or the next access once that is left out.
+    const fakeAccess: Access = options.afterFailure ? "cloudflare" : "own";
+    return namedProvider(
+      fakeAccess,
+      createFakeLlmProvider({
+        delayMs: selection.LLM_FAKE_DELAY_MS,
+        skipOwnKey: options.afterFailure,
+      }),
+    );
   }
 
   const keyDeps = getKeyDeps();
@@ -92,7 +98,10 @@ export async function getLlmProviderFor(
       const provider = providerOf(providers[access]);
       return {
         name: access,
-        provider: access === "operator" ? sharedOperatorProvider(provider) : provider,
+        provider: namedProvider(
+          access,
+          access === "operator" ? sharedOperatorProvider(provider) : provider,
+        ),
       };
     }),
   );
