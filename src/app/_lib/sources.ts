@@ -71,6 +71,7 @@ export function getProcessingContext(ownerId: string) {
       maxPages: getUploadLimits().MAX_PAGES,
       timeoutMs: EXTRACT_TIMEOUT_MS,
       maxRssBytes: EXTRACT_MAX_RSS_BYTES,
+      onWorkerCrash: (diagnostic) => console.error("PDF extraction worker crashed:", diagnostic),
     }),
   };
 }

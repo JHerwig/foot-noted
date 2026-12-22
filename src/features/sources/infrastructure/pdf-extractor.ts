@@ -15,6 +15,9 @@ export type PdfExtractorOptions = {
   timeoutMs: number;
   // Resident memory of the child. Only enforced on Linux, where /proc exists (ADR 0009).
   maxRssBytes: number;
+  // Called with the end of stderr when the worker ends without a result, so that a missing file or
+  // module shows up in the server log instead of only as an unknown failure.
+  onWorkerCrash?: (diagnostic: string) => void;
 };
 
 const workerOutputSchema = z.discriminatedUnion("status", [
@@ -104,12 +107,16 @@ export function createPdfExtractor(options: PdfExtractorOptions): PdfExtractor {
         child.stderr.on("data", (chunk: Buffer) => {
           stderrTail = (stderrTail + chunk.toString("utf8")).slice(-STDERR_TAIL_BYTES);
         });
-        child.on("error", () => finish({ status: "failed", reason: "unknown" }));
+        child.on("error", (error) => {
+          options.onWorkerCrash?.(error.message);
+          finish({ status: "failed", reason: "unknown" });
+        });
         child.stdin.on("error", () => undefined);
         child.on("close", () => {
           if (limitHit) return finish({ status: "failed", reason: limitHit });
           if (stdout.trim() === "") {
             const outOfMemory = /heap out of memory|allocation failed/i.test(stderrTail);
+            if (!outOfMemory) options.onWorkerCrash?.(stderrTail);
             return finish({ status: "failed", reason: outOfMemory ? "memory" : "unknown" });
           }
           return finish(parseOutput(stdout));
