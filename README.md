@@ -6,6 +6,8 @@ foot-noted ist ein NotebookLM light Clone: PDFs hochladen, Fragen dazu stellen u
 
 Der Hauptpfad: Registrieren oder anmelden, ein Notebook anlegen (oder das Demo-Notebook kopieren), PDFs hochladen, eine Frage stellen, in der Antwort ein Zitat anklicken und im PDF an der markierten Stelle landen. Zitate werden serverseitig gegen die Quelle geprüft, es erscheinen nur bestätigte. Wer fragen will, braucht einen nutzbaren Zugang zum Sprachmodell: einen eigenen Claude-Key oder einen Zugang des Betreibers (siehe [docs/features.md](docs/features.md), F9). Den vollen Funktionsumfang beschreibt [docs/features.md](docs/features.md).
 
+Der erste Prototyp mit dem Demo-Notebook ist unter dem Tag [prototype-demo-notebook](https://github.com/JHerwig/foot-noted/tree/prototype-demo-notebook) abrufbar.
+
 ## Voraussetzungen
 
 - [Node.js](https://nodejs.org) 24 (siehe `.nvmrc`)
