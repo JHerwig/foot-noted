@@ -54,10 +54,7 @@ export function getSourceFileContext(ownerId: string) {
   };
 }
 
-const EXTRACT_WORKER_PATH = join(
-  process.cwd(),
-  "src/features/sources/infrastructure/extract-worker.ts",
-);
+const EXTRACT_WORKER_PATH = join(process.cwd(), ".generated/extract-worker.mjs");
 const EXTRACT_TIMEOUT_MS = 30_000;
 const EXTRACT_MAX_RSS_BYTES = megabytesToBytes(512);
 
