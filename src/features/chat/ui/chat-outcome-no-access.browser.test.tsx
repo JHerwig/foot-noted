@@ -6,7 +6,9 @@ import { Outcome } from "./chat-outcome";
 
 describe("Outcome without an access", () => {
   it("links to the profile, where a key can be saved and an access activated", async () => {
-    await render(<Outcome result={{ status: "no-access" }} deletedSourceIds={new Set()} />);
+    await render(
+      <Outcome question="Frage" result={{ status: "no-access" }} deletedSourceIds={new Set()} />,
+    );
 
     await expect.element(page.getByText(/keinen KI-Zugang/)).toBeInTheDocument();
     await expect

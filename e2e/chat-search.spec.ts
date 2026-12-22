@@ -38,10 +38,10 @@ test("every source shows progress while a question runs, then its own result", a
   await expect(progress.getByText("Hausordnung.pdf")).toBeVisible();
   await expect(progress.getByText("wird durchsucht …")).toHaveCount(2);
 
-  await expect(page.getByText("Gesucht nach:")).toBeVisible();
   await expect(page.getByText("Wie lang ist die Kündigungsfrist?").first()).toBeVisible();
   await expect(page.getByText("Mietvertrag.pdf, Seite 4", { exact: true })).toBeVisible();
   await expect(page.getByText("Keine passende Stelle")).toHaveCount(0);
+  await expect(page.getByText("Gesucht nach:")).toHaveCount(0);
 });
 
 test("a source that is still processing is named and not searched", async ({ page }) => {

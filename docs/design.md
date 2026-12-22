@@ -81,7 +81,7 @@ Mobil: Der Verlauf füllt den Screen. Quellen öffnen über den Button `#Quellen
 
 ### Verlauf
 
-- Frage rechtsbündig als Blase. Bei Folgefragen darunter `Gesucht nach: …`
+- Frage rechtsbündig als Blase. Darunter `Gesucht nach: …`, nur wenn die verstandene Frage von der gestellten abweicht (z. B. bei Folgefragen). Der Vergleich ignoriert Groß-/Kleinschreibung, Satzzeichen und Leerzeichen
 - Ergebnis je Frage in bis zu vier aufklappbaren Bereichen, jeder mit Titel und Anzahl als Badge. `Erfolgreiche Treffer` (Badge `success`, geöffnet) zeigt die Antwort mit Zitat und Quelle. Bei mehreren Antworten steht stattdessen die Warnung und darunter `Widersprüchliche Treffer` (Badge `warning`, geöffnet) mit allen Antworten. `Unsichere Treffer` (Badge `warning`) listet Quellen mit gefundener Stelle, die keine angezeigte Antwort zitiert: geöffnet, wenn es keine Antwort gibt, sonst geschlossen. `Fehler` (Badge `danger`, geschlossen) nennt Quellen in Verarbeitung oder mit fehlgeschlagener Suche, je mit dem Knopf `Erneut versuchen`, bis die Funktion kommt (#89) deaktiviert. Kopfzeile mind. 44 px hoch, `aria-expanded`, per Tastatur bedienbar. Quellen ohne passende Stelle stehen nirgends, ebenso fehlerhafte Quellen: Sie werden nicht durchsucht und kommen auch im Suchfortschritt nicht vor. Leere Bereiche entfallen. Findet die Suche keine Passage, steht die Meldung `Keine passende Stelle gefunden`; findet sie Passagen, aber keine belegbare Antwort, steht stattdessen, dass die gefundenen Stellen keine belegbare Antwort enthalten, und die Quellen stehen unter `Unsichere Treffer`.
 - Antwort als Karte, darunter ein Zitat-Button pro Beleg: Dateiname, Seite, Datum, Zitat
 - Widerspruch als eigene Karte in Warnfarbe mit Icon und `Widersprüchliche Quellen`
