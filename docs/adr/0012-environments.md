@@ -1,6 +1,6 @@
 # ADR 0012: Environments und geschützte Previews bis M7
 
-- **Status:** Accepted
+- **Status:** Accepted, Production-Teil superseded by [0021](0021-production-deploys-from-the-release-branch.md)
 - **Datum:** 2026-12-17
 
 ## Kontext

@@ -17,13 +17,15 @@ describe("AccessScopeSettings", () => {
     await show();
 
     await expect
-      .element(page.getByRole("checkbox", { name: "Betreiber-Key nur per User-Freigabe" }))
+      .element(
+        page.getByRole("checkbox", { name: "Admins Claude-Key nur für freigegebene Nutzer" }),
+      )
       .toBeChecked();
     await expect
-      .element(page.getByRole("checkbox", { name: "Cloudflare nur per User-Freigabe" }))
+      .element(page.getByRole("checkbox", { name: "Cloudflare nur für freigegebene Nutzer" }))
       .not.toBeChecked();
     await expect
-      .element(page.getByRole("checkbox", { name: "Groq nur per User-Freigabe" }))
+      .element(page.getByRole("checkbox", { name: "Groq nur für freigegebene Nutzer" }))
       .not.toBeChecked();
   });
 
@@ -38,21 +40,23 @@ describe("AccessScopeSettings", () => {
   it("changes the scope and tells the server", async () => {
     const change = await show();
 
-    await page.getByRole("checkbox", { name: "Groq nur per User-Freigabe" }).click();
+    await page.getByRole("checkbox", { name: "Groq nur für freigegebene Nutzer" }).click();
     await vi.waitFor(() => expect(change).toHaveBeenCalledWith("groq", "approved"));
 
-    await page.getByRole("checkbox", { name: "Betreiber-Key nur per User-Freigabe" }).click();
+    await page
+      .getByRole("checkbox", { name: "Admins Claude-Key nur für freigegebene Nutzer" })
+      .click();
     await vi.waitFor(() => expect(change).toHaveBeenCalledWith("operator", "all"));
   });
 
   it("goes back and shows an error when saving fails", async () => {
     await show(vi.fn().mockResolvedValue({ error: "Das konnte nicht gespeichert werden." }));
 
-    await page.getByRole("checkbox", { name: "Groq nur per User-Freigabe" }).click();
+    await page.getByRole("checkbox", { name: "Groq nur für freigegebene Nutzer" }).click();
 
     await expect.element(page.getByText("Das konnte nicht gespeichert werden.")).toBeVisible();
     await expect
-      .element(page.getByRole("checkbox", { name: "Groq nur per User-Freigabe" }))
+      .element(page.getByRole("checkbox", { name: "Groq nur für freigegebene Nutzer" }))
       .not.toBeChecked();
   });
 });

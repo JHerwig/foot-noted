@@ -12,7 +12,8 @@ export type LlmRequest<T> = {
 export type TokenUsage = { inputTokens: number; outputTokens: number };
 
 export type LlmResult<T> =
-  | { status: "ok"; value: T; usage: TokenUsage }
+  // `provider`: which access of the chain produced the answer, set where the chain is put together.
+  | { status: "ok"; value: T; usage: TokenUsage; provider?: string }
   | { status: "rate-limited" }
   | { status: "timeout" }
   | { status: "unavailable" }

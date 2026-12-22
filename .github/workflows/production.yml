@@ -1,0 +1,50 @@
+name: Production
+
+# Rolls the migrations out to the production database and deploys the app (ADR 0021).
+# Runs only for code that is on release, which is protected and reached through pull requests.
+on:
+  push:
+    branches: [release]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    name: Migrate production database
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - name: Push migrations
+        env:
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          PROJECT_REF: ${{ vars.PROJECT_REF }}
+          DB_HOST: ${{ vars.DB_HOST }}
+        run: |
+          encoded_password="$(node -e 'process.stdout.write(encodeURIComponent(process.env.DB_PASSWORD))')"
+          # Session pooler: the direct host is IPv6 only and not reachable from GitHub runners.
+          pnpm exec supabase db push --db-url "postgresql://postgres.${PROJECT_REF}:${encoded_password}@${DB_HOST}:5432/postgres"
+
+  deploy:
+    name: Deploy to Vercel
+    needs: migrate
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      # Vercel builds with the production variables, which are sensitive and cannot be pulled
+      # into the runner, so there is no --prebuilt.
+      - name: Deploy
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+        run: pnpm dlx vercel@69.7.0 deploy --prod --yes

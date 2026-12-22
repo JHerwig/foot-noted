@@ -78,11 +78,13 @@ export type ProviderFailure =
 
 type Searched = { understood: string; rewritten: boolean; sources: SourceSearchResult[] };
 
+// `provider`: the access that produced the answer. Absent when no provider was asked, and for
+// results stored before it was kept.
 export type AnswerQuestionResult =
-  | ({ status: "answered"; answers: Answer[] } & Searched)
+  | ({ status: "answered"; answers: Answer[]; provider?: string } & Searched)
   // "no-passage": the search found nothing to ask the model about. "unconfirmed": passages were
   // found, but no answer of the model survived the check against the sources.
-  | ({ status: "no-answer"; reason: NoAnswerReason } & Searched)
+  | ({ status: "no-answer"; reason: NoAnswerReason; provider?: string } & Searched)
   | ({ status: "provider-error"; reason: ProviderFailure } & Searched)
   | Exclude<SearchNotebookResult, { status: "ok" }>
   // The user has no key of their own and no access to the one of the operator.
@@ -224,7 +226,8 @@ export async function answerQuestion(
   }
 
   const answers = confirm(generated.value.answers, passages, pages, searched.sources);
+  const provider = generated.provider === undefined ? {} : { provider: generated.provider };
   return answers.length > 0
-    ? { status: "answered", answers, ...context }
-    : { status: "no-answer", reason: "unconfirmed", ...context };
+    ? { status: "answered", answers, ...provider, ...context }
+    : { status: "no-answer", reason: "unconfirmed", ...provider, ...context };
 }
