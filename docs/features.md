@@ -94,7 +94,7 @@ Chat über die Quellen eines Notebooks. Siehe [ADR 0002](adr/0002-generated-answ
 - Widersprechen sich die Quellen, steht zuerst eine Warnung, darunter unter „Widersprüchliche Treffer“ alle Antworten mit ihren Quellen und Zitaten. Keine Mehrheitslogik, keine Antwort gilt automatisch als richtig.
 - Externe Bilder aus Modellausgaben werden nicht gerendert, gegen Exfiltration über Markdown
 - Ein Verlauf pro Notebook, persistiert, mit Clear-Funktion
-- Folgefragen nutzen den Verlauf als Kontext. Die verstandene Frage wird angezeigt, z. B. „Gesucht nach: Kündigungsfrist für den Vermieter“.
+- Folgefragen nutzen den Verlauf als Kontext. Die verstandene Frage wird angezeigt, wenn sie von der gestellten abweicht (Groß-/Kleinschreibung, Satzzeichen und Leerzeichen zählen nicht), z. B. „Gesucht nach: Kündigungsfrist für den Vermieter“.
 
 ## F5: Zitatnavigation
 

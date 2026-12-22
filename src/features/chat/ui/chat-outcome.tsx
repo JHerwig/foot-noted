@@ -7,6 +7,7 @@ import { RetryIconButton } from "@/shared/ui/retry-icon-button";
 import { OpenInViewerButton } from "@/shared/viewer/open-in-viewer-button";
 import type { Answer, AnswerQuestionResult, ProviderFailure } from "../application/answer-question";
 import type { SourceSearchResult } from "../application/search-notebook";
+import { isSameQuestion } from "../domain/same-question";
 import { AnswerCard } from "./answer-card";
 import { ContradictingAnswers } from "./contradicting-answers";
 import { groupResult, type ResultGroups } from "./result-groups";
@@ -42,6 +43,8 @@ export function Progress({ sources }: Readonly<{ sources: SourceRef[] }>) {
 }
 
 type OutcomeProps = {
+  // The question as asked, to show the understood one only where it differs.
+  question: string;
   result: AnswerQuestionResult;
   // Asks the question again. Without it, nothing offers a retry (e.g. for a one-time message).
   onRetry?: () => void;
@@ -55,6 +58,7 @@ type OutcomeProps = {
 };
 
 export function Outcome({
+  question,
   result,
   deletedSourceIds,
   onRetry,
@@ -83,10 +87,12 @@ export function Outcome({
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-sm">
-        <span className="text-muted-foreground">Gesucht nach: </span>
-        {result.understood}
-      </p>
+      {isSameQuestion(question, result.understood) ? null : (
+        <p className="text-sm">
+          <span className="text-muted-foreground">Gesucht nach: </span>
+          {result.understood}
+        </p>
+      )}
       {result.rewritten ? null : (
         <p className="text-muted-foreground text-xs">{NOT_REWRITTEN_NOTICE}</p>
       )}

@@ -44,9 +44,9 @@ test("a follow-up keeps the earlier exchange above it", async ({ page }) => {
   await ask(page, "Und die Kündigungsfrist schriftlich?");
 
   await expect(page.getByRole("article")).toHaveCount(2);
-  const questions = page.getByRole("listitem").filter({ hasText: "Gesucht nach:" });
-  await expect(questions.first()).toContainText("Wie lang ist die Kündigungsfrist?");
-  await expect(questions.last()).toContainText("Und die Kündigungsfrist schriftlich?");
+  const exchanges = page.getByRole("listitem").filter({ has: page.getByRole("article") });
+  await expect(exchanges.first()).toContainText("Wie lang ist die Kündigungsfrist?");
+  await expect(exchanges.last()).toContainText("Und die Kündigungsfrist schriftlich?");
 });
 
 test("clearing the history asks first and removes only after confirmation", async ({ page }) => {

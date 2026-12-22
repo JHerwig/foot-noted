@@ -62,7 +62,7 @@ async function askWith(sources: SourceSearchResult[]) {
       <TargetProbe />
     </ViewerProvider>,
   );
-  await screen.getByLabelText("Frage", { exact: true }).fill("Kündigung");
+  await screen.getByLabelText("Frage", { exact: true }).fill("Wie ist die Kündigung?");
   await screen.getByRole("button", { name: "Fragen", exact: true }).click();
   await expect.element(screen.getByText("Gesucht nach:")).toBeVisible();
   return screen;

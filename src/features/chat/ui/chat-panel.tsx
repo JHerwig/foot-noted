@@ -153,6 +153,7 @@ export function ChatPanel({
             <li key={exchange.id} className="flex flex-col gap-3">
               <Question text={exchange.question} />
               <Outcome
+                question={exchange.question}
                 result={exchange.result}
                 deletedSourceIds={deletedSourceIds}
                 onRetry={() => void retryExchange(exchange.id)}
@@ -170,7 +171,11 @@ export function ChatPanel({
           {transient ? (
             <li className="flex flex-col gap-3">
               <Question text={transient.question} />
-              <Outcome result={transient.result} deletedSourceIds={deletedSourceIds} />
+              <Outcome
+                question={transient.question}
+                result={transient.result}
+                deletedSourceIds={deletedSourceIds}
+              />
             </li>
           ) : null}
           {asking ? (
