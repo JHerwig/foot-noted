@@ -48,3 +48,29 @@ describe("AboutView", () => {
     await expect.element(screen.getByRole("link", { name: "Erneut versuchen" })).toBeVisible();
   });
 });
+
+describe("AboutView source link", () => {
+  it("links to the repository and opens it in a new tab", async () => {
+    const screen = await render(<AboutView data={data} />);
+
+    const link = screen.getByRole("link", { name: /github\.com\/JHerwig\/foot-noted/ });
+
+    await expect.element(link).toHaveAttribute("href", "https://github.com/JHerwig/foot-noted/");
+    await expect.element(link).toHaveAttribute("target", "_blank");
+    await expect.element(link).toHaveAttribute("rel", "noopener noreferrer");
+  });
+
+  it("names the full URL and the new tab for assistive technology", async () => {
+    const screen = await render(<AboutView data={data} />);
+
+    await expect
+      .element(screen.getByRole("link", { name: /^https:\/\/github\.com\/JHerwig\/foot-noted\//i }))
+      .toHaveAccessibleName(/öffnet in neuem Tab/);
+  });
+
+  it("labels the source row", async () => {
+    const screen = await render(<AboutView data={data} />);
+
+    await expect.element(screen.getByText("Quellcode", { exact: true })).toBeVisible();
+  });
+});

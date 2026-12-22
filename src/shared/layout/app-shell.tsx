@@ -2,6 +2,7 @@ import Link from "next/link";
 import { EllipsisVertical } from "lucide-react";
 import { ROUTES } from "@/shared/config/routes";
 import { HeaderThemeSwitch } from "@/shared/theme/header-theme-switch";
+import { Logo } from "@/shared/ui/logo";
 import { NavLink } from "@/shared/ui/nav-link";
 import { navItemClass } from "@/shared/ui/nav-styles";
 import { MoreSheet } from "./more-sheet";
@@ -26,9 +27,9 @@ export function AppShell({ isAdmin, renderLogout, children }: Readonly<AppShellP
       <header className="bg-card border-line flex min-h-14 items-center gap-4 border-b px-4">
         <Link
           href={ROUTES.notebooks}
-          className="font-heading focus-visible:ring-ring flex min-h-11 items-center rounded-lg text-lg font-semibold outline-none focus-visible:ring-2"
+          className="focus-visible:ring-ring flex min-h-11 items-center rounded-lg outline-none focus-visible:ring-2"
         >
-          foot-noted
+          <Logo variant="inline" />
         </Link>
         <nav aria-label="Hauptnavigation" className="ml-4 hidden flex-1 items-center gap-1 md:flex">
           <div className="flex w-fit items-center gap-1">

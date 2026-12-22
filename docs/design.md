@@ -104,7 +104,7 @@ Kompakte Pill ohne sichtbares Label unter dem Eingabefeld der Frage (zugänglich
 
 ### Über foot-noted
 
-Seite nur für eingeloggte Nutzer. Eine Karte „Version“ mit gekürztem Commit-Hash und Build-Datum, darunter die Karte „Verwendete Bibliotheken“ als Liste der direkten Dependencies mit Version und Lizenz. Ohne Daten erscheint ein Hinweis, bei einem Ladefehler die Fehlermeldung mit `Erneut versuchen`.
+Seite nur für eingeloggte Nutzer. Eine Karte „Version“ als Beschreibungsliste mit zwei Zeilen (Label links, Wert rechts): „Version“ mit gekürztem Commit-Hash und Build-Datum, „Quellcode“ mit GitHub-Icon, Link zum Repository und External-Link-Icon (neuer Tab). Auf Mobil zeigt der Link nur `/foot-noted/`, der zugängliche Name enthält die volle URL. Darunter die Karte „Verwendete Bibliotheken“ als Liste der direkten Dependencies mit Version und Lizenz. Ohne Daten erscheint ein Hinweis, bei einem Ladefehler die Fehlermeldung mit `Erneut versuchen`.
 
 ### Profil
 
